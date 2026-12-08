@@ -23,6 +23,8 @@
 #   OUTDIR  기본 .cache/d026-runs
 #   BULKHEAD  ADR-0037 조회 DB 진입 상한의 기대값(선택). Pod env 와 다르면 측정하지 않는다.
 #             값은 overlay 가 정한다(gke-d002a 는 1, gke-d078-read-bulkhead-4 는 4). 비우면 기록만 한다.
+#   OUTAGE  1 이면 워밍업 뒤 Redis 를 0 replica 로 내리고 부하를 건다(docs/plans/D-124.md §3.1 R3). 셀 이름에 -outage 가
+#           붙는다. 셀이 어디서 끝나든 1 replica 로 되돌리고, 5분 안에 Ready 가 아니면 exit 6 이다(계획 §6: R 을 접는다).
 
 set -uo pipefail
 
@@ -39,8 +41,10 @@ IDS="${IDS:-100}"
 OUTDIR="${OUTDIR:-.cache/d026-runs}"
 LOADGEN="${LOADGEN:-peekcart-loadgen}"
 ZONE="${ZONE:-asia-northeast3-a}"
+OUTAGE="${OUTAGE:-0}"
 
 CELL="mysql${MYSQL}-${EP}-cache${CACHE}-r${REP}"
+[ "$OUTAGE" = 1 ] && CELL="${CELL}-outage"
 mkdir -p "$OUTDIR"
 META="$OUTDIR/${CELL}.meta"
 : > "$META"
@@ -96,7 +100,7 @@ fi
 MYPOD=$(kubectl -n "$NS" get pod -l app=mysql -o jsonpath='{.items[0].metadata.name}')
 meta mysql_pod "$MYPOD"
 meta mysql_cpu_limit "$(kubectl -n "$NS" get pod "$MYPOD" -o jsonpath='{.spec.containers[0].resources.limits.cpu}')"
-meta ep "$EP"; meta vus "$VUS"; meta dur "$DUR"; meta ids "$IDS"; meta rep "$REP"
+meta ep "$EP"; meta vus "$VUS"; meta dur "$DUR"; meta ids "$IDS"; meta rep "$REP"; meta outage "$OUTAGE"
 meta block "$MYSQL"   # 블록 라벨(A/B/A2) — 집계가 셀을 묶는 키
 
 TARGET_IP=$(kubectl -n "$NS" get svc product-service-measure \
@@ -121,6 +125,41 @@ if [ "$CACHE" = "on" ]; then
   " >/dev/null
   sleep 3   # 안정화
   meta redis_keys_after_warmup "$(rediscli DBSIZE | tr -d '\r')"
+fi
+
+# ── 3-1) Redis 중단 (OUTAGE=1) ────────────────────────────────────────────────
+# 워밍업은 Redis 가 정상일 때 끝났다. 내린 뒤 Pod 와 endpoint 가 빈 것을 확인하고 나서 스냅샷과 부하로 간다.
+# 되돌리기는 사후 스냅샷 뒤에 하고, 그 전에 셀이 끝나면(중단 확인 실패, 신호) trap 이 한다.
+redis_down=0
+restore_redis() {
+  [ "$redis_down" = 1 ] || return 0
+  redis_down=0
+  meta outage_end "$(date +%s)"
+  kubectl -n "$NS" scale deploy/redis --replicas=1 >/dev/null
+  if kubectl -n "$NS" rollout status deploy/redis --timeout=300s >/dev/null; then
+    meta redis_restored ok
+    return 0
+  fi
+  meta redis_restored fail
+  say "!! Redis 가 5분 안에 Ready 가 아니다 (계획 §6: R 을 접는다)"
+  return 1
+}
+if [ "$OUTAGE" = 1 ]; then
+  trap 'restore_redis || exit 6' EXIT
+  trap 'exit 130' INT TERM
+  say "Redis 중단 (replicas 0)"
+  redis_down=1
+  kubectl -n "$NS" scale deploy/redis --replicas=0 >/dev/null
+  kubectl -n "$NS" wait --for=delete pod -l app=redis --timeout=120s >/dev/null 2>&1
+  # 읽기에 실패한 것을 "비었다" 로 읽지 않는다.
+  left=$(kubectl -n "$NS" get pod -l app=redis --no-headers 2>/dev/null) || left="Pod 목록 읽기 실패"
+  eps=$(kubectl -n "$NS" get endpoints redis -o jsonpath='{.subsets[*].addresses[*].ip}' 2>/dev/null) \
+    || eps="endpoint 읽기 실패"
+  if [ -n "$left" ] || [ -n "$eps" ]; then
+    say "!! Redis 가 내려가지 않았다 (${left:-Pod 없음} · ${eps:-endpoint 없음}) — 측정하지 않는다"
+    exit 1
+  fi
+  meta outage_start "$(date +%s)"
 fi
 
 # ── 4) counter 사전 스냅샷 (절대값 아니라 **차분**을 쓴다 — 지적 #5) ──────────
@@ -166,11 +205,59 @@ throttled() { kubectl -n "$NS" exec "$1" -- cat /sys/fs/cgroup/cpu.stat 2>/dev/n
                 | awk '/throttled_usec/{print $2}'; }
 usage_usec() { kubectl -n "$NS" exec "$1" -- cat /sys/fs/cgroup/cpu.stat 2>/dev/null \
                 | awk '/^usage_usec/{print $2}'; }
+# D-109 지표 3개(ADR-0046 D2 · D4 · D3), 캐시 이름 라벨은 합친다. 셋 다 첫 증가 때 등록된다
+# (ResilientRedisCache.count). 그래서 같은 스크레이프에 cache_gets_total 이 있는데 줄이 없으면 0 이다.
+# 스크레이프 실패와 형식 오류만 '?'(모름)다.
+d109_meta() {
+  local snapshot name value
+  snapshot=$(prom) || snapshot=""
+  while IFS=$'\t' read -r name value; do
+    meta "${name}_$1" "$value"
+  done < <(printf '%s\n' "$snapshot" | python3 -c '
+import re
+import sys
+from decimal import Decimal, InvalidOperation
+
+lines = sys.stdin.read().splitlines()
+scraped = any(line.startswith("cache_gets_total{") for line in lines)
+for name in sys.argv[1:]:
+    value = "?"
+    try:
+        total = 0
+        for line in lines:
+            if not line.startswith((name + "{", name + " ")):
+                continue
+            fields = line.rpartition("}")[2].split() if "{" in line else line.split()[1:]
+            if len(fields) != 1 or not re.fullmatch(
+                    r"[+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", fields[0]):
+                raise ValueError(line)
+            sample = Decimal(fields[0])
+            if not sample.is_finite() or sample != sample.to_integral_value():
+                raise ValueError(line)
+            total += int(sample)
+        if scraped:
+            value = str(total)
+    except (InvalidOperation, ValueError):
+        pass
+    print(f"{name}\t{value}")
+' cache_load_coalesced_total cache_stale_served_total cache_refresh_rejected_total)
+}
+# product 계정의 SELECT 문 수(performance_schema 누계). 서비스 계정은 자기 스키마 권한만 있어 root 로 읽는다
+# (root 비밀번호는 d078-mysql-sampler.sh 와 같다). 꺼져 있거나 읽지 못하면 '?'.
+product_selects() {
+  local out
+  out=$(kubectl -n "$NS" exec deploy/mysql -- mysql -N -B -uroot -ppeekcart -e \
+    "SELECT COUNT_STAR FROM performance_schema.events_statements_summary_by_user_by_event_name
+     WHERE USER = 'peekcart_product' AND EVENT_NAME = 'statement/sql/select'" 2>/dev/null) || out=""
+  case "$out" in ''|*[!0-9]*) echo '?' ;; *) echo "$out" ;; esac
+}
 
 for C in product products productStock; do
   meta "hit_before_${C}"  "$(cachegets hit  "$C")"
   meta "miss_before_${C}" "$(cachegets miss "$C")"
 done
+d109_meta before
+meta product_select_before "$(product_selects)"
 meta hit_before  "$(prom | grep '^cache_gets_total' | grep 'result="hit"'  | awk '{s+=$NF} END{print s+0}')"
 meta miss_before "$(prom | grep '^cache_gets_total' | grep 'result="miss"' | awk '{s+=$NF} END{print s+0}')"
 meta product_throttled_before "$(throttled "$POD")"
@@ -191,6 +278,8 @@ for C in product products productStock; do
   meta "hit_after_${C}"  "$(cachegets hit  "$C")"
   meta "miss_after_${C}" "$(cachegets miss "$C")"
 done
+d109_meta after
+meta product_select_after "$(product_selects)"
 meta hit_after  "$(prom | grep '^cache_gets_total' | grep 'result="hit"'  | awk '{s+=$NF} END{print s+0}')"
 meta miss_after "$(prom | grep '^cache_gets_total' | grep 'result="miss"' | awk '{s+=$NF} END{print s+0}')"
 meta product_throttled_after "$(throttled "$POD")"
@@ -199,5 +288,6 @@ meta mysql_throttled_after   "$(throttled "$MYPOD")"
 meta mysql_usage_after       "$(usage_usec "$MYPOD")"
 # Pod 가 도중에 재시작하면 counter 가 리셋된다 — 차분이 음수면 그 런은 버린다.
 meta pod_uid_after "$(kubectl -n "$NS" get pod "$POD" -o jsonpath='{.metadata.uid}' 2>/dev/null)"
+restore_redis || exit 6
 
 say "완료 → $OUTDIR/${CELL}.{json,meta,k6.log}"

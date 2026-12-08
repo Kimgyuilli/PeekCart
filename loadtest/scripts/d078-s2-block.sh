@@ -12,6 +12,8 @@
 #
 # 사용: BLOCK=b1 MYSQL=2000m LABEL=L1 BULKHEAD=1 CELLS="detail:off list:off" REPS=4 \
 #         OUTDIR=... LOADGEN=peekcart-d078-loadgen bash loadtest/scripts/d078-s2-block.sh
+# OUTAGE=1 은 셀에 그대로 넘어간다(Redis 중단 셀, docs/plans/D-124.md §3.1 R3). 셀이 Redis 를 되돌리지 못하면(exit 6)
+# 블록을 멈춘다. 다음 셀이 캐시 없이 워밍업하고 재는 것을 막는다.
 set -uo pipefail
 ROOT="$(git rev-parse --show-toplevel)" || exit 1
 cd "$ROOT"
@@ -44,8 +46,14 @@ for rep in $(seq 1 "$REPS"); do
   for cell in $CELLS; do
     EP="${cell%%:*}"; CACHE="${cell##*:}"
     CELL="mysql${LABEL}-${EP}-cache${CACHE}-r${rep}"
-    EP="$EP" CACHE="$CACHE" MYSQL="$LABEL" REP="$rep" bash loadtest/scripts/d026-run-cell.sh \
-      || echo "  !! 셀 실패: $cell rep$rep"
+    [ "${OUTAGE:-0}" = 1 ] && CELL="${CELL}-outage"
+    EP="$EP" CACHE="$CACHE" MYSQL="$LABEL" REP="$rep" bash loadtest/scripts/d026-run-cell.sh
+    rc=$?
+    if [ "$rc" = 6 ]; then
+      echo "!! Redis 를 되돌리지 못했다 ($cell rep$rep) — 블록 $BLOCK 을 멈춘다"
+      exit 6
+    fi
+    [ "$rc" = 0 ] || echo "  !! 셀 실패: $cell rep$rep"
     log="$OUTDIR/${CELL}.k6.log"
     if ! dur=$(k6_seconds "$log" 2>/dev/null); then
       echo "  !! k6 구간을 낼 수 없다: $CELL"
@@ -54,6 +62,7 @@ for rep in $(seq 1 "$REPS"); do
     end=$(stat -f %m "$log")
     start=$((end - dur))
     tag="$LABEL $EP $(printf '%s' "$CACHE" | tr '[:lower:]' '[:upper:]') r$rep"
+    [ "${OUTAGE:-0}" = 1 ] && tag="$tag outage"
     printf '%s\t%s\t%s\n' "$tag" "$start" "$end" >> "$OUTDIR/runs.tsv"
     GRAFANA_URL="$GRAFANA_URL" GRAFANA_AUTH="$GRAFANA_AUTH" \
       python3 loadtest/scripts/d078-capture.py annotate --label "$tag" --from "$start" --to "$end" >/dev/null \
