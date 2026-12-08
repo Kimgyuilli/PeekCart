@@ -20,6 +20,21 @@ BASELINE = {("detail", "off"): 378.1, ("detail", "on"): 463.6,
             ("list", "off"): 380.0, ("list", "on"): 767.1}
 
 CACHE_NAMES = ("product", "products", "productStock")
+# D-124 P2: D-109 지표 3개와 product 계정 SELECT 수. 셀이 읽지 못한 값은 '?' 로 남는다.
+RUN_COUNTERS = ("cache_load_coalesced_total", "cache_stale_served_total",
+                "cache_refresh_rejected_total", "product_select")
+
+
+def counter_delta(metadata, key):
+    """run 전후 차분. 누락 · '?' · 비정수 · 역전은 0 이 아니라 None(제외)이다."""
+    try:
+        before, after = (Decimal(metadata[f"{key}_{phase}"]) for phase in ("before", "after"))
+    except (KeyError, InvalidOperation):
+        return None
+    if not all(v.is_finite() and v >= 0 and v == v.to_integral_value() for v in (before, after)):
+        return None
+    delta = int(after) - int(before)
+    return delta if delta >= 0 else None
 
 
 def cache_deltas(metadata, name):
@@ -74,6 +89,9 @@ for meta in sorted(ROOT.glob("*.meta")):
     # 블록 라벨은 파일명에서 뽑는다 — meta 의 block 키는 나중에 추가됐고,
     # 그 전에 돈 런도 집계에 들어와야 한다. 파일명은 런너가 항상 만든다.
     block = meta.name.split("-", 1)[0].removeprefix("mysql")
+    # Redis 중단 셀(D-124 R3)은 같은 블록 라벨을 써도 정상 셀과 섞지 않는다.
+    if m.get("outage") == "1":
+        block += "-outage"
     named_caches = {}
     named_errors = {}
     for name in CACHE_NAMES:
@@ -96,6 +114,10 @@ for meta in sorted(ROOT.glob("*.meta")):
         "mysql_limit": m["mysql_cpu_limit"],
         "named_caches": named_caches,
         "named_errors": named_errors,
+        "run": meta.stem,
+        "rep": m.get("rep", "?"),
+        "s503": d.get("status_503", {}).get("value"),
+        "counters": {key: counter_delta(m, key) for key in RUN_COUNTERS},
     })
 
 
@@ -146,6 +168,15 @@ for ep in ("detail", "list"):
     a, a2 = med_rps.get(("A", ep, False)), med_rps.get(("A2", ep, False))
     if a and a2:
         gate(f"되돌림 {ep} OFF (A′ vs A)", a2, a, 10)
+
+
+print("\n=== run 별 503 · D-109 지표 · product SELECT 차분 (D-124, 제외는 0 이 아님) ===")
+print("run\tblock\tep\tmode\trep\tstatus_503_pct\t" + "\t".join(RUN_COUNTERS))
+for (block, ep, on), rows in sorted(cells.items()):
+    for row in sorted(rows, key=lambda r: r["run"]):
+        s503 = "-" if row["s503"] is None else f"{row['s503'] * 100:.3f}"
+        counters = ["제외" if row["counters"][k] is None else str(row["counters"][k]) for k in RUN_COUNTERS]
+        print(f"{row['run']}\t{block}\t{ep}\t{'ON' if on else 'OFF'}\t{row['rep']}\t{s503}\t" + "\t".join(counters))
 
 
 print("\n=== 캐시 이름별 차분 (미수집은 0이 아님) ===")

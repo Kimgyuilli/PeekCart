@@ -10,7 +10,8 @@
 #       PREV_RUN(같은 디렉터리의 직전 워밍업 run. 주면 d078-warmup-check.py 의 수렴 판정을 찍는다),
 #       DRY_RUN=1(산출 경로와 k6 명령만 찍고 아무것도 하지 않는다),
 #       CALL_TIMEOUT(MySQL·Kafka 호출 1회 제한 초, 기본 300), DRAIN_LIMIT(배수 제한 초, 기본 900),
-#       MIN_FREE_MIB(run 을 시작할 MySQL·Kafka 데이터 볼륨 최소 여유 MiB, 기본 1024)
+#       MIN_FREE_MIB(run 을 시작할 MySQL·Kafka 데이터 볼륨 최소 여유 MiB, 기본 1024),
+#       J4=1(docs/plans/D-124.md §3.2 의 J4 원자료를 $P-j4.tsv 에 남긴다), J4_DELAY(k6 setup 길이 초, 기본 125 = USERS 450)
 #
 # 순서: 디스크 여유 확인 -> product·order Pod 원값(전) -> k6 (loadgen) -> 배수(outbox PENDING 0 그리고 전 group lag 0, 2초 간격)
 #       -> 원값(후)·차분 -> 지연 원자료 TSV -> 건수·정합성 -> 초기화 -> 디스크 기록 -> annotate.
@@ -34,6 +35,8 @@ DRAIN_LIMIT="${DRAIN_LIMIT:-900}"   # 지난 계획 §5: 한 run 의 배수가 1
 CALL_TIMEOUT="${CALL_TIMEOUT:-300}"
 # run 당 증가는 MySQL 83~123MiB(2026-10-25, binlog 73%)였다. Kafka 는 아직 잰 적이 없어 run 마다 disk.tsv 에 남긴다(D-114).
 MIN_FREE_MIB="${MIN_FREE_MIB:-1024}"
+J4="${J4:-0}"
+J4_DELAY="${J4_DELAY:-125}"
 case "$SESSION_DIR" in /*) BASE="$SESSION_DIR" ;; *) BASE="$ROOT/$SESSION_DIR" ;; esac
 OUT="$BASE/s3/$CONFIG"
 case "$RUN" in w*) OUT="$OUT/warmup" ;; esac
@@ -42,6 +45,7 @@ REMOTE_SUMMARY="/tmp/${CONFIG}-${RUN}.json"
 K6_CMD="cd /tmp && k6 run --summary-export=${REMOTE_SUMMARY} -e GW=http://${GW_IP}:8080 -e PRODUCT_IDS=\"\$(cat /tmp/product-ids.txt)\" -e USERS=${USERS} -e RPS=${RPS} -e DUR=${DUR} -e MODE=${MODE} /tmp/d002bc-contention.js"
 if [ "${DRY_RUN:-0}" = 1 ]; then
   printf 'OUT=%s\n%s\n' "$P" "$K6_CMD"
+  [ "$J4" = 1 ] && printf 'J4 스냅샷 -> %s-j4.tsv: load_start(t0+%ss) load_end(t1) alone_start(t1+5s) full(t_full)\n' "$P" "$J4_DELAY"
   exit 0
 fi
 mkdir -p "$OUT"
@@ -90,6 +94,67 @@ disk_record() {
   done
 }
 
+# 부하 중 재시작(docs/plans/D-124.md §3.2): Pod 별 restartCount 와 마지막 종료 사유. 읽지 못하면 '?'.
+pods_record() {
+  local out
+  out=$(limited kubectl -n "$NS" get pod -o custom-columns='NAME:.metadata.name,UID:.metadata.uid,RESTARTS:.status.containerStatuses[*].restartCount,LAST_REASON:.status.containerStatuses[*].lastState.terminated.reason' 2>/dev/null) || out="?"
+  printf '## %s %s\n%s\n' "$1" "$(date +%s)" "$out" >> "$P-pods.txt"
+}
+
+# J4 원자료 한 시점(docs/plans/D-124.md §3.2). order Pod 마다 한 줄이다: Hikari 점유 타이머의 합(초)과 수, 발행 성공 수.
+# 같은 줄에 그 시점의 orders 행 수와 peekcart_order 계정의 서버 문장 수 · 시간 합(performance_schema, 피코초)을 붙인다.
+# 서비스 계정은 performance_schema 권한이 없어 root 로 읽는다(d078-mysql-sampler.sh 와 같은 비밀번호).
+# 읽지 못한 값은 '?' 다. Running Pod 가 없으면 pod 칸이 '?' 인 줄을 남긴다. 백그라운드에서 끊겨도 반쪽 줄이 남지 않게
+# 줄을 다 모은 뒤 한 번에 쓴다.
+j4_snapshot() {
+  local stage="$1" epoch orders ps pods pod uid metrics rows=""
+  epoch=$(date +%s)
+  orders=$(q peekcart_order "SELECT COUNT(*) FROM orders")
+  case "$orders" in ''|*[!0-9]*) orders='?' ;; esac
+  ps=$(limited kubectl -n "$NS" exec -i deploy/mysql -- mysql -N -B -uroot -ppeekcart -e \
+    "SELECT SUM(COUNT_STAR), SUM(SUM_TIMER_WAIT) FROM performance_schema.events_statements_summary_by_user_by_event_name WHERE USER = 'peekcart_order'" 2>/dev/null)
+  ps=$(printf '%s\n' "$ps" | awk -F'\t' 'NR == 1 && NF == 2 && $1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+$/ { print $1 "\t" $2 }')
+  [ -n "$ps" ] || ps=$'?\t?'
+  pods=$(limited kubectl -n "$NS" get pod -l app=order-service --field-selector=status.phase=Running \
+    -o jsonpath='{.items[*].metadata.name}' 2>/dev/null) || pods=""
+  [ -n "$pods" ] || rows="${stage}"$'\t'"${epoch}"$'\t'"${MODE}"$'\t?\t?\t?\t?\t?\t'"${orders}"$'\t'"${ps}"$'\n'
+  for pod in $pods; do
+    uid=$(limited kubectl -n "$NS" get pod "$pod" -o jsonpath='{.metadata.uid}' 2>/dev/null) || uid=""
+    metrics=$(limited kubectl -n "$NS" exec "$pod" -- curl -s localhost:8080/actuator/prometheus 2>/dev/null | python3 -I -c '
+import math
+import re
+import sys
+
+lines = sys.stdin.read().splitlines()
+
+def total(name, label=None):
+    found, value = False, 0.0
+    for line in lines:
+        if not line.startswith((name + "{", name + " ")):
+            continue
+        labels, _, sample = line.rpartition("}") if "{" in line else ("", "", line[len(name):])
+        if label and not re.search(r"[{,]" + label + r"(?:,|$)", labels):
+            continue
+        fields = sample.split()
+        try:
+            number = float(fields[0]) if len(fields) == 1 else math.nan
+        except ValueError:
+            number = math.nan
+        if not math.isfinite(number) or number < 0:
+            return "?"
+        found, value = True, value + number
+    return repr(value) if found else "?"
+
+print(total("hikaricp_connections_usage_seconds_sum"), total("hikaricp_connections_usage_seconds_count"),
+      total("outbox_publish_seconds_count", "result=\"success\""), sep="\t")
+')
+    [ -n "$metrics" ] || metrics=$'?\t?\t?'
+    rows+="${stage}"$'\t'"${epoch}"$'\t'"${MODE}"$'\t'"${pod}"$'\t'"${uid:-?}"$'\t'"${metrics}"$'\t'"${orders}"$'\t'"${ps}"$'\n'
+  done
+  printf '%s' "$rows" >> "$P-j4.tsv"
+}
+sleep_until() { local d=$(( $1 - $(date +%s) )); [ "$d" -gt 0 ] && sleep "$d"; return 0; }
+
 echo "=== S3 $CONFIG $RUN ($MODE, USERS=$USERS RPS=$RPS DUR=$DUR) 시작 $(date -u +%FT%TZ) ==="
 # 디스크가 가득 차면 run 중간에 커밋이 멈추고 초기화도 끝나지 않는다(2026-10-26 session-issues 1·2).
 # 부하를 걸기 전에 여유를 본다. 읽지 못한 값도 통과시키지 않는다.
@@ -100,12 +165,28 @@ if [ -n "$low" ]; then
   echo "  !! 데이터 볼륨 여유가 ${MIN_FREE_MIB}MiB 미만이거나 읽지 못했다: ${low}(부하를 걸지 않고 멈춘다)"
   exit 5
 fi
+: > "$P-pods.txt"
+pods_record before
 prom_snapshot "$P-prom-before.tsv"
 
 t0=$(date +%s)
+j4_pid=""
+if [ "$J4" = 1 ]; then
+  printf 'stage\tepoch\tmode\tpod\tuid\thikari_usage_sum_s\thikari_usage_count\tpublish_success\torders\tps_statements\tps_timer_ps\n' > "$P-j4.tsv"
+  ( sleep "$J4_DELAY"; j4_snapshot load_start ) &
+  j4_pid=$!
+fi
 ssh_lg "$K6_CMD" > "$P.k6.log" 2>&1
 rc=$?
 t1=$(date +%s)
+if [ -n "$j4_pid" ]; then
+  # k6 가 setup 안에 끝났으면 부하 구간이 없다. load_start 를 재지 않는다(d124-j4.py 가 구간 누락으로 미판정한다).
+  [ "$t1" -lt $((t0 + J4_DELAY)) ] && kill "$j4_pid" 2>/dev/null
+  wait "$j4_pid" 2>/dev/null
+  # t1 과 t1 + 5초는 배수 루프와 나란히 잰다. 앞에서 재면 t_outbox0 이 스냅샷 시간만큼 늦게 찍힌다.
+  ( j4_snapshot load_end; sleep_until $((t1 + 5)); j4_snapshot alone_start ) &
+  j4_pid=$!
+fi
 gcloud compute scp "$LOADGEN:${REMOTE_SUMMARY}" "$P.json" --zone "$ZONE" --tunnel-through-iap --quiet >/dev/null 2>&1 \
   || echo "  !! 요약 JSON 회수 실패"
 verdict=$(grep -m1 -E '부하 판정' "$P.k6.log" | sed -E 's/^[[:space:]]+//')
@@ -131,8 +212,13 @@ done
 printf 't0\t%s\nt1\t%s\nt_outbox0\t%s\nt_full\t%s\nk6_exit\t%s\n' "$t0" "$t1" "${t_outbox0:--}" "${t_full:--}" "$rc" > "$P-times.tsv"
 if [ -n "$t_outbox0" ]; then outbox_wait="$((t_outbox0 - t1))초"; else outbox_wait="미도달"; fi
 echo "  배수: outbox 0 까지 ${outbox_wait}, lag 0 까지 ${t_full:+$((t_full - t1))초}${aborted:+중단}"
+if [ -n "$j4_pid" ]; then
+  wait "$j4_pid" 2>/dev/null
+  if [ -n "$t_full" ]; then j4_snapshot full; else j4_snapshot drain_aborted; fi
+fi
 
 prom_snapshot "$P-prom-after.tsv"
+pods_record after
 python3 -I - "$P-prom-before.tsv" "$P-prom-after.tsv" > "$P-prom-delta.tsv" <<'PY'
 import collections
 import sys
@@ -166,6 +252,11 @@ sql_file peekcart_product loadtest/sql/d078-outbox-latency.sql -B > "$P-outbox-p
   echo "## product outbox";    q peekcart_product "SELECT event_type, status, COUNT(*) FROM outbox_events GROUP BY event_type, status ORDER BY 1, 2"
   echo "## dlq order";         q peekcart_order "SELECT COUNT(*) FROM dead_letter_records"
   echo "## dlq product";       q peekcart_product "SELECT COUNT(*) FROM dead_letter_records"
+  # D-124 §3.2 D-078 ⑤: 초기화가 DLQ 를 지우기 전에 사유별 건수를 남긴다.
+  echo "## dlq order by exception_type"
+  q peekcart_order "SELECT COALESCE(exception_type, '-'), COUNT(*) FROM dead_letter_records GROUP BY 1 ORDER BY 2 DESC, 1"
+  echo "## dlq product by exception_type"
+  q peekcart_product "SELECT COALESCE(exception_type, '-'), COUNT(*) FROM dead_letter_records GROUP BY 1 ORDER BY 2 DESC, 1"
 } > "$P-counts.txt"
 sql_file peekcart_product loadtest/sql/d002bc-verify.sql > "$P-verify.txt"
 
