@@ -1,0 +1,35 @@
+# D-124 세션 환경 지문 2026-12-08T14:43:20Z
+## cluster
+peekcart-d078	1.35.8-gke.1796003	STABLE	ADVANCED_DATAPATH	peekcart-d078.svc.id.goog
+## node pools
+default-pool	e2-standard-4	pd-balanced	50	2	1.35.8-gke.1796003
+monitoring-pool	e2-standard-2	pd-balanced	50	1	1.35.8-gke.1796003
+## nodes
+gke-peekcart-d078-default-pool-b18ee834-lqkj	v1.35.8-gke.1796003	containerd://2.2.7	Container-Optimized OS from Google	4	3920m
+gke-peekcart-d078-default-pool-b18ee834-tn2k	v1.35.8-gke.1796003	containerd://2.2.7	Container-Optimized OS from Google	4	3920m
+gke-peekcart-d078-monitoring-pool-e1573a26-gqkf	v1.35.8-gke.1796003	containerd://2.2.7	Container-Optimized OS from Google	2	1930m
+## helm
+csi-secrets-store	kube-system	secrets-store-csi-driver-1.6.1	1.6.1
+kube-prometheus-stack	monitoring	kube-prometheus-stack-91.4.0	v0.94.0
+## images (W C0)
+apache/kafka:3.8.1
+asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/gateway@sha256:3bbdf9900c4dcd9bc8e934837feb40465d3bda85066e83fc219d48343237c4ff
+asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/order-service@sha256:9bb8935a0f75b874bbca4b30645022512d127f8a997be320f153a07ae8201105
+asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:9cea1e0adfb5dc17f4bd527d9b0c48a05bc7b0a7dddd4d8ca3903e13344ec5bb
+asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:6e25371f3ab02a1deb24751028bc5c107be6aabbcce0b8dc2d54032c58634d7c
+asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/user-service@sha256:3d9b7169c6c78695353aaa644ead959785f414a70df40d1d9c0823e319641fac
+mysql:8.0.46
+redis:7.2
+## pvc
+kafka-pvc	10Gi	standard-rwo
+mysql-pvc	10Gi	standard-rwo
+redis-pvc	1Gi	standard-rwo
+## loadgen
+peekcart-d078-loadgen	e2-medium	10.178.0.5
+## tools
+k6 v2.2.0 (commit 00a9a1b7f5, loadgen)
+kubectl v1.35.3
+v4.1.3+gc94d381
+crane 0.21.9
+## session main
+2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686

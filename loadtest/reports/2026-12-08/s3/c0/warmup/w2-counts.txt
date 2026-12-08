@@ -1,0 +1,13 @@
+## orders by status
+PENDING	10172
+## order outbox
+order.created	PUBLISHED	10172
+## product outbox
+stock.reservation.result	PUBLISHED	10167
+## dlq order
+0
+## dlq product
+5
+## dlq order by exception_type
+## dlq product by exception_type
+org.springframework.kafka.listener.ListenerExecutionFailedException	5

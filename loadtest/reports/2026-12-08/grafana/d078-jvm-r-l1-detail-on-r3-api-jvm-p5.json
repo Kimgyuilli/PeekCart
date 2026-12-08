@@ -1,0 +1,341 @@
+{
+  "dashboard_uid": "peekcart-api-jvm",
+  "panel_id": 5,
+  "title": "JVM Heap Memory",
+  "start": 1796736483,
+  "end": 1796736604,
+  "step_seconds": 15,
+  "rate_interval": "1m",
+  "targets": [
+    {
+      "expr": "jvm_memory_used_bytes{application=~\".*\", area=\"heap\"}",
+      "legendFormat": "Used ({{id}})",
+      "result": [
+        {
+          "metric": {
+            "__name__": "jvm_memory_used_bytes",
+            "application": "product-service",
+            "area": "heap",
+            "container": "product-service",
+            "endpoint": "http",
+            "id": "Eden Space",
+            "instance": "10.88.0.11:8080",
+            "job": "product-service",
+            "namespace": "peekcart",
+            "pod": "product-service-7f59b66bb4-n6kzm",
+            "service": "product-service"
+          },
+          "values": [
+            [
+              1796736483,
+              "16093952"
+            ],
+            [
+              1796736498,
+              "33258056"
+            ],
+            [
+              1796736513,
+              "54337224"
+            ],
+            [
+              1796736528,
+              "34430488"
+            ],
+            [
+              1796736543,
+              "42911560"
+            ],
+            [
+              1796736558,
+              "49219440"
+            ],
+            [
+              1796736573,
+              "40492664"
+            ],
+            [
+              1796736588,
+              "34027848"
+            ],
+            [
+              1796736603,
+              "65902248"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "jvm_memory_used_bytes",
+            "application": "product-service",
+            "area": "heap",
+            "container": "product-service",
+            "endpoint": "http",
+            "id": "Survivor Space",
+            "instance": "10.88.0.11:8080",
+            "job": "product-service",
+            "namespace": "peekcart",
+            "pod": "product-service-7f59b66bb4-n6kzm",
+            "service": "product-service"
+          },
+          "values": [
+            [
+              1796736483,
+              "2913944"
+            ],
+            [
+              1796736498,
+              "4232064"
+            ],
+            [
+              1796736513,
+              "958304"
+            ],
+            [
+              1796736528,
+              "2928968"
+            ],
+            [
+              1796736543,
+              "3640936"
+            ],
+            [
+              1796736558,
+              "3704368"
+            ],
+            [
+              1796736573,
+              "3900232"
+            ],
+            [
+              1796736588,
+              "4446904"
+            ],
+            [
+              1796736603,
+              "976688"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "jvm_memory_used_bytes",
+            "application": "product-service",
+            "area": "heap",
+            "container": "product-service",
+            "endpoint": "http",
+            "id": "Tenured Gen",
+            "instance": "10.88.0.11:8080",
+            "job": "product-service",
+            "namespace": "peekcart",
+            "pod": "product-service-7f59b66bb4-n6kzm",
+            "service": "product-service"
+          },
+          "values": [
+            [
+              1796736483,
+              "126510576"
+            ],
+            [
+              1796736498,
+              "135744728"
+            ],
+            [
+              1796736513,
+              "135775584"
+            ],
+            [
+              1796736528,
+              "143244976"
+            ],
+            [
+              1796736543,
+              "156975600"
+            ],
+            [
+              1796736558,
+              "94980128"
+            ],
+            [
+              1796736573,
+              "110355200"
+            ],
+            [
+              1796736588,
+              "118735680"
+            ],
+            [
+              1796736603,
+              "118768560"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "expr": "jvm_memory_max_bytes{application=~\".*\", area=\"heap\"}",
+      "legendFormat": "Max ({{id}})",
+      "result": [
+        {
+          "metric": {
+            "__name__": "jvm_memory_max_bytes",
+            "application": "product-service",
+            "area": "heap",
+            "container": "product-service",
+            "endpoint": "http",
+            "id": "Eden Space",
+            "instance": "10.88.0.11:8080",
+            "job": "product-service",
+            "namespace": "peekcart",
+            "pod": "product-service-7f59b66bb4-n6kzm",
+            "service": "product-service"
+          },
+          "values": [
+            [
+              1796736483,
+              "71630848"
+            ],
+            [
+              1796736498,
+              "71630848"
+            ],
+            [
+              1796736513,
+              "71630848"
+            ],
+            [
+              1796736528,
+              "71630848"
+            ],
+            [
+              1796736543,
+              "71630848"
+            ],
+            [
+              1796736558,
+              "71630848"
+            ],
+            [
+              1796736573,
+              "71630848"
+            ],
+            [
+              1796736588,
+              "71630848"
+            ],
+            [
+              1796736603,
+              "71630848"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "jvm_memory_max_bytes",
+            "application": "product-service",
+            "area": "heap",
+            "container": "product-service",
+            "endpoint": "http",
+            "id": "Survivor Space",
+            "instance": "10.88.0.11:8080",
+            "job": "product-service",
+            "namespace": "peekcart",
+            "pod": "product-service-7f59b66bb4-n6kzm",
+            "service": "product-service"
+          },
+          "values": [
+            [
+              1796736483,
+              "8912896"
+            ],
+            [
+              1796736498,
+              "8912896"
+            ],
+            [
+              1796736513,
+              "8912896"
+            ],
+            [
+              1796736528,
+              "8912896"
+            ],
+            [
+              1796736543,
+              "8912896"
+            ],
+            [
+              1796736558,
+              "8912896"
+            ],
+            [
+              1796736573,
+              "8912896"
+            ],
+            [
+              1796736588,
+              "8912896"
+            ],
+            [
+              1796736603,
+              "8912896"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "jvm_memory_max_bytes",
+            "application": "product-service",
+            "area": "heap",
+            "container": "product-service",
+            "endpoint": "http",
+            "id": "Tenured Gen",
+            "instance": "10.88.0.11:8080",
+            "job": "product-service",
+            "namespace": "peekcart",
+            "pod": "product-service-7f59b66bb4-n6kzm",
+            "service": "product-service"
+          },
+          "values": [
+            [
+              1796736483,
+              "178978816"
+            ],
+            [
+              1796736498,
+              "178978816"
+            ],
+            [
+              1796736513,
+              "178978816"
+            ],
+            [
+              1796736528,
+              "178978816"
+            ],
+            [
+              1796736543,
+              "178978816"
+            ],
+            [
+              1796736558,
+              "178978816"
+            ],
+            [
+              1796736573,
+              "178978816"
+            ],
+            [
+              1796736588,
+              "178978816"
+            ],
+            [
+              1796736603,
+              "178978816"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

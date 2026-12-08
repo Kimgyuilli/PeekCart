@@ -1,0 +1,5 @@
+NAME                               READY   STATUS    RESTARTS      AGE     IP           NODE                                           NOMINATED NODE   READINESS GATES
+kafka-5bc4b767f9-hdwkd             1/1     Running   0             34m     10.88.0.10   gke-peekcart-d078-default-pool-b18ee834-tn2k   <none>           <none>
+mysql-6646d6948b-lwrrh             1/1     Running   0             6m25s   10.88.1.18   gke-peekcart-d078-default-pool-b18ee834-lqkj   <none>           <none>
+product-service-7f59b66bb4-n6kzm   1/1     Running   3 (29m ago)   30m     10.88.0.11   gke-peekcart-d078-default-pool-b18ee834-tn2k   <none>           <none>
+redis-7456fd985-2d7c6              1/1     Running   0             7m39s   10.88.0.16   gke-peekcart-d078-default-pool-b18ee834-tn2k   <none>           <none>

@@ -1,0 +1,23 @@
+start 2026-12-08T13:13:12Z
+$ helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack --version 91.4.0 -n monitoring -f k8s/monitoring/gke/values-prometheus.yml -f k8s/monitoring/gke/values-measurement-isolation.yml --wait --timeout 10m
+Release "kube-prometheus-stack" does not exist. Installing it now.
+NAME: kube-prometheus-stack
+LAST DEPLOYED: Tue Dec  8 22:13:19 2026
+NAMESPACE: monitoring
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+kube-prometheus-stack has been installed. Check its status by running:
+  kubectl --namespace monitoring get pods -l "release=kube-prometheus-stack"
+
+helm exit=0 end 2026-12-08T13:14:46Z
+$ kubectl apply -k k8s/monitoring/shared/
+configmap/grafana-alerting-rules created
+configmap/grafana-dashboard-api-jvm created
+configmap/grafana-dashboard-kafka-lag created
+configmap/grafana-dashboard-pod-resources created
+configmap/grafana-dashboard-saga-messaging created
+configmap/grafana-notification-routing created
+shared exit=0 2026-12-08T13:14:47Z

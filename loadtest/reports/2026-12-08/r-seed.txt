@@ -1,0 +1,6 @@
+start 2026-12-08T13:21:43Z
+products	inventories
+100	100
+seed exit=0
+1	100	100
+end 2026-12-08T13:21:44Z

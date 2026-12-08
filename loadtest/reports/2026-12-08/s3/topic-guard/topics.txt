@@ -1,0 +1,141 @@
+Topic: product.updated.dlq	TopicId: xJcKQHOdTpS-2SYpl6CZhA	PartitionCount: 1	ReplicationFactor: 1	Configs: segment.bytes=2097152,retention.bytes=4194304,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: product.updated.dlq	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: payment.failed	TopicId: ads036d7SyaOXp1z96h0QQ	PartitionCount: 3	ReplicationFactor: 1	Configs: segment.bytes=4194304,retention.bytes=8388608,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: payment.failed	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: payment.failed	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: payment.failed	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: order.created.dlq	TopicId: 1SQNC4jFTaKC51WYCh7a9w	PartitionCount: 1	ReplicationFactor: 1	Configs: segment.bytes=2097152,retention.bytes=4194304,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: order.created.dlq	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: stock.approval.result	TopicId: xCTOYWOfSsaJI2lR68doEw	PartitionCount: 3	ReplicationFactor: 1	Configs: segment.bytes=4194304,retention.bytes=8388608,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: stock.approval.result	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: stock.approval.result	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: stock.approval.result	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: payment.completed	TopicId: fi5KY_g4QIGCB6pysOl9bA	PartitionCount: 3	ReplicationFactor: 1	Configs: segment.bytes=4194304,retention.bytes=8388608,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: payment.completed	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: payment.completed	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: payment.completed	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: payment.completed.dlq	TopicId: NzKZ_xsgTuCTGEPUT7j3ow	PartitionCount: 1	ReplicationFactor: 1	Configs: segment.bytes=2097152,retention.bytes=4194304,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: payment.completed.dlq	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: stock.compensation.requested	TopicId: CWvBPSQ0RJG1OEz5DTIrvA	PartitionCount: 3	ReplicationFactor: 1	Configs: segment.bytes=4194304,retention.bytes=8388608,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: stock.compensation.requested	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: stock.compensation.requested	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: stock.compensation.requested	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: stock.compensation.requested.dlq	TopicId: NZ4pr4oxS6-ATCdxqefVxQ	PartitionCount: 1	ReplicationFactor: 1	Configs: segment.bytes=2097152,retention.bytes=4194304,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: stock.compensation.requested.dlq	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: product.updated	TopicId: csCXK0qsRzWLk9kE3xeH1Q	PartitionCount: 3	ReplicationFactor: 1	Configs: segment.bytes=4194304,retention.bytes=8388608,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: product.updated	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: product.updated	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: product.updated	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: stock.reservation.result	TopicId: 92gslcndRZiCc_6YlX2Ciw	PartitionCount: 3	ReplicationFactor: 1	Configs: segment.bytes=4194304,retention.bytes=8388608,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: stock.reservation.result	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: stock.reservation.result	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: stock.reservation.result	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: payment.approval-recovery.requested	TopicId: 0dJSghRKT0e6m4i-mzBTbA	PartitionCount: 3	ReplicationFactor: 1	Configs: segment.bytes=4194304,retention.bytes=8388608,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: payment.approval-recovery.requested	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: payment.approval-recovery.requested	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: payment.approval-recovery.requested	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: order.compensation.requested.dlq	TopicId: D_WETBl5SqS8xYbLR1T3AQ	PartitionCount: 1	ReplicationFactor: 1	Configs: segment.bytes=2097152,retention.bytes=4194304,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: order.compensation.requested.dlq	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: payment.approval-recovery.requested.dlq	TopicId: 4Cw0KKGHQcKrKtLD4kk_Lw	PartitionCount: 1	ReplicationFactor: 1	Configs: segment.bytes=2097152,retention.bytes=4194304,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: payment.approval-recovery.requested.dlq	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: order.cancelled.dlq	TopicId: 5l3-I-dNQYyfIdTrDe6rFw	PartitionCount: 1	ReplicationFactor: 1	Configs: segment.bytes=2097152,retention.bytes=4194304,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: order.cancelled.dlq	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: order.compensation.requested	TopicId: LYjNfl31Rcy2hvgUHxK-og	PartitionCount: 3	ReplicationFactor: 1	Configs: segment.bytes=4194304,retention.bytes=8388608,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: order.compensation.requested	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: order.compensation.requested	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: order.compensation.requested	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: order.cancelled	TopicId: B5sb98cgQvGgULPrDKlkww	PartitionCount: 3	ReplicationFactor: 1	Configs: segment.bytes=4194304,retention.bytes=8388608,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: order.cancelled	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: order.cancelled	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: order.cancelled	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: stock.approval-recovery.result.dlq	TopicId: a96WbIR2TrCSJNsufRUMcA	PartitionCount: 1	ReplicationFactor: 1	Configs: segment.bytes=2097152,retention.bytes=4194304,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: stock.approval-recovery.result.dlq	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: order.created	TopicId: Y-W4TXpbTrux7h5a2-pJBQ	PartitionCount: 3	ReplicationFactor: 1	Configs: segment.bytes=4194304,retention.bytes=8388608,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: order.created	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: order.created	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: order.created	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: payment.failed.dlq	TopicId: n7yKvQjjSzeEAS3mrGt5YQ	PartitionCount: 1	ReplicationFactor: 1	Configs: segment.bytes=2097152,retention.bytes=4194304,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: payment.failed.dlq	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: payment.refunded	TopicId: SqyUx3VYStS4AGG03R5MIg	PartitionCount: 3	ReplicationFactor: 1	Configs: segment.bytes=4194304,retention.bytes=8388608,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: payment.refunded	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: payment.refunded	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: payment.refunded	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: stock.approval-recovery.result	TopicId: LrhFb0GiTGSvBpsUXFHGoQ	PartitionCount: 3	ReplicationFactor: 1	Configs: segment.bytes=4194304,retention.bytes=8388608,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: stock.approval-recovery.result	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: stock.approval-recovery.result	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: stock.approval-recovery.result	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: stock.approval-recovery.snapshot.dlq	TopicId: F0QY5OwET5ifJsXJ8ADnzA	PartitionCount: 1	ReplicationFactor: 1	Configs: segment.bytes=2097152,retention.bytes=4194304,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: stock.approval-recovery.snapshot.dlq	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: payment.requested	TopicId: 6Nc62ExjQmKdGYIyx-pZgg	PartitionCount: 3	ReplicationFactor: 1	Configs: segment.bytes=4194304,retention.bytes=8388608,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: payment.requested	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: payment.requested	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: payment.requested	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: payment.requested.dlq	TopicId: DMNSxxMfRTuJE94TLFm0Og	PartitionCount: 1	ReplicationFactor: 1	Configs: segment.bytes=2097152,retention.bytes=4194304,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: payment.requested.dlq	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: payment.approval-recovery.execute.dlq	TopicId: 3jXq_o0QQ7Cm2GWgpUc4eQ	PartitionCount: 1	ReplicationFactor: 1	Configs: segment.bytes=2097152,retention.bytes=4194304,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: payment.approval-recovery.execute.dlq	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: stock.approval.result.dlq	TopicId: fJdpGyfnRqGSwnjjz-z8Lg	PartitionCount: 1	ReplicationFactor: 1	Configs: segment.bytes=2097152,retention.bytes=4194304,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: stock.approval.result.dlq	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: payment.approval-recovery.execute	TopicId: 0939H1CoSKuuvNlOTz3BPA	PartitionCount: 3	ReplicationFactor: 1	Configs: segment.bytes=4194304,retention.bytes=8388608,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: payment.approval-recovery.execute	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: payment.approval-recovery.execute	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: payment.approval-recovery.execute	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: stock.reservation.result.dlq	TopicId: 1KArG9ZpTR6IDCboammGsw	PartitionCount: 1	ReplicationFactor: 1	Configs: segment.bytes=2097152,retention.bytes=4194304,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: stock.reservation.result.dlq	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: __consumer_offsets	TopicId: H4LVoxQeTQqZzJkaPkbGYA	PartitionCount: 50	ReplicationFactor: 1	Configs: compression.type=producer,cleanup.policy=compact,segment.bytes=104857600
+	Topic: __consumer_offsets	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 3	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 4	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 5	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 6	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 7	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 8	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 9	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 10	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 11	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 12	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 13	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 14	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 15	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 16	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 17	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 18	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 19	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 20	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 21	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 22	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 23	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 24	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 25	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 26	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 27	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 28	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 29	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 30	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 31	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 32	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 33	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 34	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 35	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 36	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 37	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 38	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 39	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 40	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 41	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 42	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 43	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 44	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 45	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 46	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 47	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 48	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 49	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: payment.refunded.dlq	TopicId: p2dAOK8yS26SSPzO4EJl7Q	PartitionCount: 1	ReplicationFactor: 1	Configs: segment.bytes=2097152,retention.bytes=4194304,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: payment.refunded.dlq	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: stock.approval-recovery.snapshot	TopicId: 6_3cNf38TP-2rR0d7WuRWw	PartitionCount: 3	ReplicationFactor: 1	Configs: segment.bytes=4194304,retention.bytes=8388608,message.timestamp.before.max.ms=777600000,segment.ms=86400000
+	Topic: stock.approval-recovery.snapshot	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: stock.approval-recovery.snapshot	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: stock.approval-recovery.snapshot	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 

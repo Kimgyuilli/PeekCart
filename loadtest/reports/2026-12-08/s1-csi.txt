@@ -1,0 +1,16 @@
+2026-12-08T13:04:54Z
+$ helm upgrade --install csi-secrets-store secrets-store-csi-driver/secrets-store-csi-driver --version 1.6.1 -n kube-system --set syncSecret.enabled=false --set tokenRequests[0].audience=peekcart-d078.svc.id.goog
+Release "csi-secrets-store" does not exist. Installing it now.
+I1208 22:05:05.273250   21861 warnings.go:107] "Warning: spec.serviceAccountTokenInSecrets is unset; if supported by this CSI driver, set to true to prevent possible logging of tokens in volume attributes"
+NAME: csi-secrets-store
+LAST DEPLOYED: Tue Dec  8 22:04:56 2026
+NAMESPACE: kube-system
+STATUS: deployed
+$ kubectl apply -f https://raw.githubusercontent.com/GoogleCloudPlatform/secrets-store-csi-driver-provider-gcp/v1.17.0/deploy/provider-gcp-plugin.yaml
+73:        image: busybox
+86:          image: us-docker.pkg.dev/secretmanager-csi/secrets-store-csi-driver-provider-gcp/plugin@sha256:459a0c5542d1ef355babafa004cde3937f7a4bbdaeea3f9be71a8f044f8c2544
+serviceaccount/secrets-store-csi-driver-provider-gcp created
+clusterrolebinding.rbac.authorization.k8s.io/secrets-store-csi-driver-provider-gcp-rolebinding created
+clusterrole.rbac.authorization.k8s.io/secrets-store-csi-driver-provider-gcp-role created
+daemonset.apps/csi-secrets-store-provider-gcp created
+2026-12-08T13:05:06Z

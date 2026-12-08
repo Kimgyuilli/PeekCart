@@ -1,0 +1,104 @@
+[D-016] image promotion (GHCR → Artifact Registry)
+  owner=kimgyuilli  project=peekcart-d078  tag=2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686  tool=crane  dry-run=0
+  services: notification-service user-service product-service order-service payment-service gateway
+---
+[notification-service] ghcr.io/kimgyuilli/peekcart-notification-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686  ->  asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/notification-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686
+2026/12/08 21:55:44 Copying from ghcr.io/kimgyuilli/peekcart-notification-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686 to asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/notification-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686
+2026/12/08 21:55:49 pushed blob: sha256:d1f56e4c7f2f2a1415c59803638274d488a73b61a8e1f9cbd9cb280327e8d21e
+2026/12/08 21:55:50 pushed blob: sha256:5bf746862a74256590bd014a64101d7baddc9869a06970f8e2b84de3abc84c78
+2026/12/08 21:55:51 pushed blob: sha256:e98099d09b5ac43d29e938945236d40d88a10a18f07b7885b3ba09e38a51ed1e
+2026/12/08 21:55:53 pushed blob: sha256:dd79c75e65aa0f6137f5fbd40ee2ffbad9e8c4dfcae66dc42d9e83b1e03551d0
+2026/12/08 21:55:55 pushed blob: sha256:d1138b4ddaebefb926b2bb70b8296bd150a43391ea36a04f36d55bdc3a68e569
+2026/12/08 21:55:57 pushed blob: sha256:493c34eadfe9a7bb37f1502a2867624c7f371ccf12c506b45f4c1094ec04cee2
+2026/12/08 21:55:58 pushed blob: sha256:f24b830114db3df6d05148c0b0e5e06e1ff13240ff9662a8ea89cc5331277528
+2026/12/08 21:56:01 pushed blob: sha256:81e2f2053c8fa702b6863110b55c09e67f6adeb78b4672745958c4d8b3d056c5
+2026/12/08 21:56:02 pushed blob: sha256:dd847706531f17812ea38d3e6717105036f2184210b5e942a5ca2760298dac31
+2026/12/08 21:56:09 pushed blob: sha256:184443067276c7070fb2f2e3fe7f9b983ecadd695c178a7b9570578b8268284d
+2026/12/08 21:56:09 asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/notification-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686: digest: sha256:eebdd8d729f11c9735b2a17e77ffb35eecf2bf8177b02a672f68605371cf35b8 size: 2003
+  AR digest: sha256:eebdd8d729f11c9735b2a17e77ffb35eecf2bf8177b02a672f68605371cf35b8
+  digest 고정: (cd k8s/overlays/gke && kustomize edit set image ghcr.io/kimgyuilli/peekcart-notification-service=asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/notification-service@sha256:eebdd8d729f11c9735b2a17e77ffb35eecf2bf8177b02a672f68605371cf35b8)
+---
+[user-service] ghcr.io/kimgyuilli/peekcart-user-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686  ->  asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/user-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686
+2026/12/08 21:56:12 Copying from ghcr.io/kimgyuilli/peekcart-user-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686 to asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/user-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686
+2026/12/08 21:56:15 existing blob: sha256:dd847706531f17812ea38d3e6717105036f2184210b5e942a5ca2760298dac31
+2026/12/08 21:56:15 existing blob: sha256:81e2f2053c8fa702b6863110b55c09e67f6adeb78b4672745958c4d8b3d056c5
+2026/12/08 21:56:15 existing blob: sha256:d1138b4ddaebefb926b2bb70b8296bd150a43391ea36a04f36d55bdc3a68e569
+2026/12/08 21:56:15 existing blob: sha256:d1f56e4c7f2f2a1415c59803638274d488a73b61a8e1f9cbd9cb280327e8d21e
+2026/12/08 21:56:15 existing blob: sha256:5bf746862a74256590bd014a64101d7baddc9869a06970f8e2b84de3abc84c78
+2026/12/08 21:56:15 existing blob: sha256:e98099d09b5ac43d29e938945236d40d88a10a18f07b7885b3ba09e38a51ed1e
+2026/12/08 21:56:16 pushed blob: sha256:fbc16ca42a7899e892ebcf53de236c4a3617c205f4b4df4067f7ae4ecbd529a0
+2026/12/08 21:56:16 pushed blob: sha256:c5121ba9f3408a5281df4072626dda1d988820491e22db84ab2fc44f8a3dfcbe
+2026/12/08 21:56:16 pushed blob: sha256:29d7fcf96618aef9f1a779a762af5cef633fee19928906a8d488bd9cd380803d
+2026/12/08 21:56:26 pushed blob: sha256:7eb98500d8df94ea5a8c086593dda3911c51f27dfcfc4826b697f71522497bca
+2026/12/08 21:56:26 asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/user-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686: digest: sha256:3d9b7169c6c78695353aaa644ead959785f414a70df40d1d9c0823e319641fac size: 2003
+  AR digest: sha256:3d9b7169c6c78695353aaa644ead959785f414a70df40d1d9c0823e319641fac
+  digest 고정: (cd k8s/overlays/gke && kustomize edit set image ghcr.io/kimgyuilli/peekcart-user-service=asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/user-service@sha256:3d9b7169c6c78695353aaa644ead959785f414a70df40d1d9c0823e319641fac)
+---
+[product-service] ghcr.io/kimgyuilli/peekcart-product-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686  ->  asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686
+2026/12/08 21:56:28 Copying from ghcr.io/kimgyuilli/peekcart-product-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686 to asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686
+2026/12/08 21:56:31 existing blob: sha256:dd847706531f17812ea38d3e6717105036f2184210b5e942a5ca2760298dac31
+2026/12/08 21:56:31 existing blob: sha256:81e2f2053c8fa702b6863110b55c09e67f6adeb78b4672745958c4d8b3d056c5
+2026/12/08 21:56:31 existing blob: sha256:d1138b4ddaebefb926b2bb70b8296bd150a43391ea36a04f36d55bdc3a68e569
+2026/12/08 21:56:31 existing blob: sha256:d1f56e4c7f2f2a1415c59803638274d488a73b61a8e1f9cbd9cb280327e8d21e
+2026/12/08 21:56:31 existing blob: sha256:5bf746862a74256590bd014a64101d7baddc9869a06970f8e2b84de3abc84c78
+2026/12/08 21:56:31 existing blob: sha256:e98099d09b5ac43d29e938945236d40d88a10a18f07b7885b3ba09e38a51ed1e
+2026/12/08 21:56:34 pushed blob: sha256:480836a8e42e4f19d217548c99ab95a6a65c1083e2c0ff84a324b3ed1b745478
+2026/12/08 21:56:34 pushed blob: sha256:13e1f1f0ca23bfeecbe1fec3a42d9e987a7c6f4beb251fa1965ad56aa145419f
+2026/12/08 21:56:34 pushed blob: sha256:1ab6e20fe5ebb585b760f1353babaa424118a169f648b97ead086c92c0a10b21
+2026/12/08 21:56:47 pushed blob: sha256:a67886ce41aade1c8015e7e30f3dc4b402fba9285a3946aaa68e743ef771fa6c
+2026/12/08 21:56:47 asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686: digest: sha256:6e25371f3ab02a1deb24751028bc5c107be6aabbcce0b8dc2d54032c58634d7c size: 2003
+  AR digest: sha256:6e25371f3ab02a1deb24751028bc5c107be6aabbcce0b8dc2d54032c58634d7c
+  digest 고정: (cd k8s/overlays/gke && kustomize edit set image ghcr.io/kimgyuilli/peekcart-product-service=asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:6e25371f3ab02a1deb24751028bc5c107be6aabbcce0b8dc2d54032c58634d7c)
+---
+[order-service] ghcr.io/kimgyuilli/peekcart-order-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686  ->  asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/order-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686
+2026/12/08 21:56:49 Copying from ghcr.io/kimgyuilli/peekcart-order-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686 to asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/order-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686
+2026/12/08 21:56:52 existing blob: sha256:d1f56e4c7f2f2a1415c59803638274d488a73b61a8e1f9cbd9cb280327e8d21e
+2026/12/08 21:56:52 existing blob: sha256:d1138b4ddaebefb926b2bb70b8296bd150a43391ea36a04f36d55bdc3a68e569
+2026/12/08 21:56:52 existing blob: sha256:81e2f2053c8fa702b6863110b55c09e67f6adeb78b4672745958c4d8b3d056c5
+2026/12/08 21:56:52 existing blob: sha256:dd847706531f17812ea38d3e6717105036f2184210b5e942a5ca2760298dac31
+2026/12/08 21:56:52 existing blob: sha256:5bf746862a74256590bd014a64101d7baddc9869a06970f8e2b84de3abc84c78
+2026/12/08 21:56:52 existing blob: sha256:e98099d09b5ac43d29e938945236d40d88a10a18f07b7885b3ba09e38a51ed1e
+2026/12/08 21:56:53 pushed blob: sha256:03dd48a5f1ca8d9a20215945a26ada2cd05d36f2316b2a50f9e476b4ce101596
+2026/12/08 21:56:53 pushed blob: sha256:285edc450414d545146061464967b52c0e59f2eb8a47eec5f3bec4a169d527bc
+2026/12/08 21:56:53 pushed blob: sha256:633433cbf6f500f6e294b5bbeb633df60980043fe0b1db07f6a5f63a3b2fc454
+2026/12/08 21:57:03 pushed blob: sha256:da196f19a8b71b7aba23ad1a371b25deb7d8e98b82419f1575363444b6808806
+2026/12/08 21:57:03 asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/order-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686: digest: sha256:9bb8935a0f75b874bbca4b30645022512d127f8a997be320f153a07ae8201105 size: 2003
+  AR digest: sha256:9bb8935a0f75b874bbca4b30645022512d127f8a997be320f153a07ae8201105
+  digest 고정: (cd k8s/overlays/gke && kustomize edit set image ghcr.io/kimgyuilli/peekcart-order-service=asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/order-service@sha256:9bb8935a0f75b874bbca4b30645022512d127f8a997be320f153a07ae8201105)
+---
+[payment-service] ghcr.io/kimgyuilli/peekcart-payment-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686  ->  asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686
+2026/12/08 21:57:05 Copying from ghcr.io/kimgyuilli/peekcart-payment-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686 to asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686
+2026/12/08 21:57:08 existing blob: sha256:dd847706531f17812ea38d3e6717105036f2184210b5e942a5ca2760298dac31
+2026/12/08 21:57:08 existing blob: sha256:81e2f2053c8fa702b6863110b55c09e67f6adeb78b4672745958c4d8b3d056c5
+2026/12/08 21:57:08 existing blob: sha256:5bf746862a74256590bd014a64101d7baddc9869a06970f8e2b84de3abc84c78
+2026/12/08 21:57:08 existing blob: sha256:d1f56e4c7f2f2a1415c59803638274d488a73b61a8e1f9cbd9cb280327e8d21e
+2026/12/08 21:57:08 existing blob: sha256:d1138b4ddaebefb926b2bb70b8296bd150a43391ea36a04f36d55bdc3a68e569
+2026/12/08 21:57:08 existing blob: sha256:e98099d09b5ac43d29e938945236d40d88a10a18f07b7885b3ba09e38a51ed1e
+2026/12/08 21:57:10 pushed blob: sha256:e5043eebc10a15ddd0a7d83a45d2f875299465f340c6b9bad781ba865cd1d955
+2026/12/08 21:57:10 pushed blob: sha256:7e3b6a23af6ca45a271c4c3bd26972a29a2df3b75db77246f50e3289fcfa3fd3
+2026/12/08 21:57:10 pushed blob: sha256:7a17c17c3b10cacded27659d63909f8f38d14c81ac35d2a0dd9d5a4da9560f2e
+2026/12/08 21:57:20 pushed blob: sha256:be71d96cc6a765eb5750fca21cd510890ea735595ec662e63df0b4cf67f1a466
+2026/12/08 21:57:20 asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686: digest: sha256:9cea1e0adfb5dc17f4bd527d9b0c48a05bc7b0a7dddd4d8ca3903e13344ec5bb size: 2003
+  AR digest: sha256:9cea1e0adfb5dc17f4bd527d9b0c48a05bc7b0a7dddd4d8ca3903e13344ec5bb
+  digest 고정: (cd k8s/overlays/gke && kustomize edit set image ghcr.io/kimgyuilli/peekcart-payment-service=asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:9cea1e0adfb5dc17f4bd527d9b0c48a05bc7b0a7dddd4d8ca3903e13344ec5bb)
+---
+[gateway] ghcr.io/kimgyuilli/peekcart-gateway:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686  ->  asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/gateway:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686
+2026/12/08 21:57:23 Copying from ghcr.io/kimgyuilli/peekcart-gateway:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686 to asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/gateway:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686
+2026/12/08 21:57:25 existing blob: sha256:d1f56e4c7f2f2a1415c59803638274d488a73b61a8e1f9cbd9cb280327e8d21e
+2026/12/08 21:57:25 existing blob: sha256:5bf746862a74256590bd014a64101d7baddc9869a06970f8e2b84de3abc84c78
+2026/12/08 21:57:25 existing blob: sha256:d1138b4ddaebefb926b2bb70b8296bd150a43391ea36a04f36d55bdc3a68e569
+2026/12/08 21:57:25 existing blob: sha256:dd847706531f17812ea38d3e6717105036f2184210b5e942a5ca2760298dac31
+2026/12/08 21:57:25 existing blob: sha256:81e2f2053c8fa702b6863110b55c09e67f6adeb78b4672745958c4d8b3d056c5
+2026/12/08 21:57:26 existing blob: sha256:e98099d09b5ac43d29e938945236d40d88a10a18f07b7885b3ba09e38a51ed1e
+2026/12/08 21:57:26 existing blob: sha256:fbc16ca42a7899e892ebcf53de236c4a3617c205f4b4df4067f7ae4ecbd529a0
+2026/12/08 21:57:27 pushed blob: sha256:1c9192e18f8c205e263dab59a42a90b55bf89667bb5fcefb82f92032b35c8e13
+2026/12/08 21:57:27 pushed blob: sha256:73fedf1e99ac243d48fb9547f0ae592f8425db7ef2b1374e60b7bf7c451f8b80
+2026/12/08 21:57:31 pushed blob: sha256:a4338d9f01b4f21c4118a39f2a619eac26c253ca24cab574543ec7d052a4c103
+2026/12/08 21:57:31 asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/gateway:2b59b8b5a76b68c1b10ce3da54ebc9e3f21d5686: digest: sha256:3bbdf9900c4dcd9bc8e934837feb40465d3bda85066e83fc219d48343237c4ff size: 2003
+  AR digest: sha256:3bbdf9900c4dcd9bc8e934837feb40465d3bda85066e83fc219d48343237c4ff
+  digest 고정: (cd k8s/overlays/gke && kustomize edit set image ghcr.io/kimgyuilli/peekcart-gateway=asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/gateway@sha256:3bbdf9900c4dcd9bc8e934837feb40465d3bda85066e83fc219d48343237c4ff)
+---
+[D-016] 완료. 위 'digest 고정' 명령으로 gke overlay images[] 를 AR digest 로 pin 하면
+  mutable latest 를 벗어나 CI 가 검증한 immutable 이미지가 배포된다(L-016a 재현성).
+  (committed manifest 는 newTag: latest 유지 — 실 digest 는 빌드 후에만 존재, operator-local pin.
+   image-contract-lint 의 digest 강제(렌더 산출에 @sha256 필수)는 후속 — 현재는 ci↔base↔gke ref 일치만 검증.)

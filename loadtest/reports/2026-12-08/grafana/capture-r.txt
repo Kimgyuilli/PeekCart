@@ -1,0 +1,26 @@
+ok	d078-1-r2-block-api-jvm-p4.jpg	188032
+ok	d078-1-r2-block-api-jvm-p1.jpg	163594
+ok	d078-1-r2-block-saga-p15.jpg	161244
+ok	d078-1-r2-block-saga-p16.jpg	189545
+ok	d078-2-r2-block-pod-resources-p1.jpg	177900
+ok	d078-2-r2-block-saga-p18.jpg	166725
+ok	d078-2-r2-block-saga-p16.jpg	189545
+ok	d078-4-r2-block-saga-p17.jpg	163536
+ok	d078-jvm-r2-detail-r3-api-jvm-p5.jpg	154944
+ok	d078-jvm-r2-detail-r3-api-jvm-p6.jpg	143104
+ok	d078-1-r3-outage-block-api-jvm-p4.jpg	169720
+ok	d078-1-r3-outage-block-api-jvm-p1.jpg	157434
+ok	d078-1-r3-outage-block-saga-p15.jpg	145505
+ok	d078-1-r3-outage-block-saga-p16.jpg	161300
+ok	d078-2-r3-outage-block-pod-resources-p1.jpg	161376
+ok	d078-2-r3-outage-block-saga-p18.jpg	152704
+ok	d078-2-r3-outage-block-saga-p16.jpg	161300
+ok	d078-1-r4-block-api-jvm-p4.jpg	137530
+ok	d078-1-r4-block-api-jvm-p1.jpg	142788
+ok	d078-1-r4-block-saga-p15.jpg	129079
+ok	d078-1-r4-block-saga-p16.jpg	151364
+ok	d078-2-r4-block-pod-resources-p1.jpg	142740
+ok	d078-2-r4-block-saga-p18.jpg	131364
+ok	d078-2-r4-block-saga-p16.jpg	151364
+ok	d078-4-r4-block-saga-p17.jpg	138884
+exit=0

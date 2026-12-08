@@ -1,0 +1,433 @@
+{
+  "dashboard_uid": "peekcart-saga-messaging",
+  "panel_id": 13,
+  "title": "taskScheduler 대기 작업",
+  "start": 1796740426,
+  "end": 1796740560,
+  "step_seconds": 15,
+  "rate_interval": "1m",
+  "targets": [
+    {
+      "expr": "executor_queued_tasks{application=~\".*\", name=\"taskScheduler\"}",
+      "legendFormat": "{{application}} {{pod}}",
+      "result": [
+        {
+          "metric": {
+            "__name__": "executor_queued_tasks",
+            "application": "gateway",
+            "container": "gateway",
+            "endpoint": "management",
+            "instance": "10.88.0.20:8081",
+            "job": "gateway-metrics",
+            "name": "taskScheduler",
+            "namespace": "peekcart",
+            "pod": "gateway-5754dfb45-vltdw",
+            "service": "gateway-metrics"
+          },
+          "values": [
+            [
+              1796740426,
+              "1"
+            ],
+            [
+              1796740441,
+              "1"
+            ],
+            [
+              1796740456,
+              "1"
+            ],
+            [
+              1796740471,
+              "1"
+            ],
+            [
+              1796740486,
+              "1"
+            ],
+            [
+              1796740501,
+              "1"
+            ],
+            [
+              1796740516,
+              "1"
+            ],
+            [
+              1796740531,
+              "1"
+            ],
+            [
+              1796740546,
+              "1"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "executor_queued_tasks",
+            "application": "gateway",
+            "container": "gateway",
+            "endpoint": "management",
+            "instance": "10.88.1.22:8081",
+            "job": "gateway-metrics",
+            "name": "taskScheduler",
+            "namespace": "peekcart",
+            "pod": "gateway-5754dfb45-9rcgz",
+            "service": "gateway-metrics"
+          },
+          "values": [
+            [
+              1796740426,
+              "1"
+            ],
+            [
+              1796740441,
+              "1"
+            ],
+            [
+              1796740456,
+              "1"
+            ],
+            [
+              1796740471,
+              "1"
+            ],
+            [
+              1796740486,
+              "1"
+            ],
+            [
+              1796740501,
+              "1"
+            ],
+            [
+              1796740516,
+              "1"
+            ],
+            [
+              1796740531,
+              "1"
+            ],
+            [
+              1796740546,
+              "1"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "executor_queued_tasks",
+            "application": "order-service",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "name": "taskScheduler",
+            "namespace": "peekcart",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service"
+          },
+          "values": [
+            [
+              1796740426,
+              "8"
+            ],
+            [
+              1796740441,
+              "9"
+            ],
+            [
+              1796740456,
+              "9"
+            ],
+            [
+              1796740471,
+              "9"
+            ],
+            [
+              1796740486,
+              "9"
+            ],
+            [
+              1796740501,
+              "9"
+            ],
+            [
+              1796740516,
+              "9"
+            ],
+            [
+              1796740531,
+              "9"
+            ],
+            [
+              1796740546,
+              "9"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "executor_queued_tasks",
+            "application": "payment-service",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "name": "taskScheduler",
+            "namespace": "peekcart",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service"
+          },
+          "values": [
+            [
+              1796740426,
+              "10"
+            ],
+            [
+              1796740441,
+              "10"
+            ],
+            [
+              1796740456,
+              "10"
+            ],
+            [
+              1796740471,
+              "10"
+            ],
+            [
+              1796740486,
+              "10"
+            ],
+            [
+              1796740501,
+              "10"
+            ],
+            [
+              1796740516,
+              "10"
+            ],
+            [
+              1796740531,
+              "10"
+            ],
+            [
+              1796740546,
+              "10"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "executor_queued_tasks",
+            "application": "product-service",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.88.0.19:8080",
+            "job": "product-service",
+            "name": "taskScheduler",
+            "namespace": "peekcart",
+            "pod": "product-service-5dc68cf9d6-bk6cw",
+            "service": "product-service"
+          },
+          "values": [
+            [
+              1796740426,
+              "7"
+            ],
+            [
+              1796740441,
+              "7"
+            ],
+            [
+              1796740456,
+              "7"
+            ],
+            [
+              1796740471,
+              "7"
+            ],
+            [
+              1796740486,
+              "7"
+            ],
+            [
+              1796740501,
+              "7"
+            ],
+            [
+              1796740516,
+              "7"
+            ],
+            [
+              1796740531,
+              "7"
+            ],
+            [
+              1796740546,
+              "7"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "executor_queued_tasks",
+            "application": "product-service",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.88.1.20:8080",
+            "job": "product-service",
+            "name": "taskScheduler",
+            "namespace": "peekcart",
+            "pod": "product-service-5dc68cf9d6-6kzlx",
+            "service": "product-service"
+          },
+          "values": [
+            [
+              1796740426,
+              "7"
+            ],
+            [
+              1796740441,
+              "7"
+            ],
+            [
+              1796740456,
+              "7"
+            ],
+            [
+              1796740471,
+              "7"
+            ],
+            [
+              1796740486,
+              "7"
+            ],
+            [
+              1796740501,
+              "7"
+            ],
+            [
+              1796740516,
+              "7"
+            ],
+            [
+              1796740531,
+              "7"
+            ],
+            [
+              1796740546,
+              "7"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "executor_queued_tasks",
+            "application": "product-service",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.88.1.21:8080",
+            "job": "product-service",
+            "name": "taskScheduler",
+            "namespace": "peekcart",
+            "pod": "product-service-5dc68cf9d6-p2kwr",
+            "service": "product-service"
+          },
+          "values": [
+            [
+              1796740426,
+              "7"
+            ],
+            [
+              1796740441,
+              "7"
+            ],
+            [
+              1796740456,
+              "7"
+            ],
+            [
+              1796740471,
+              "7"
+            ],
+            [
+              1796740486,
+              "7"
+            ],
+            [
+              1796740501,
+              "7"
+            ],
+            [
+              1796740516,
+              "7"
+            ],
+            [
+              1796740531,
+              "7"
+            ],
+            [
+              1796740546,
+              "7"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "executor_queued_tasks",
+            "application": "user-service",
+            "container": "user-service",
+            "endpoint": "http",
+            "instance": "10.88.0.21:8080",
+            "job": "user-service",
+            "name": "taskScheduler",
+            "namespace": "peekcart",
+            "pod": "user-service-8ff8c9cf5-g44wh",
+            "service": "user-service"
+          },
+          "values": [
+            [
+              1796740426,
+              "0"
+            ],
+            [
+              1796740441,
+              "0"
+            ],
+            [
+              1796740456,
+              "0"
+            ],
+            [
+              1796740471,
+              "0"
+            ],
+            [
+              1796740486,
+              "0"
+            ],
+            [
+              1796740501,
+              "0"
+            ],
+            [
+              1796740516,
+              "0"
+            ],
+            [
+              1796740531,
+              "0"
+            ],
+            [
+              1796740546,
+              "0"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+## orders by status
+PENDING	5440
+## order outbox
+order.created	PUBLISHED	5440
+## product outbox
+product.updated	PUBLISHED	1000
+stock.reservation.result	PUBLISHED	5436
+## dlq order
+0
+## dlq product
+4
+## dlq order by exception_type
+## dlq product by exception_type
+org.springframework.kafka.listener.ListenerExecutionFailedException	4

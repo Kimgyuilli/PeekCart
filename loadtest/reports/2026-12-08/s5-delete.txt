@@ -1,0 +1,18 @@
+2026-12-08T14:50:36Z
+## AR repository
+Deleted repository [peekcart].
+## secrets
+Deleted secret [peekcart-gateway-internal-signing-key].
+Deleted secret [peekcart-user-jwt-signing-key].
+Deleted secret [peekcart-slack-user-webhook].
+Deleted secret [peekcart-slack-ops-webhook].
+## GSAs
+deleted service account [peekcart-gateway-signer@peekcart-d078.iam.gserviceaccount.com]
+deleted service account [peekcart-user-signer@peekcart-d078.iam.gserviceaccount.com]
+## verify
+AR: 0
+secrets: 0
+signer GSAs: 1
+2026-12-08T14:50:59Z
+## re-verify 2026-12-08T14:51:36Z (위 'signer GSAs: 1' 은 삭제 직후 반영 지연)
+signer GSAs: 0
