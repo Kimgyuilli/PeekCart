@@ -1,0 +1,38 @@
+# W 첫 배포 확인 (§3.3) 2026-12-08T13:58:02Z
+## 콜드 기동: pod container ready restarts lastReason exit finishedAt
+gateway-5754dfb45-9rcgz	gateway	true	0	-	-	-
+gateway-5754dfb45-vltdw	gateway	true	0	-	-	-
+kafka-5bc4b767f9-p2wpb	kafka	true	0	-	-	-
+mysql-74f6f4cb4f-n6tkn	mysql	true	0	-	-	-
+order-service-b4c74c97-ngh94	order-service	true	1	Error	1	2026-12-08T13:56:28Z
+payment-service-765866cbfc-p9kwj	payment-service	true	1	Error	1	2026-12-08T13:56:35Z
+product-service-5dc68cf9d6-6kzlx	product-service	true	1	Error	1	2026-12-08T13:56:33Z
+product-service-5dc68cf9d6-bk6cw	product-service	true	3	Error	1	2026-12-08T13:57:03Z
+product-service-5dc68cf9d6-p2kwr	product-service	true	1	Error	1	2026-12-08T13:56:34Z
+redis-7456fd985-vhsxc	redis	true	0	-	-	-
+user-service-8ff8c9cf5-g44wh	user-service	true	2	Error	1	2026-12-08T13:56:43Z
+## events Killing/Unhealthy/BackOff (집계)
+gateway-5754dfb45-9rcgz	Unhealthy	count=5	Startup probe failed: Get "http://10.88.1.22:8081/actuator/health/liveness": dial tcp 10.8
+gateway-5754dfb45-vltdw	Unhealthy	count=3	Startup probe failed: Get "http://10.88.0.20:8081/actuator/health/liveness": dial tcp 10.8
+order-service-b4c74c97-ngh94	Unhealthy	count=17	Startup probe failed: Get "http://10.88.1.19:8080/actuator/health/liveness": dial tcp 10.8
+payment-service-75ffb965d7-4zh2r	BackOff	count=3	Back-off restarting failed container payment-service in pod payment-service-75ffb965d7-4zh
+payment-service-75ffb965d7-4zh2r	Killing	count=1	Stopping container payment-service
+payment-service-75ffb965d7-4zh2r	Unhealthy	count=13	Startup probe failed: Get "http://10.88.0.18:8080/actuator/health/liveness": dial tcp 10.8
+payment-service-765866cbfc-p9kwj	Unhealthy	count=17	Startup probe failed: Get "http://10.88.1.23:8080/actuator/health/liveness": dial tcp 10.8
+product-service-5dc68cf9d6-6kzlx	Unhealthy	count=18	Startup probe failed: Get "http://10.88.1.20:8080/actuator/health/liveness": dial tcp 10.8
+product-service-5dc68cf9d6-bk6cw	BackOff	count=6	Back-off restarting failed container product-service in pod product-service-5dc68cf9d6-bk6
+product-service-5dc68cf9d6-bk6cw	Unhealthy	count=15	Startup probe failed: Get "http://10.88.0.19:8080/actuator/health/liveness": dial tcp 10.8
+product-service-5dc68cf9d6-p2kwr	Unhealthy	count=18	Startup probe failed: Get "http://10.88.1.21:8080/actuator/health/liveness": dial tcp 10.8
+user-service-8ff8c9cf5-g44wh	BackOff	count=3	Back-off restarting failed container user-service in pod user-service-8ff8c9cf5-g44wh_peek
+user-service-8ff8c9cf5-g44wh	Unhealthy	count=12	Startup probe failed: Get "http://10.88.0.21:8080/actuator/health/liveness": dial tcp 10.8
+## D-114
+$ kubectl -n peekcart exec deploy/kafka -- ls -ld /var/lib/kafka/data /var/lib/kafka/data/logs
+drwxrwsr-x   4 root    appuser 4096 Dec  8 13:52 /var/lib/kafka/data
+drwxr-sr-x 113 appuser appuser 4096 Dec  8 13:57 /var/lib/kafka/data/logs
+## D-122
+kafka-pvc capacity: 10Gi
+Filesystem     1K-blocks  Used Available Use% Mounted on
+/dev/sdb        10218772  1568  10200820   1% /var/lib/kafka/data
+mysql-pvc capacity: 10Gi
+## performance_schema
+1	8.0.46

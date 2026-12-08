@@ -1,0 +1,8 @@
+start 2026-12-08T13:04:01Z
+$ gcloud container node-pools create monitoring-pool --cluster peekcart-d078 --zone asia-northeast3-a --machine-type e2-standard-2 --num-nodes 1 --disk-type pd-balanced --disk-size 50 --node-labels=peekcart.io/role=monitoring --node-taints=peekcart.io/role=monitoring:NoSchedule
+Creating node pool monitoring-pool...
+......................................................................................................................................................................................................................................................................................done.
+Created [https://container.googleapis.com/v1/projects/peekcart-d078/zones/asia-northeast3-a/clusters/peekcart-d078/nodePools/monitoring-pool].
+NAME             MACHINE_TYPE   DISK_SIZE_GB  NODE_VERSION
+monitoring-pool  e2-standard-2  50            1.35.8-gke.1796003
+exit=0 end 2026-12-08T13:05:09Z

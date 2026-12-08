@@ -1,0 +1,40 @@
+start 2026-12-08T12:58:59Z
+$ gcloud compute instances create peekcart-d078-loadgen --zone asia-northeast3-a --machine-type e2-medium --image-family debian-12 --image-project debian-cloud
+ERROR: (gcloud.compute.instances.create) Could not fetch resource:
+ - The resource 'projects/peekcart-d078/regions/asia-northeast3/subnetworks/default' is not ready
+
+exit=1 end 2026-12-08T12:59:11Z
+--- retry (12:59 실패: default 서브넷이 클러스터 생성 중 not ready)
+start 2026-12-08T13:04:07Z
+Created [https://www.googleapis.com/compute/v1/projects/peekcart-d078/zones/asia-northeast3-a/instances/peekcart-d078-loadgen].
+NAME                   ZONE               MACHINE_TYPE  PREEMPTIBLE  INTERNAL_IP  EXTERNAL_IP   STATUS
+peekcart-d078-loadgen  asia-northeast3-a  e2-medium                  10.178.0.5   34.47.89.144  RUNNING
+exit=0 end 2026-12-08T13:04:19Z
+--- k6 설치 2026-12-08T13:05:34Z
+..................................................................Updated [https://www.googleapis.com/compute/v1/projects/peekcart-d078].
+..done.
+WARNING: 
+
+To increase the performance of the tunnel, consider installing NumPy. For instructions,
+please see https://cloud.google.com/iap/docs/using-tcp-forwarding#increasing_the_tcp_upload_bandwidth
+
+WARNING: 
+
+To increase the performance of the tunnel, consider installing NumPy. For instructions,
+please see https://cloud.google.com/iap/docs/using-tcp-forwarding#increasing_the_tcp_upload_bandwidth
+
+k6 v2.2.0 (commit/00a9a1b7f5, go1.26.5, linux/amd64)
+Debian GNU/Linux 12 (bookworm)
+exit=0 2026-12-08T13:05:57Z
+--- 스크립트 복사 2026-12-08T13:06:03Z
+scp exit=0
+local:
+bac2ba5bc1ffed2106802ded9a69775deecfb047fa4b7ad3f89c9e2637da026c loadtest/scripts/d002a-product-read.js
+9274aea390418a4b74622c0e4871d311e9ec6f8f2d352bce8899f8ef5183bd9a loadtest/scripts/d002bc-contention.js
+059a872d14f9e75be16ab475b2426c7cb3c169ac610fcad03a3e4351dc248fdd loadtest/scripts/users.csv
+     451
+remote:
+bac2ba5bc1ffed2106802ded9a69775deecfb047fa4b7ad3f89c9e2637da026c  d002a-product-read.js
+9274aea390418a4b74622c0e4871d311e9ec6f8f2d352bce8899f8ef5183bd9a  d002bc-contention.js
+059a872d14f9e75be16ab475b2426c7cb3c169ac610fcad03a3e4351dc248fdd  users.csv
+451

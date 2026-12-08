@@ -1,0 +1,9 @@
+# R 첫 배포 콜드 기동 (§3.3) 2026-12-08T13:21:26Z
+kafka-5bc4b767f9-hdwkd	kafka	true	0	-	-	-
+mysql-74f6f4cb4f-4jfq4	mysql	true	0	-	-	-
+product-service-7f59b66bb4-n6kzm	product-service	true	3	Error	1	2026-12-08T13:20:42Z
+redis-7456fd985-r896g	redis	true	0	-	-	-
+# events: probe 실패·kill
+2026-12-08T13:20:51Z	product-service-7f59b66bb4-n6kzm	BackOff	5	Back-off restarting failed container product-service in pod product-service-7f59b66bb4-n6kzm_peekcart(d5d968a8-b279-4d9a-a46c-6722d74f1365)
+2026-12-08T13:21:21Z	product-service-7f59b66bb4-n6kzm	Unhealthy	9	Startup probe failed: Get "http://10.88.0.11:8080/actuator/health/liveness": dial tcp 10.88.0.11:8080: connect: connection refused
+# 원인: 직전 컨테이너 stack trace — Flyway Communications link failure / java.net.ConnectException: Connection refused (MySQL 기동 전, exit 1). Killing 이벤트 0 → startupProbe 로 인한 kill 없음

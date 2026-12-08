@@ -1,0 +1,9 @@
+2026-12-08T13:04:30Z
+$ gcloud iam service-accounts add-iam-policy-binding peekcart-gateway-signer@peekcart-d078.iam.gserviceaccount.com --role roles/iam.workloadIdentityUser --member serviceAccount:peekcart-d078.svc.id.goog[peekcart/gateway]
+jq: parse error: Invalid numeric literal at line 1, column 8
+$ gcloud iam service-accounts add-iam-policy-binding peekcart-user-signer@peekcart-d078.iam.gserviceaccount.com --role roles/iam.workloadIdentityUser --member serviceAccount:peekcart-d078.svc.id.goog[peekcart/user-service]
+jq: parse error: Invalid numeric literal at line 1, column 8
+2026-12-08T13:04:37Z
+--- verify (위 jq 오류는 gcloud stderr 안내문이 섞여서 난 것, 바인딩은 아래로 확인)
+gateway-signer: [{"role":"roles/iam.workloadIdentityUser","members":["serviceAccount:peekcart-d078.svc.id.goog[peekcart/gateway]"]}]
+user-signer: [{"role":"roles/iam.workloadIdentityUser","members":["serviceAccount:peekcart-d078.svc.id.goog[peekcart/user-service]"]}]

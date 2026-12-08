@@ -1,0 +1,43 @@
+# loadtest/reports/2026-12-08 지연 집계 (D-124)
+#
+# 만든 방법: 이 세션의 TSV 를 loadtest/scripts/d078-latency.py 로 집계했다. 백분위는 nearest-rank, 단위는 ms 다.
+# ADR-0049 부터 outbox published_at 은 사이클 끝 기록 시각이다(10-26 값과 비교할 때 조건 차이).
+
+## s3/c0/c1
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-08/s3/c0/c1-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	10193	8	55389.6	101498.1	131106.5	131514.6
+# excluded status=PENDING count=8
+$ python3 loadtest/scripts/d078-latency.py outbox loadtest/reports/2026-12-08/s3/c0/c1-outbox-order.tsv loadtest/reports/2026-12-08/s3/c0/c1-outbox-product.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+c1-outbox-order:order.created	10201	0	563.1	929.0	1098.1	1336.0
+c1-outbox-product:stock.reservation.result	10193	0	297.3	536.6	566.9	631.1
+
+## s3/c0/c2
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-08/s3/c0/c2-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	10197	4	76305.7	137603.6	138065.6	138259.5
+# excluded status=PENDING count=4
+$ python3 loadtest/scripts/d078-latency.py outbox loadtest/reports/2026-12-08/s3/c0/c2-outbox-order.tsv loadtest/reports/2026-12-08/s3/c0/c2-outbox-product.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+c2-outbox-order:order.created	10201	0	541.8	869.9	929.7	1024.6
+c2-outbox-product:stock.reservation.result	10197	0	297.5	534.6	566.2	702.5
+
+## s3/c0/c3
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-08/s3/c0/c3-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	10197	4	90260.8	132205.0	133992.0	134373.7
+# excluded status=PENDING count=4
+$ python3 loadtest/scripts/d078-latency.py outbox loadtest/reports/2026-12-08/s3/c0/c3-outbox-order.tsv loadtest/reports/2026-12-08/s3/c0/c3-outbox-product.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+c3-outbox-order:order.created	10201	0	538.3	874.9	958.5	1183.0
+c3-outbox-product:stock.reservation.result	10197	0	298.5	535.6	569.4	801.9
+
+## s3/c0/s1
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-08/s3/c0/s1-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	10200	0	66666.3	139949.8	146807.0	148366.0
+$ python3 loadtest/scripts/d078-latency.py outbox loadtest/reports/2026-12-08/s3/c0/s1-outbox-order.tsv loadtest/reports/2026-12-08/s3/c0/s1-outbox-product.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+s1-outbox-order:order.created	10200	0	613.0	982.8	1078.5	1307.4
+s1-outbox-product:stock.reservation.result	10200	0	358.7	617.9	674.6	735.8
