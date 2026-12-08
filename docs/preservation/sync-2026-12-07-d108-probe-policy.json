@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "path": "docs/plans/D-108-probe-policy.md",
+      "sha256": "89a791e15fe47427be0d1beaf6da858889f981e6acfac6207eaa0e3672614e2b"
+    },
+    {
+      "path": "docs/plans/D-108-probe-policy.audit.md",
+      "sha256": "be8c51b8d248d5ec34eff751125e1d47b8895a641c241011d70b4e94f58654d5"
+    }
+  ],
+  "destinations": [
+    {
+      "path": "docs/plans/done/D-108-probe-policy.md",
+      "parts": [
+        {
+          "source": "docs/plans/D-108-probe-policy.md",
+          "start": 1,
+          "end": 74
+        }
+      ]
+    },
+    {
+      "path": "docs/plans/done/D-108-probe-policy.audit.md",
+      "parts": [
+        {
+          "source": "docs/plans/D-108-probe-policy.audit.md",
+          "start": 1,
+          "end": 18
+        }
+      ]
+    }
+  ]
+}
