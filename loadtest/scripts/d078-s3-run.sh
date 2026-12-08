@@ -257,6 +257,12 @@ sql_file peekcart_product loadtest/sql/d078-outbox-latency.sql -B > "$P-outbox-p
   q peekcart_order "SELECT COALESCE(exception_type, '-'), COUNT(*) FROM dead_letter_records GROUP BY 1 ORDER BY 2 DESC, 1"
   echo "## dlq product by exception_type"
   q peekcart_product "SELECT COALESCE(exception_type, '-'), COUNT(*) FROM dead_letter_records GROUP BY 1 ORDER BY 2 DESC, 1"
+  # (2026-12-08 세션 중 추가) exception_type 은 래퍼(ListenerExecutionFailedException)만 남아 사유를 가르지 못한다.
+  # 원인은 exception_message 에 있으므로 숫자를 # 로 바꾼 앞 300자로 묶어 같이 남긴다.
+  echo "## dlq order by exception_message"
+  q peekcart_order "SELECT REGEXP_REPLACE(REPLACE(LEFT(COALESCE(exception_message, '-'), 300), '\n', ' '), '[0-9]+', '#'), COUNT(*) FROM dead_letter_records GROUP BY 1 ORDER BY 2 DESC, 1"
+  echo "## dlq product by exception_message"
+  q peekcart_product "SELECT REGEXP_REPLACE(REPLACE(LEFT(COALESCE(exception_message, '-'), 300), '\n', ' '), '[0-9]+', '#'), COUNT(*) FROM dead_letter_records GROUP BY 1 ORDER BY 2 DESC, 1"
 } > "$P-counts.txt"
 sql_file peekcart_product loadtest/sql/d002bc-verify.sql > "$P-verify.txt"
 
