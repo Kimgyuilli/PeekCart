@@ -1,0 +1,26 @@
+## before 1796739566
+NAME                               UID                                    RESTARTS   LAST_REASON
+gateway-5754dfb45-9rcgz            e271cfe9-ccce-448f-897e-b61fa831ac33   0          <none>
+gateway-5754dfb45-vltdw            8f64e884-9610-4a51-b36d-f7c8098352fb   0          <none>
+kafka-5bc4b767f9-p2wpb             560ac9bf-4d0c-472c-9c82-d49f92c268a0   0          <none>
+mysql-74f6f4cb4f-n6tkn             738ec986-7017-46dc-a099-acae7df4e73b   0          <none>
+order-service-b4c74c97-ngh94       2783098d-fa93-4fa5-9c61-3c562593d75b   1          Error
+payment-service-765866cbfc-p9kwj   4bc1fe46-823b-429a-8abd-7601255630ba   1          Error
+product-service-5dc68cf9d6-6kzlx   bae9f40b-e719-41cb-9ba4-46cd69e27289   1          Error
+product-service-5dc68cf9d6-bk6cw   026b5837-1e73-4ba5-a174-a8afcc9ba873   3          Error
+product-service-5dc68cf9d6-p2kwr   8953aa0a-1d06-4d02-b754-e2258399e967   1          Error
+redis-7456fd985-vhsxc              8be7a6fd-b247-4b63-8ce9-fa9801415486   0          <none>
+user-service-8ff8c9cf5-g44wh       8082a314-1bcb-414e-b3d1-cff63aebea9a   2          Error
+## after 1796739885
+NAME                               UID                                    RESTARTS   LAST_REASON
+gateway-5754dfb45-9rcgz            e271cfe9-ccce-448f-897e-b61fa831ac33   0          <none>
+gateway-5754dfb45-vltdw            8f64e884-9610-4a51-b36d-f7c8098352fb   0          <none>
+kafka-5bc4b767f9-p2wpb             560ac9bf-4d0c-472c-9c82-d49f92c268a0   0          <none>
+mysql-74f6f4cb4f-n6tkn             738ec986-7017-46dc-a099-acae7df4e73b   0          <none>
+order-service-b4c74c97-ngh94       2783098d-fa93-4fa5-9c61-3c562593d75b   1          Error
+payment-service-765866cbfc-p9kwj   4bc1fe46-823b-429a-8abd-7601255630ba   1          Error
+product-service-5dc68cf9d6-6kzlx   bae9f40b-e719-41cb-9ba4-46cd69e27289   1          Error
+product-service-5dc68cf9d6-bk6cw   026b5837-1e73-4ba5-a174-a8afcc9ba873   3          Error
+product-service-5dc68cf9d6-p2kwr   8953aa0a-1d06-4d02-b754-e2258399e967   1          Error
+redis-7456fd985-vhsxc              8be7a6fd-b247-4b63-8ce9-fa9801415486   0          <none>
+user-service-8ff8c9cf5-g44wh       8082a314-1bcb-414e-b3d1-cff63aebea9a   2          Error
