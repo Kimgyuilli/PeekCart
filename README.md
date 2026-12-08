@@ -22,7 +22,7 @@
 |---|---|---|---|
 | 주문 생성 처리량 | 초당 54.0건에서 158.6건으로 (2.94배), p95 2.38초에서 879ms 로 | MySQL CPU 상한 500m 에서 2000m 으로 (2026-09-17) | [A](#a-mysql-cpu-상한이-병목이었다) |
 | 재고 정합성 | 상품 하나에 초당 170건씩 주문이 들어와도 음수 재고 0, 품목별 재고 불일치 0 | product 3대, 분산 락 없음 (2026-10-24, 10-26) | [B](#b-재고-경로에서-분산-락을-뺐다) |
-| 이벤트 발행 | 재고 예약 결과 발행 대기 p50 154초에서 0.5초로, 결제 전 만료 취소 3,839건에서 0건으로 | 초당 170건 경합 부하 (2026-10-24, 10-26) | [C](#c-outbox-발행-설정이-처리량-상한이었다) |
+| 이벤트 발행 | 재고 예약 결과 발행 대기 p50 154초에서 0.5초로, 결제 전 만료 취소 3,839건에서 0건으로, 주문 생성 이벤트 발행 대기 p99 136~146초에서 1초 안팎으로 | 초당 170건 경합 부하 (2026-10-24, 10-26, 12-08) | [C](#c-outbox-발행-설정이-처리량-상한이었다) |
 | 자동 확장 | 부하 시작 42초 뒤 order-service 를 1대에서 3대로 늘리기로 결정, 93초에 3대 모두 Ready, 5xx 0 | HPA, 초당 100건 3분 (2026-10-24) | 아래 그래프 |
 | 결제 연동 | Toss 테스트 API 로 승인과 환불 경로가 끝까지 성공 | Toss 공개 테스트 키 (2026-10-26) | [D](#d-이벤트-유실과-중복-실패를-다루는-메시징) |
 
@@ -137,7 +137,12 @@ Phase 1 모놀리식 구현, Phase 2 성능 개선(Redis 캐시, Kafka 와 Outbo
 - **결정**: base 기본값을 주기 500ms, 배치 500건으로 바꿨습니다([ADR-0045](docs/adr/0045-outbox-polling-throughput-defaults.md)).
 - **결과**: 2026-10-26 같은 부하(초당 170건, 60초)에서 재고 예약 결과의 발행 대기 p50 이 154초에서 0.5초로 줄었고, 만료
   취소는 0건이 됐습니다(DLQ 로 간 주문 제외). 두 세션은 가상 사용자 수(200, 450)가 다릅니다.
-- 근거: [2026-09-17 측정](docs/progress/evidence/d002bc-gke-20260917.md), [2026-10-24 측정](docs/progress/evidence/d078-gke-20261024.md), 지연 집계([10-24](loadtest/reports/2026-10-24/latency-summary.txt), [10-26](loadtest/reports/2026-10-26/latency-summary.txt))
+- **이어서**: 기본값을 바꾼 뒤에도 주문 서비스는 이벤트마다 트랜잭션을 열어 발행을 기록했고, 부하 중 발행이 주문 수신을
+  따라가지 못했습니다(2026-10-26 주문 생성 이벤트 발행 대기 p99 136~146초). 전송 확인을 받은 이벤트를 사이클 끝에 한 문장으로
+  기록하도록 바꿨습니다([ADR-0049](docs/adr/0049-outbox-cycle-batched-publish-record.md)). 2026-12-08 같은 부하(초당 170건, 60초)에서
+  주문 생성 이벤트 발행 대기 p99 가 0.93~1.10초, 부하 중 발행 수를 주문 수로 나눈 값이 0.99 였고, 사가 왕복 p99 는
+  240.7~241.9초에서 131.1~138.1초로 줄었습니다. ADR-0049 부터 발행 시각을 사이클 끝에 기록하므로 10-26 값과는 기준이 조금 다릅니다.
+- 근거: [2026-09-17 측정](docs/progress/evidence/d002bc-gke-20260917.md), [2026-10-24 측정](docs/progress/evidence/d078-gke-20261024.md), 지연 집계([10-24](loadtest/reports/2026-10-24/latency-summary.txt), [10-26](loadtest/reports/2026-10-26/latency-summary.txt), [12-08](loadtest/reports/2026-12-08/latency-summary.txt))
 
 <p align="center">
   <img src="loadtest/reports/2026-10-24/grafana/d078-5-drain-contend-r3-saga-p2.jpg" alt="재고 서비스 발행률이 초당 20건 근처에서 더 오르지 않는 Outbox 발행률 그래프" width="760">
@@ -167,7 +172,7 @@ notification 이 같이 씁니다([ADR-0033](docs/adr/0033-shared-messaging-modu
 | 항목 | 결과 | 조건 | 근거 |
 |---|---|---|---|
 | CI 시간 | 36분에서 11~15분으로 | PR 전체 실행 기준 (2026-09-22, 2026-10-24~27) | 워크플로 재배치와 통합 테스트 컨테이너 공유([ADR-0028](docs/adr/0028-integration-test-container-lifecycle.md)), e2e 3러너 분할([ADR-0044](docs/adr/0044-ci-critical-path-and-docs-only-skip.md)), [블로그 글](https://blog.rlarbdlf222.workers.dev/blog/peekcart-ci-critical-path/) |
-| 조회 캐시 | TPS 265.0에서 612.7로 (2.31배) | 모놀리식, nGrinder 50 VU (2026-04-09) | [측정 리포트](loadtest/reports/2026-04-09/REPORT.md), [블로그 글](https://blog.rlarbdlf222.workers.dev/blog/peekcart-cache-effect-measurement/) |
+| 조회 캐시 | 캐시를 켠 상품 상세 초당 4,052건(p95 135ms, 503 0.14%), 목록 초당 3,477건(p95 181ms, 503 0) | GKE, product 1대, k6 400 VU, DB 동시 조회 상한 1 (2026-12-08) | [시각 기록](loadtest/reports/2026-12-08/session-timeline.md), 이전 측정(모놀리식, 2.31배) [리포트](loadtest/reports/2026-04-09/REPORT.md)와 [블로그 글](https://blog.rlarbdlf222.workers.dev/blog/peekcart-cache-effect-measurement/) |
 | 커서 페이지네이션 | 깊이 900 에서 검사 행 20 대 920 (46배) | Testcontainers MySQL 8.0.46 (2026-08-30) | [실행 계획 기록](docs/progress/evidence/impl6-cursor-queryplan-20260830.md), [블로그 글](https://blog.rlarbdlf222.workers.dev/blog/peekcart-unsorted-pagination-cursor/) |
 
 ## 기술 스택
