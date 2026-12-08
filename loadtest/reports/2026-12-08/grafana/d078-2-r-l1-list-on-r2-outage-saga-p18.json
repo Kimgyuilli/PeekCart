@@ -1,0 +1,60 @@
+{
+  "dashboard_uid": "peekcart-saga-messaging",
+  "panel_id": 18,
+  "title": "HikariCP 대기 커넥션",
+  "start": 1796737258,
+  "end": 1796737379,
+  "step_seconds": 15,
+  "rate_interval": "1m",
+  "targets": [
+    {
+      "expr": "sum by (application) (hikaricp_connections_pending{application=~\".*\"})",
+      "legendFormat": "{{application}}",
+      "result": [
+        {
+          "metric": {
+            "application": "product-service"
+          },
+          "values": [
+            [
+              1796737258,
+              "0"
+            ],
+            [
+              1796737273,
+              "0"
+            ],
+            [
+              1796737288,
+              "0"
+            ],
+            [
+              1796737303,
+              "0"
+            ],
+            [
+              1796737318,
+              "0"
+            ],
+            [
+              1796737333,
+              "0"
+            ],
+            [
+              1796737348,
+              "0"
+            ],
+            [
+              1796737363,
+              "0"
+            ],
+            [
+              1796737378,
+              "0"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

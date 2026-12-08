@@ -1,0 +1,123 @@
+{
+  "dashboard_uid": "peekcart-api-jvm",
+  "panel_id": 6,
+  "title": "JVM GC Pause",
+  "start": 1796736483,
+  "end": 1796736604,
+  "step_seconds": 15,
+  "rate_interval": "1m",
+  "targets": [
+    {
+      "expr": "rate(jvm_gc_pause_seconds_sum{application=~\".*\"}[5m])",
+      "legendFormat": "{{action}} ({{cause}})",
+      "result": [
+        {
+          "metric": {
+            "action": "end of major GC",
+            "application": "product-service",
+            "cause": "Allocation Failure",
+            "container": "product-service",
+            "endpoint": "http",
+            "gc": "MarkSweepCompact",
+            "instance": "10.88.0.11:8080",
+            "job": "product-service",
+            "namespace": "peekcart",
+            "pod": "product-service-7f59b66bb4-n6kzm",
+            "service": "product-service"
+          },
+          "values": [
+            [
+              1796736483,
+              "0.0014456140350877192"
+            ],
+            [
+              1796736498,
+              "0.0014456647601670232"
+            ],
+            [
+              1796736513,
+              "0.0014456140350877192"
+            ],
+            [
+              1796736528,
+              "0.0014456140350877192"
+            ],
+            [
+              1796736543,
+              "0.0014456140350877192"
+            ],
+            [
+              1796736558,
+              "0.0020280701754385962"
+            ],
+            [
+              1796736573,
+              "0.0020280701754385962"
+            ],
+            [
+              1796736588,
+              "0.0020280701754385962"
+            ],
+            [
+              1796736603,
+              "0.0012491228070175436"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "action": "end of minor GC",
+            "application": "product-service",
+            "cause": "Allocation Failure",
+            "container": "product-service",
+            "endpoint": "http",
+            "gc": "Copy",
+            "instance": "10.88.0.11:8080",
+            "job": "product-service",
+            "namespace": "peekcart",
+            "pod": "product-service-7f59b66bb4-n6kzm",
+            "service": "product-service"
+          },
+          "values": [
+            [
+              1796736483,
+              "0.0778140350877193"
+            ],
+            [
+              1796736498,
+              "0.07745885820555105"
+            ],
+            [
+              1796736513,
+              "0.07516491228070174"
+            ],
+            [
+              1796736528,
+              "0.07722456140350877"
+            ],
+            [
+              1796736543,
+              "0.08059298245614034"
+            ],
+            [
+              1796736558,
+              "0.08043157894736842"
+            ],
+            [
+              1796736573,
+              "0.07937543859649122"
+            ],
+            [
+              1796736588,
+              "0.07618947368421053"
+            ],
+            [
+              1796736603,
+              "0.07227368421052632"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

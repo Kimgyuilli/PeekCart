@@ -1,0 +1,7093 @@
+{
+  "dashboard_uid": "peekcart-kafka-lag",
+  "panel_id": 1,
+  "title": "Kafka Consumer Lag (Max)",
+  "start": 1796739848,
+  "end": 1796740203,
+  "step_seconds": 15,
+  "rate_interval": "1m",
+  "targets": [
+    {
+      "expr": "kafka_consumer_fetch_manager_records_lag_max{application=~\".*\"}",
+      "legendFormat": "{{client_id}} — {{topic}}",
+      "result": [
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-dlq-group-8",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-dlq-group-8",
+            "topic": "payment_completed_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-dlq-group-8",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-dlq-group-8",
+            "topic": "payment_failed_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-dlq-group-8",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-dlq-group-8",
+            "topic": "payment_refunded_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-dlq-group-8",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-dlq-group-8",
+            "topic": "payment_requested_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-dlq-group-8",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-dlq-group-8",
+            "topic": "product_updated_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-dlq-group-8",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-dlq-group-8",
+            "topic": "stock_reservation_result_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-dlq-quarantine-group-4",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-dlq-quarantine-group-4",
+            "topic": "order_cancelled_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-dlq-quarantine-group-4",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-dlq-quarantine-group-4",
+            "topic": "order_compensation_requested_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-dlq-quarantine-group-4",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-dlq-quarantine-group-4",
+            "topic": "order_created_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "0"
+            ],
+            [
+              1796739863,
+              "0"
+            ],
+            [
+              1796739878,
+              "0"
+            ],
+            [
+              1796739893,
+              "0"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "0"
+            ],
+            [
+              1796740088,
+              "0"
+            ],
+            [
+              1796740103,
+              "0"
+            ],
+            [
+              1796740118,
+              "0"
+            ],
+            [
+              1796740133,
+              "0"
+            ],
+            [
+              1796740148,
+              "0"
+            ],
+            [
+              1796740163,
+              "0"
+            ],
+            [
+              1796740178,
+              "0"
+            ],
+            [
+              1796740193,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-payment-completed-group-7",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-payment-completed-group-7",
+            "topic": "payment_completed"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-payment-completed-group-7",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "1",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-payment-completed-group-7",
+            "topic": "payment_completed"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-payment-completed-group-7",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "2",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-payment-completed-group-7",
+            "topic": "payment_completed"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-payment-failed-group-1",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-payment-failed-group-1",
+            "topic": "payment_failed"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-payment-failed-group-1",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "1",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-payment-failed-group-1",
+            "topic": "payment_failed"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-payment-failed-group-1",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "2",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-payment-failed-group-1",
+            "topic": "payment_failed"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-payment-refunded-group-3",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-payment-refunded-group-3",
+            "topic": "payment_refunded"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-payment-refunded-group-3",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "1",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-payment-refunded-group-3",
+            "topic": "payment_refunded"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-payment-refunded-group-3",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "2",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-payment-refunded-group-3",
+            "topic": "payment_refunded"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-payment-requested-group-6",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-payment-requested-group-6",
+            "topic": "payment_requested"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-payment-requested-group-6",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "1",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-payment-requested-group-6",
+            "topic": "payment_requested"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-payment-requested-group-6",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "2",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-payment-requested-group-6",
+            "topic": "payment_requested"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-product-updated-group-5",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-product-updated-group-5",
+            "topic": "product_updated"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-product-updated-group-5",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "1",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-product-updated-group-5",
+            "topic": "product_updated"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-product-updated-group-5",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "2",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-product-updated-group-5",
+            "topic": "product_updated"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-stock-result-group-2",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-stock-result-group-2",
+            "topic": "stock_reservation_result"
+          },
+          "values": [
+            [
+              1796739848,
+              "7"
+            ],
+            [
+              1796739863,
+              "7"
+            ],
+            [
+              1796739878,
+              "7"
+            ],
+            [
+              1796739893,
+              "0"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "0"
+            ],
+            [
+              1796740043,
+              "0"
+            ],
+            [
+              1796740058,
+              "0"
+            ],
+            [
+              1796740073,
+              "0"
+            ],
+            [
+              1796740088,
+              "0"
+            ],
+            [
+              1796740103,
+              "0"
+            ],
+            [
+              1796740118,
+              "0"
+            ],
+            [
+              1796740133,
+              "0"
+            ],
+            [
+              1796740148,
+              "0"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-stock-result-group-2",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "1",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-stock-result-group-2",
+            "topic": "stock_reservation_result"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "0"
+            ],
+            [
+              1796739893,
+              "0"
+            ],
+            [
+              1796739908,
+              "0"
+            ],
+            [
+              1796739923,
+              "0"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "0"
+            ],
+            [
+              1796740088,
+              "0"
+            ],
+            [
+              1796740103,
+              "0"
+            ],
+            [
+              1796740118,
+              "0"
+            ],
+            [
+              1796740133,
+              "0"
+            ],
+            [
+              1796740148,
+              "0"
+            ],
+            [
+              1796740163,
+              "0"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "order-service",
+            "client_id": "consumer-order-svc-stock-result-group-2",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.88.1.19:8080",
+            "job": "order-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "2",
+            "pod": "order-service-b4c74c97-ngh94",
+            "service": "order-service",
+            "spring_id": "kafkaConsumerFactory.consumer-order-svc-stock-result-group-2",
+            "topic": "stock_reservation_result"
+          },
+          "values": [
+            [
+              1796739848,
+              "0"
+            ],
+            [
+              1796739863,
+              "0"
+            ],
+            [
+              1796739878,
+              "0"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "0"
+            ],
+            [
+              1796740133,
+              "0"
+            ],
+            [
+              1796740148,
+              "0"
+            ],
+            [
+              1796740163,
+              "0"
+            ],
+            [
+              1796740178,
+              "0"
+            ],
+            [
+              1796740193,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-approval-recovery-result-group-9",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "2",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-approval-recovery-result-group-9",
+            "topic": "stock_approval-recovery_result"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-approval-recovery-snapshot-group-10",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "2",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-approval-recovery-snapshot-group-10",
+            "topic": "stock_approval-recovery_snapshot"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-dlq-group-3",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-dlq-group-3",
+            "topic": "order_cancelled_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-dlq-group-3",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-dlq-group-3",
+            "topic": "order_compensation_requested_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-dlq-group-3",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-dlq-group-3",
+            "topic": "order_created_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "0"
+            ],
+            [
+              1796739863,
+              "0"
+            ],
+            [
+              1796739878,
+              "0"
+            ],
+            [
+              1796739893,
+              "0"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "0"
+            ],
+            [
+              1796740103,
+              "0"
+            ],
+            [
+              1796740118,
+              "0"
+            ],
+            [
+              1796740133,
+              "0"
+            ],
+            [
+              1796740148,
+              "0"
+            ],
+            [
+              1796740163,
+              "0"
+            ],
+            [
+              1796740178,
+              "0"
+            ],
+            [
+              1796740193,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-dlq-group-3",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-dlq-group-3",
+            "topic": "stock_approval-recovery_result_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-dlq-group-3",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-dlq-group-3",
+            "topic": "stock_approval-recovery_snapshot_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-dlq-group-3",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-dlq-group-3",
+            "topic": "stock_approval_result_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-dlq-group-3",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-dlq-group-3",
+            "topic": "stock_compensation_requested_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-dlq-group-3",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-dlq-group-3",
+            "topic": "stock_reservation_result_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-order-cancelled-group-4",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "2",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-order-cancelled-group-4",
+            "topic": "order_cancelled"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-order-compensation-requested-group-6",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-order-compensation-requested-group-6",
+            "topic": "order_compensation_requested"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-order-compensation-requested-group-6",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "1",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-order-compensation-requested-group-6",
+            "topic": "order_compensation_requested"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-order-created-group-8",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-order-created-group-8",
+            "topic": "order_created"
+          },
+          "values": [
+            [
+              1796739848,
+              "1747"
+            ],
+            [
+              1796739863,
+              "1747"
+            ],
+            [
+              1796739878,
+              "0"
+            ],
+            [
+              1796739893,
+              "0"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "0"
+            ],
+            [
+              1796740058,
+              "158"
+            ],
+            [
+              1796740073,
+              "158"
+            ],
+            [
+              1796740088,
+              "158"
+            ],
+            [
+              1796740103,
+              "364"
+            ],
+            [
+              1796740118,
+              "364"
+            ],
+            [
+              1796740133,
+              "364"
+            ],
+            [
+              1796740148,
+              "364"
+            ],
+            [
+              1796740163,
+              "1267"
+            ],
+            [
+              1796740178,
+              "1267"
+            ],
+            [
+              1796740193,
+              "1267"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-order-created-group-8",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "1",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-order-created-group-8",
+            "topic": "order_created"
+          },
+          "values": [
+            [
+              1796739848,
+              "1312"
+            ],
+            [
+              1796739863,
+              "188"
+            ],
+            [
+              1796739878,
+              "188"
+            ],
+            [
+              1796739893,
+              "188"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "0"
+            ],
+            [
+              1796740058,
+              "0"
+            ],
+            [
+              1796740073,
+              "884"
+            ],
+            [
+              1796740088,
+              "884"
+            ],
+            [
+              1796740103,
+              "884"
+            ],
+            [
+              1796740118,
+              "1417"
+            ],
+            [
+              1796740133,
+              "1417"
+            ],
+            [
+              1796740148,
+              "1417"
+            ],
+            [
+              1796740163,
+              "1417"
+            ],
+            [
+              1796740178,
+              "1417"
+            ],
+            [
+              1796740193,
+              "1417"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-order-created-group-8",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "2",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-order-created-group-8",
+            "topic": "order_created"
+          },
+          "values": [
+            [
+              1796739848,
+              "1270"
+            ],
+            [
+              1796739863,
+              "1270"
+            ],
+            [
+              1796739878,
+              "1270"
+            ],
+            [
+              1796739893,
+              "1270"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "0"
+            ],
+            [
+              1796740058,
+              "12"
+            ],
+            [
+              1796740073,
+              "12"
+            ],
+            [
+              1796740088,
+              "12"
+            ],
+            [
+              1796740103,
+              "788"
+            ],
+            [
+              1796740118,
+              "788"
+            ],
+            [
+              1796740133,
+              "788"
+            ],
+            [
+              1796740148,
+              "1846"
+            ],
+            [
+              1796740163,
+              "1846"
+            ],
+            [
+              1796740178,
+              "1846"
+            ],
+            [
+              1796740193,
+              "1846"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-stock-approval-group-7",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "2",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-stock-approval-group-7",
+            "topic": "stock_approval_result"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-stock-compensation-requested-group-5",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-stock-compensation-requested-group-5",
+            "topic": "stock_compensation_requested"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-stock-compensation-requested-group-5",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "1",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-stock-compensation-requested-group-5",
+            "topic": "stock_compensation_requested"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-stock-result-group-2",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-stock-result-group-2",
+            "topic": "stock_reservation_result"
+          },
+          "values": [
+            [
+              1796739848,
+              "5"
+            ],
+            [
+              1796739863,
+              "5"
+            ],
+            [
+              1796739878,
+              "5"
+            ],
+            [
+              1796739893,
+              "0"
+            ],
+            [
+              1796739908,
+              "0"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "0"
+            ],
+            [
+              1796740058,
+              "0"
+            ],
+            [
+              1796740073,
+              "0"
+            ],
+            [
+              1796740088,
+              "0"
+            ],
+            [
+              1796740103,
+              "0"
+            ],
+            [
+              1796740118,
+              "0"
+            ],
+            [
+              1796740133,
+              "0"
+            ],
+            [
+              1796740148,
+              "0"
+            ],
+            [
+              1796740163,
+              "0"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-stock-result-group-2",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "1",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-stock-result-group-2",
+            "topic": "stock_reservation_result"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "0"
+            ],
+            [
+              1796739908,
+              "0"
+            ],
+            [
+              1796739923,
+              "0"
+            ],
+            [
+              1796739938,
+              "0"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "0"
+            ],
+            [
+              1796740103,
+              "0"
+            ],
+            [
+              1796740118,
+              "0"
+            ],
+            [
+              1796740133,
+              "0"
+            ],
+            [
+              1796740148,
+              "0"
+            ],
+            [
+              1796740163,
+              "0"
+            ],
+            [
+              1796740178,
+              "0"
+            ],
+            [
+              1796740193,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "payment-service",
+            "client_id": "consumer-payment-svc-stock-result-group-2",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.88.1.23:8080",
+            "job": "payment-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "2",
+            "pod": "payment-service-765866cbfc-p9kwj",
+            "service": "payment-service",
+            "spring_id": "kafkaConsumerFactory.consumer-payment-svc-stock-result-group-2",
+            "topic": "stock_reservation_result"
+          },
+          "values": [
+            [
+              1796739848,
+              "0"
+            ],
+            [
+              1796739863,
+              "0"
+            ],
+            [
+              1796739878,
+              "0"
+            ],
+            [
+              1796739893,
+              "0"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "0"
+            ],
+            [
+              1796740148,
+              "0"
+            ],
+            [
+              1796740163,
+              "0"
+            ],
+            [
+              1796740178,
+              "0"
+            ],
+            [
+              1796740193,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "product-service",
+            "client_id": "consumer-product-svc-approval-recovery-execute-group-9",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.88.0.19:8080",
+            "job": "product-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "product-service-5dc68cf9d6-bk6cw",
+            "service": "product-service",
+            "spring_id": "kafkaConsumerFactory.consumer-product-svc-approval-recovery-execute-group-9",
+            "topic": "payment_approval-recovery_execute"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "product-service",
+            "client_id": "consumer-product-svc-approval-recovery-request-group-10",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.88.0.19:8080",
+            "job": "product-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "2",
+            "pod": "product-service-5dc68cf9d6-bk6cw",
+            "service": "product-service",
+            "spring_id": "kafkaConsumerFactory.consumer-product-svc-approval-recovery-request-group-10",
+            "topic": "payment_approval-recovery_requested"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "product-service",
+            "client_id": "consumer-product-svc-approval-recovery-request-group-10",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.88.1.20:8080",
+            "job": "product-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "1",
+            "pod": "product-service-5dc68cf9d6-6kzlx",
+            "service": "product-service",
+            "spring_id": "kafkaConsumerFactory.consumer-product-svc-approval-recovery-request-group-10",
+            "topic": "payment_approval-recovery_requested"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "product-service",
+            "client_id": "consumer-product-svc-dlq-group-5",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.88.1.20:8080",
+            "job": "product-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "product-service-5dc68cf9d6-6kzlx",
+            "service": "product-service",
+            "spring_id": "kafkaConsumerFactory.consumer-product-svc-dlq-group-5",
+            "topic": "order_created_dlq"
+          },
+          "values": [
+            [
+              1796739848,
+              "0"
+            ],
+            [
+              1796739863,
+              "0"
+            ],
+            [
+              1796739878,
+              "0"
+            ],
+            [
+              1796739893,
+              "0"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "0"
+            ],
+            [
+              1796740088,
+              "0"
+            ],
+            [
+              1796740103,
+              "0"
+            ],
+            [
+              1796740118,
+              "0"
+            ],
+            [
+              1796740133,
+              "0"
+            ],
+            [
+              1796740148,
+              "0"
+            ],
+            [
+              1796740163,
+              "0"
+            ],
+            [
+              1796740178,
+              "0"
+            ],
+            [
+              1796740193,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "product-service",
+            "client_id": "consumer-product-svc-order-cancelled-group-7",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.88.0.19:8080",
+            "job": "product-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "product-service-5dc68cf9d6-bk6cw",
+            "service": "product-service",
+            "spring_id": "kafkaConsumerFactory.consumer-product-svc-order-cancelled-group-7",
+            "topic": "order_cancelled"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "product-service",
+            "client_id": "consumer-product-svc-order-created-group-1",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.88.0.19:8080",
+            "job": "product-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "2",
+            "pod": "product-service-5dc68cf9d6-bk6cw",
+            "service": "product-service",
+            "spring_id": "kafkaConsumerFactory.consumer-product-svc-order-created-group-1",
+            "topic": "order_created"
+          },
+          "values": [
+            [
+              1796739848,
+              "2106"
+            ],
+            [
+              1796739863,
+              "0"
+            ],
+            [
+              1796739878,
+              "0"
+            ],
+            [
+              1796739893,
+              "0"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "0"
+            ],
+            [
+              1796740058,
+              "0"
+            ],
+            [
+              1796740073,
+              "0"
+            ],
+            [
+              1796740088,
+              "2308"
+            ],
+            [
+              1796740103,
+              "2308"
+            ],
+            [
+              1796740118,
+              "2308"
+            ],
+            [
+              1796740133,
+              "2868"
+            ],
+            [
+              1796740148,
+              "2868"
+            ],
+            [
+              1796740163,
+              "2868"
+            ],
+            [
+              1796740178,
+              "2868"
+            ],
+            [
+              1796740193,
+              "2868"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "product-service",
+            "client_id": "consumer-product-svc-order-created-group-1",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.88.1.20:8080",
+            "job": "product-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "1",
+            "pod": "product-service-5dc68cf9d6-6kzlx",
+            "service": "product-service",
+            "spring_id": "kafkaConsumerFactory.consumer-product-svc-order-created-group-1",
+            "topic": "order_created"
+          },
+          "values": [
+            [
+              1796739848,
+              "0"
+            ],
+            [
+              1796739863,
+              "0"
+            ],
+            [
+              1796739878,
+              "0"
+            ],
+            [
+              1796739893,
+              "0"
+            ],
+            [
+              1796739908,
+              "0"
+            ],
+            [
+              1796739923,
+              "0"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "0"
+            ],
+            [
+              1796740058,
+              "0"
+            ],
+            [
+              1796740073,
+              "1684"
+            ],
+            [
+              1796740088,
+              "1947"
+            ],
+            [
+              1796740103,
+              "1947"
+            ],
+            [
+              1796740118,
+              "2527"
+            ],
+            [
+              1796740133,
+              "2527"
+            ],
+            [
+              1796740148,
+              "2527"
+            ],
+            [
+              1796740163,
+              "2527"
+            ],
+            [
+              1796740178,
+              "2527"
+            ],
+            [
+              1796740193,
+              "1988"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "product-service",
+            "client_id": "consumer-product-svc-order-created-group-1",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.88.1.21:8080",
+            "job": "product-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "product-service-5dc68cf9d6-p2kwr",
+            "service": "product-service",
+            "spring_id": "kafkaConsumerFactory.consumer-product-svc-order-created-group-1",
+            "topic": "order_created"
+          },
+          "values": [
+            [
+              1796739848,
+              "3225"
+            ],
+            [
+              1796739863,
+              "3225"
+            ],
+            [
+              1796739878,
+              "1025"
+            ],
+            [
+              1796739893,
+              "1025"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "0"
+            ],
+            [
+              1796740043,
+              "0"
+            ],
+            [
+              1796740058,
+              "0"
+            ],
+            [
+              1796740073,
+              "224"
+            ],
+            [
+              1796740088,
+              "224"
+            ],
+            [
+              1796740103,
+              "224"
+            ],
+            [
+              1796740118,
+              "224"
+            ],
+            [
+              1796740133,
+              "224"
+            ],
+            [
+              1796740148,
+              "0"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "product-service",
+            "client_id": "consumer-product-svc-payment-completed-group-6",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.88.0.19:8080",
+            "job": "product-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "0",
+            "pod": "product-service-5dc68cf9d6-bk6cw",
+            "service": "product-service",
+            "spring_id": "kafkaConsumerFactory.consumer-product-svc-payment-completed-group-6",
+            "topic": "payment_completed"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "product-service",
+            "client_id": "consumer-product-svc-payment-failed-group-8",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.88.0.19:8080",
+            "job": "product-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "1",
+            "pod": "product-service-5dc68cf9d6-bk6cw",
+            "service": "product-service",
+            "spring_id": "kafkaConsumerFactory.consumer-product-svc-payment-failed-group-8",
+            "topic": "payment_failed"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "product-service",
+            "client_id": "consumer-product-svc-payment-refunded-group-4",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.88.0.19:8080",
+            "job": "product-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "1",
+            "pod": "product-service-5dc68cf9d6-bk6cw",
+            "service": "product-service",
+            "spring_id": "kafkaConsumerFactory.consumer-product-svc-payment-refunded-group-4",
+            "topic": "payment_refunded"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "kafka_consumer_fetch_manager_records_lag_max",
+            "application": "product-service",
+            "client_id": "consumer-product-svc-payment-requested-group-2",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.88.0.19:8080",
+            "job": "product-service",
+            "kafka_version": "3.9.2",
+            "namespace": "peekcart",
+            "partition": "1",
+            "pod": "product-service-5dc68cf9d6-bk6cw",
+            "service": "product-service",
+            "spring_id": "kafkaConsumerFactory.consumer-product-svc-payment-requested-group-2",
+            "topic": "payment_requested"
+          },
+          "values": [
+            [
+              1796739848,
+              "NaN"
+            ],
+            [
+              1796739863,
+              "NaN"
+            ],
+            [
+              1796739878,
+              "NaN"
+            ],
+            [
+              1796739893,
+              "NaN"
+            ],
+            [
+              1796739908,
+              "NaN"
+            ],
+            [
+              1796739923,
+              "NaN"
+            ],
+            [
+              1796739938,
+              "NaN"
+            ],
+            [
+              1796739953,
+              "NaN"
+            ],
+            [
+              1796739968,
+              "NaN"
+            ],
+            [
+              1796739983,
+              "NaN"
+            ],
+            [
+              1796739998,
+              "NaN"
+            ],
+            [
+              1796740013,
+              "NaN"
+            ],
+            [
+              1796740028,
+              "NaN"
+            ],
+            [
+              1796740043,
+              "NaN"
+            ],
+            [
+              1796740058,
+              "NaN"
+            ],
+            [
+              1796740073,
+              "NaN"
+            ],
+            [
+              1796740088,
+              "NaN"
+            ],
+            [
+              1796740103,
+              "NaN"
+            ],
+            [
+              1796740118,
+              "NaN"
+            ],
+            [
+              1796740133,
+              "NaN"
+            ],
+            [
+              1796740148,
+              "NaN"
+            ],
+            [
+              1796740163,
+              "NaN"
+            ],
+            [
+              1796740178,
+              "NaN"
+            ],
+            [
+              1796740193,
+              "NaN"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
