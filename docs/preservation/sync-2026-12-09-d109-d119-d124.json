@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "path": "docs/plans/D-109.md",
+      "sha256": "6102ffd89b4145b6abc2a4bc5082cae6ab0c72cfa3bcaae6ba2afa2ac50183da"
+    },
+    {
+      "path": "docs/plans/D-109.audit.md",
+      "sha256": "8bfb3c2a5e08f0d606594a2df76f7c812494c8250946f98c02b07986cfca8ee5"
+    },
+    {
+      "path": "docs/plans/D-119.md",
+      "sha256": "384dc816d36d2389d97e1c1b3ac9e180d97f6c2a934fdf533f256bbd053562fa"
+    },
+    {
+      "path": "docs/plans/D-119.audit.md",
+      "sha256": "6fa5b86a6cf7ee23f809fccaf8426bb0b89677cd34f5820736492b4f4b6c0d8b"
+    },
+    {
+      "path": "docs/plans/D-124.md",
+      "sha256": "4cfae71eb40929f6e2c6e511c231a11d667618834348b8c38ffde54cc380cb06"
+    },
+    {
+      "path": "docs/plans/D-124.audit.md",
+      "sha256": "e90634ca8649633bd475d0ed6d0fb401afec13a3e747030bf223f2a9e88ac8dc"
+    }
+  ],
+  "destinations": [
+    {
+      "path": "docs/plans/done/D-109.md",
+      "parts": [
+        {
+          "source": "docs/plans/D-109.md",
+          "start": 1,
+          "end": 136
+        }
+      ]
+    },
+    {
+      "path": "docs/plans/done/D-109.audit.md",
+      "parts": [
+        {
+          "source": "docs/plans/D-109.audit.md",
+          "start": 1,
+          "end": 14
+        },
+        {
+          "literal": "\n## 2026-12-09 — sync 완료 판정\n- PR: https://github.com/Kimgyuilli/PeekCart/pull/278 (D-124 GKE 측정 세션 기록 PR)\n- 판정: 전체 완료. P1~P8 은 #262 에서 끝났고, hold 사유였던 §6 GKE 측정(⑤)을 #278 이 닫았다(TASKS-done D-109 ✅, PHASE6 2026-12-09)\n- 이 계획 밖에 남은 것: 새 지표 3개의 alert 기준(§6 범위 밖). D-124 세션 뒤에도 정하지 않았고 TASKS 행은 없다\n"
+        }
+      ]
+    },
+    {
+      "path": "docs/plans/done/D-119.md",
+      "parts": [
+        {
+          "source": "docs/plans/D-119.md",
+          "start": 1,
+          "end": 113
+        }
+      ]
+    },
+    {
+      "path": "docs/plans/done/D-119.audit.md",
+      "parts": [
+        {
+          "source": "docs/plans/D-119.audit.md",
+          "start": 1,
+          "end": 15
+        },
+        {
+          "literal": "\n## 2026-12-09 — sync 완료 판정\n- PR: https://github.com/Kimgyuilli/PeekCart/pull/278 (D-124 GKE 측정 세션 기록 PR)\n- 판정: 전체 완료. 완료 조건은 #269 에서 충족했고, hold 사유였던 미해결 1(GKE J4 · GKE 효과)을 #278 이 닫았다(TASKS-done D-119 ✅, PHASE6 2026-12-09).\n  미해결 2(`published_at` 측정 조건)는 D-124 전제표에 반영됐고, 미해결 3 은 처분이 \"바꾸지 않는다\"다\n"
+        }
+      ]
+    },
+    {
+      "path": "docs/plans/done/D-124.md",
+      "parts": [
+        {
+          "source": "docs/plans/D-124.md",
+          "start": 1,
+          "end": 305
+        }
+      ]
+    },
+    {
+      "path": "docs/plans/done/D-124.audit.md",
+      "parts": [
+        {
+          "source": "docs/plans/D-124.audit.md",
+          "start": 1,
+          "end": 43
+        }
+      ]
+    }
+  ]
+}
