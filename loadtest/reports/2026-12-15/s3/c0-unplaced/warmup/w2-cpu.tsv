@@ -1,0 +1,15 @@
+stage	epoch	service	pod	uid	node	usage_usec	throttled_usec	nr_periods	nr_throttled	psi_some_usec
+before	1797344293	product-service	product-service-8d985bd89-d2v96	8604a299-c1bf-498a-8301-6619ef2c0e90	gke-peekcart-d078-default-pool-43692010-7wwf	176121706	9420	12917	6	53704109
+before	1797344293	product-service	product-service-8d985bd89-jvwh8	ab27c01c-c3e9-4667-a64e-d67aec52832e	gke-peekcart-d078-default-pool-43692010-7wwf	172748951	44727	12911	5	44060143
+before	1797344294	product-service	product-service-8d985bd89-vgrdn	349ade7d-3105-407e-9b4b-f099d177356c	gke-peekcart-d078-default-pool-43692010-vkrn	166396652	165288	13255	13	18435292
+before	1797344294	order-service	order-service-9d856b5ff-8gdmg	bcba40f9-f8dc-4ee8-bac9-9c78ff261898	gke-peekcart-d078-default-pool-43692010-7wwf	265713353	411310	12809	40	89449960
+before	1797344295	payment-service	payment-service-85fd4cf687-zfv98	e19c3c0b-59e4-48cd-8623-d9a8b7fc856d	gke-peekcart-d078-default-pool-43692010-7wwf	206626903	0	12957	0	58737758
+before	1797344295	mysql	mysql-74f6f4cb4f-2j9z4	5d60b490-ab97-400d-b3f7-d5626c03a7e8	gke-peekcart-d078-default-pool-43692010-7wwf	208295891	25645	13568	2	93296863
+before	1797344296	kafka	kafka-5bc4b767f9-bfcgg	b4cfe44a-2e1c-4c4d-951c-326a1ac4398a	gke-peekcart-d078-default-pool-43692010-7wwf	312669778	317562807	16133	4030	234160255
+after	1797344612	product-service	product-service-8d985bd89-d2v96	8604a299-c1bf-498a-8301-6619ef2c0e90	gke-peekcart-d078-default-pool-43692010-7wwf	216755872	9420	16096	6	59371140
+after	1797344612	product-service	product-service-8d985bd89-jvwh8	ab27c01c-c3e9-4667-a64e-d67aec52832e	gke-peekcart-d078-default-pool-43692010-7wwf	208406822	44727	16065	5	47734683
+after	1797344613	product-service	product-service-8d985bd89-vgrdn	349ade7d-3105-407e-9b4b-f099d177356c	gke-peekcart-d078-default-pool-43692010-vkrn	213186845	165288	16441	13	19239534
+after	1797344613	order-service	order-service-9d856b5ff-8gdmg	bcba40f9-f8dc-4ee8-bac9-9c78ff261898	gke-peekcart-d078-default-pool-43692010-7wwf	382843960	503066	15964	55	124385861
+after	1797344614	payment-service	payment-service-85fd4cf687-zfv98	e19c3c0b-59e4-48cd-8623-d9a8b7fc856d	gke-peekcart-d078-default-pool-43692010-7wwf	263926758	0	16141	0	65399980
+after	1797344614	mysql	mysql-74f6f4cb4f-2j9z4	5d60b490-ab97-400d-b3f7-d5626c03a7e8	gke-peekcart-d078-default-pool-43692010-7wwf	350253703	25645	16756	2	153768499
+after	1797344615	kafka	kafka-5bc4b767f9-bfcgg	b4cfe44a-2e1c-4c4d-951c-326a1ac4398a	gke-peekcart-d078-default-pool-43692010-7wwf	358241414	319330215	19322	4066	248403935

@@ -1,0 +1,28 @@
+## before 1797344638
+NAME                               UID                                    NODE                                              IP            RESTARTS   LAST_REASON
+gateway-cbf468fdf-g5fdf            434b1466-7e38-4cc6-be8b-2949657b0a4b   gke-peekcart-d078-default-pool-43692010-vkrn      10.108.0.21   0          <none>
+gateway-cbf468fdf-lx6vs            a2929ad8-2f8d-476b-9394-345aec0dfe15   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.13   0          <none>
+kafka-5bc4b767f9-bfcgg             b4cfe44a-2e1c-4c4d-951c-326a1ac4398a   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.9    0          <none>
+kafka-lag-probe                    60f17ce5-4007-4f42-8a22-f54c524315b1   gke-peekcart-d078-monitoring-pool-66e1d366-hjbl   10.108.2.11   0          <none>
+mysql-74f6f4cb4f-2j9z4             5d60b490-ab97-400d-b3f7-d5626c03a7e8   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.15   0          <none>
+order-service-9d856b5ff-8gdmg      bcba40f9-f8dc-4ee8-bac9-9c78ff261898   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.10   2          Error
+payment-service-85fd4cf687-zfv98   e19c3c0b-59e4-48cd-8623-d9a8b7fc856d   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.14   2          Error
+product-service-8d985bd89-d2v96    8604a299-c1bf-498a-8301-6619ef2c0e90   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.12   2          Error
+product-service-8d985bd89-jvwh8    ab27c01c-c3e9-4667-a64e-d67aec52832e   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.11   2          Error
+product-service-8d985bd89-vgrdn    349ade7d-3105-407e-9b4b-f099d177356c   gke-peekcart-d078-default-pool-43692010-vkrn      10.108.0.19   2          Error
+redis-7456fd985-vrk4r              44f8fc6f-772a-47a4-a1b0-4c2d2ae510ff   gke-peekcart-d078-default-pool-43692010-vkrn      10.108.0.22   0          <none>
+user-service-7b4d7d46c9-4bphx      8e428a63-9ffe-4b7d-a007-2f7be351ea75   gke-peekcart-d078-default-pool-43692010-vkrn      10.108.0.20   2          Error
+## after 1797344981
+NAME                               UID                                    NODE                                              IP            RESTARTS   LAST_REASON
+gateway-cbf468fdf-g5fdf            434b1466-7e38-4cc6-be8b-2949657b0a4b   gke-peekcart-d078-default-pool-43692010-vkrn      10.108.0.21   0          <none>
+gateway-cbf468fdf-lx6vs            a2929ad8-2f8d-476b-9394-345aec0dfe15   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.13   0          <none>
+kafka-5bc4b767f9-bfcgg             b4cfe44a-2e1c-4c4d-951c-326a1ac4398a   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.9    0          <none>
+kafka-lag-probe                    60f17ce5-4007-4f42-8a22-f54c524315b1   gke-peekcart-d078-monitoring-pool-66e1d366-hjbl   10.108.2.11   0          <none>
+mysql-74f6f4cb4f-2j9z4             5d60b490-ab97-400d-b3f7-d5626c03a7e8   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.15   0          <none>
+order-service-9d856b5ff-8gdmg      bcba40f9-f8dc-4ee8-bac9-9c78ff261898   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.10   2          Error
+payment-service-85fd4cf687-zfv98   e19c3c0b-59e4-48cd-8623-d9a8b7fc856d   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.14   2          Error
+product-service-8d985bd89-d2v96    8604a299-c1bf-498a-8301-6619ef2c0e90   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.12   2          Error
+product-service-8d985bd89-jvwh8    ab27c01c-c3e9-4667-a64e-d67aec52832e   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.11   2          Error
+product-service-8d985bd89-vgrdn    349ade7d-3105-407e-9b4b-f099d177356c   gke-peekcart-d078-default-pool-43692010-vkrn      10.108.0.19   2          Error
+redis-7456fd985-vrk4r              44f8fc6f-772a-47a4-a1b0-4c2d2ae510ff   gke-peekcart-d078-default-pool-43692010-vkrn      10.108.0.22   0          <none>
+user-service-7b4d7d46c9-4bphx      8e428a63-9ffe-4b7d-a007-2f7be351ea75   gke-peekcart-d078-default-pool-43692010-vkrn      10.108.0.20   2          Error
