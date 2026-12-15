@@ -4,7 +4,7 @@ import com.peekcart.payment.domain.model.ApprovalStatus;
 import com.peekcart.payment.domain.model.PaymentStatus;
 import com.peekcart.payment.domain.repository.PaymentApprovalRepository;
 import com.peekcart.payment.domain.repository.PaymentRepository;
-import com.peekcart.payment.infrastructure.scheduler.ApprovalDispatchScheduler;
+import com.peekcart.payment.infrastructure.scheduler.ApprovalDispatcher;
 import com.peekcart.payment.infrastructure.toss.ApprovalExecutor;
 import com.peekcart.support.AbstractIntegrationTest;
 import com.peekcart.support.SharedContainers;
@@ -30,7 +30,7 @@ class ApprovalFenceRecoveryIntegrationTest extends AbstractIntegrationTest {
     @Autowired PaymentApprovalService service;
     @Autowired PaymentApprovalRepository approvals;
     @Autowired PaymentRepository payments;
-    @Autowired ApprovalDispatchScheduler dispatcher;
+    @Autowired ApprovalDispatcher dispatcher;
     @Autowired JdbcTemplate jdbc;
     @Autowired PaymentQueryService query;
     @MockitoBean ApprovalExecutor executor;
@@ -54,7 +54,7 @@ class ApprovalFenceRecoveryIntegrationTest extends AbstractIntegrationTest {
     void manualHandoffKeepsProtectedUnknownOpenForPgReconciliation() {
         var pending = request();
         service.applyStockApprovalResult(ORDER, true);
-        var claimed = service.claimForDispatch(ORDER).orElseThrow();
+        var claimed = service.claimNextReady().claimed().orElseThrow();
         service.finalizeApproval(ORDER, claimed.getGeneration(), ApprovalOutcome.unresolved("timeout"), 1);
         jdbc.update("UPDATE payment_approvals SET requested_at=DATE_SUB(NOW(), INTERVAL 2 DAY) WHERE order_id=?", ORDER);
         service.resolveManually(ORDER, "operator", "PG support ticket pending");
@@ -81,7 +81,7 @@ class ApprovalFenceRecoveryIntegrationTest extends AbstractIntegrationTest {
     void legacyManualClosureRemainsTerminal() {
         request();
         service.applyStockApprovalResult(ORDER, true);
-        var claimed = service.claimForDispatch(ORDER).orElseThrow();
+        var claimed = service.claimNextReady().claimed().orElseThrow();
         service.finalizeApproval(ORDER, claimed.getGeneration(), ApprovalOutcome.unresolved("timeout"), 1);
         // Existing pre-V12 rows have NULL deadline; reproduce the migration shape.
         jdbc.update("UPDATE payment_approvals SET dispatch_deadline=NULL, requested_at=DATE_SUB(NOW(), INTERVAL 2 DAY) WHERE order_id=?", ORDER);
@@ -98,7 +98,7 @@ class ApprovalFenceRecoveryIntegrationTest extends AbstractIntegrationTest {
     void pgSuccessThenCrashBeforeFinalizeRecoversByQueryWithoutSecondApproval() {
         var pending = request();
         service.applyStockApprovalResult(ORDER, true);
-        var claimed = service.claimForDispatch(ORDER).orElseThrow();
+        var claimed = service.claimNextReady().claimed().orElseThrow();
         var builder = org.springframework.web.client.RestClient.builder();
         var server = org.springframework.test.web.client.MockRestServiceServer.bindTo(builder).build();
         String done = "{\"paymentKey\":\"" + pending.getPaymentKey()
@@ -129,8 +129,8 @@ class ApprovalFenceRecoveryIntegrationTest extends AbstractIntegrationTest {
     void claimedCrashCannotDispatchAgainAndUnknownRetainsProtectionIdentity() {
         var pending = request();
         service.applyStockApprovalResult(ORDER, true);
-        var claimed = service.claimForDispatch(ORDER).orElseThrow();
-        dispatcher.dispatch(); // restart after claim, before PG or before recording its success
+        var claimed = service.claimNextReady().claimed().orElseThrow();
+        assertThat(dispatcher.dispatchNext()).isFalse(); // restart after claim, before PG or before recording its success
         verifyNoInteractions(executor);
         jdbc.update("UPDATE payment_approvals SET claimed_at=DATE_SUB(NOW(), INTERVAL 1 HOUR) WHERE order_id=?", ORDER);
         var reclaimed = service.claimForReconcile(ORDER).orElseThrow();

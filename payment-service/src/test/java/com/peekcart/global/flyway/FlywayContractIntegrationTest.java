@@ -39,9 +39,9 @@ class FlywayContractIntegrationTest {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Map<String, Integer> BEFORE_BACKFILL = Map.of(
             "order", 10, "product", 8, "payment", 8, "notification", 6);
-    /** 서비스별 versioned 파일 수(= 최신 버전). contract 뒤에 마이그레이션이 붙으면 CONTRACT 와 갈라진다(D-112 payment V17). */
+    /** 서비스별 versioned 파일 수(= 최신 버전). contract 뒤에 마이그레이션이 붙으면 CONTRACT 와 갈라진다(D-112 payment V17, D-129 payment V18). */
     private static final Map<String, Integer> LATEST = Map.of(
-            "order", 15, "product", 14, "payment", 17, "notification", 10);
+            "order", 15, "product", 14, "payment", 18, "notification", 10);
     /** D-065 contract 마이그레이션의 버전. previous release·guard 대상은 이 값 기준이다. */
     private static final Map<String, Integer> CONTRACT = Map.of(
             "order", 15, "product", 14, "payment", 16, "notification", 10);

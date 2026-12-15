@@ -34,7 +34,16 @@ class PaymentApprovalPropertiesBindingTest {
                     PaymentApprovalProperties properties = context.getBean(PaymentApprovalProperties.class);
                     assertThat(properties.getApproval().getBatchSize()).isEqualTo(20);
                     assertThat(properties.getApproval().getReconcileIntervalMs()).isEqualTo(60000L);
+                    assertThat(properties.getApproval().getDispatchConcurrency()).isEqualTo(4);
+                    assertThat(properties.getApproval().getDispatchIntervalMs()).isEqualTo(1000L);
                 });
+    }
+
+    @Test
+    @DisplayName("dispatch-concurrency 가 0 이면 부팅 실패 — 승인 dispatch 작업자가 하나도 없게 된다 (ADR-0050)")
+    void zeroDispatchConcurrency_failsFast() {
+        runner.withPropertyValues(base("2m", "24h", 0))
+                .run(context -> assertThat(context).hasFailed());
     }
 
     @Test
@@ -59,11 +68,17 @@ class PaymentApprovalPropertiesBindingTest {
     }
 
     private static String[] base(String claimLease, String unresolvedLimit) {
+        return base(claimLease, unresolvedLimit, 4);
+    }
+
+    private static String[] base(String claimLease, String unresolvedLimit, int concurrency) {
         return new String[]{
                 "app.payment.lease-approval-margin=2m",
                 "app.payment.approval.claim-lease=" + claimLease,
                 "app.payment.approval.batch-size=20",
                 "app.payment.approval.max-batches-per-run=5",
+                "app.payment.approval.dispatch-concurrency=" + concurrency,
+                "app.payment.approval.dispatch-interval-ms=1000",
                 "app.payment.approval.reconcile-interval-ms=60000",
                 "app.payment.approval.lock-at-most-for=10m",
                 "app.payment.approval.unresolved-limit=" + unresolvedLimit

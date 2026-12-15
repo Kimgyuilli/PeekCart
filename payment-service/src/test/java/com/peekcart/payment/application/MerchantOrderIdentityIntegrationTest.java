@@ -110,7 +110,7 @@ class MerchantOrderIdentityIntegrationTest extends AbstractIntegrationTest {
         assertThat(payments.findByOrderId(1L).orElseThrow().getPaymentKey()).isEqualTo("real-key");
         assertThat(countOutbox()).isEqualTo(1);
         approvalService.applyStockApprovalResult(1L, true);
-        var claimed = approvalService.claimForDispatch(1L).orElseThrow();
+        var claimed = approvalService.claimNextReady().claimed().orElseThrow();
         var builder = RestClient.builder();
         var server = MockRestServiceServer.bindTo(builder).build();
         String done = "{\"paymentKey\":\"real-key\",\"orderId\":\"" + checkout.pgOrderId()

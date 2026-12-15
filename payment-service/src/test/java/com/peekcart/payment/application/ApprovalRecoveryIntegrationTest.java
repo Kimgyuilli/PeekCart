@@ -48,7 +48,7 @@ class ApprovalRecoveryIntegrationTest extends AbstractIntegrationTest {
         payments.save(payment);
         approvalService.beginApproval(PaymentFixture.DEFAULT_USER_ID, 1L, PaymentFixture.DEFAULT_PAYMENT_KEY, PaymentFixture.DEFAULT_AMOUNT, PaymentFixture.DEFAULT_PG_ORDER_ID);
         approvalService.applyStockApprovalResult(1L, true);
-        var claimed = approvalService.claimForDispatch(1L).orElseThrow();
+        var claimed = approvalService.claimNextReady().claimed().orElseThrow();
         approvalService.finalizeApproval(1L, claimed.getGeneration(), ApprovalOutcome.unresolved("timeout"), 1);
         actor("101", "ADMIN");
         negativePg();

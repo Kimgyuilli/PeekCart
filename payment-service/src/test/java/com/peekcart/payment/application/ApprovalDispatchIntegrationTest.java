@@ -6,7 +6,8 @@ import com.peekcart.payment.domain.model.PaymentStatus;
 import com.peekcart.payment.domain.repository.PaymentRepository;
 import com.peekcart.payment.domain.repository.PaymentApprovalRepository;
 import com.peekcart.payment.domain.repository.PaymentRefundRepository;
-import com.peekcart.payment.infrastructure.scheduler.ApprovalDispatchScheduler;
+import com.peekcart.payment.infrastructure.scheduler.ApprovalDispatchWorkers;
+import com.peekcart.payment.infrastructure.scheduler.ApprovalDispatcher;
 import com.peekcart.payment.infrastructure.toss.ApprovalExecutor;
 import com.peekcart.support.AbstractIntegrationTest;
 import com.peekcart.support.SharedContainers;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
@@ -39,7 +41,8 @@ class ApprovalDispatchIntegrationTest extends AbstractIntegrationTest {
     @Autowired PaymentRepository payments;
     @Autowired PaymentApprovalRepository approvals;
     @Autowired PaymentRefundRepository refunds;
-    @Autowired ApprovalDispatchScheduler dispatcher;
+    @Autowired ApprovalDispatcher dispatcher;
+    @Autowired ApplicationContext context;
     @Autowired JdbcTemplate jdbc;
     @MockitoBean ApprovalExecutor executor;
     private static final long ORDER = PaymentFixture.DEFAULT_ORDER_ID;
@@ -57,7 +60,7 @@ class ApprovalDispatchIntegrationTest extends AbstractIntegrationTest {
     void acceptsWithoutPgAndDispatchesOnlyAfterProtection() {
         accept();
         assertThat(approvals.findByOrderId(ORDER).orElseThrow().getStatus()).isEqualTo(ApprovalStatus.WAITING_STOCK);
-        dispatcher.dispatch();
+        drain();
         verifyNoInteractions(executor);
         assertThat(service.claimForReconcile(ORDER)).isEmpty();
         service.applyStockApprovalResult(ORDER, true);
@@ -66,8 +69,8 @@ class ApprovalDispatchIntegrationTest extends AbstractIntegrationTest {
             assertThat(approvals.findByOrderId(ORDER).orElseThrow().getStatus()).isEqualTo(ApprovalStatus.CLAIMED);
             return succeeded();
         });
-        dispatcher.dispatch();
-        dispatcher.dispatch();
+        drain();
+        drain();
         service.applyStockApprovalResult(ORDER, true);
         verify(executor, times(1)).execute(any());
         assertThat(payments.findByOrderId(ORDER).orElseThrow().getStatus()).isEqualTo(PaymentStatus.APPROVED);
@@ -78,7 +81,7 @@ class ApprovalDispatchIntegrationTest extends AbstractIntegrationTest {
         accept();
         service.applyStockApprovalResult(ORDER, false);
         service.applyStockApprovalResult(ORDER, true);
-        dispatcher.dispatch();
+        drain();
         assertFailedWithoutPg();
     }
 
@@ -86,9 +89,9 @@ class ApprovalDispatchIntegrationTest extends AbstractIntegrationTest {
     void lostReplyExpiresWithoutPgAndLateReplyCannotReopen() {
         accept();
         expireDeadline();
-        dispatcher.dispatch();
+        drain();
         service.applyStockApprovalResult(ORDER, true);
-        dispatcher.dispatch();
+        drain();
         assertFailedWithoutPg();
     }
 
@@ -97,7 +100,7 @@ class ApprovalDispatchIntegrationTest extends AbstractIntegrationTest {
         accept();
         service.applyStockApprovalResult(ORDER, true);
         expireDeadline();
-        dispatcher.dispatch();
+        drain();
         assertFailedWithoutPg();
     }
 
@@ -106,7 +109,7 @@ class ApprovalDispatchIntegrationTest extends AbstractIntegrationTest {
         accept();
         service.applyStockApprovalResult(ORDER, true);
         cancel();
-        dispatcher.dispatch();
+        drain();
         assertFailedWithoutPg();
         assertThat(payments.findByOrderId(ORDER).orElseThrow().getStatus()).isEqualTo(PaymentStatus.CANCELLED);
     }
@@ -115,10 +118,10 @@ class ApprovalDispatchIntegrationTest extends AbstractIntegrationTest {
     void crashAfterClaimDoesNotCallPgAgain() {
         accept();
         service.applyStockApprovalResult(ORDER, true);
-        assertThat(service.claimForDispatch(ORDER)).isPresent();
+        assertThat(service.claimNextReady().claimed()).isPresent();
         jdbc.update("UPDATE payment_approvals SET claimed_at = ? WHERE order_id = ?",
                 LocalDateTime.now().minusMinutes(10), ORDER);
-        dispatcher.dispatch();
+        drain();
         verifyNoInteractions(executor);
         var recovered = service.claimForReconcile(ORDER).orElseThrow();
         service.finalizeApproval(ORDER, recovered.getGeneration(),
@@ -139,11 +142,11 @@ class ApprovalDispatchIntegrationTest extends AbstractIntegrationTest {
         });
         var pool = Executors.newSingleThreadExecutor();
         try {
-            var future = pool.submit(dispatcher::dispatch);
+            var future = pool.submit(this::drain);
             assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
             cancel();
             expireDeadline();
-            assertThat(service.claimForDispatch(ORDER)).isEmpty();
+            assertThat(service.claimNextReady().progressed()).isFalse();
             finish.countDown();
             future.get(10, TimeUnit.SECONDS);
             assertThat(refunds.findByOrderId(ORDER)).isPresent();
@@ -162,8 +165,8 @@ class ApprovalDispatchIntegrationTest extends AbstractIntegrationTest {
         var pool = Executors.newFixedThreadPool(2);
         var start = new CountDownLatch(1);
         try {
-            var first = pool.submit(() -> { start.await(); return service.claimForDispatch(ORDER).isPresent(); });
-            var second = pool.submit(() -> { start.await(); return service.claimForDispatch(ORDER).isPresent(); });
+            var first = pool.submit(() -> { start.await(); return service.claimNextReady().claimed().isPresent(); });
+            var second = pool.submit(() -> { start.await(); return service.claimNextReady().claimed().isPresent(); });
             start.countDown();
             boolean firstWon = first.get(10, TimeUnit.SECONDS);
             boolean secondWon = second.get(10, TimeUnit.SECONDS);
@@ -172,6 +175,22 @@ class ApprovalDispatchIntegrationTest extends AbstractIntegrationTest {
         } finally {
             pool.shutdownNow();
         }
+    }
+
+    @Test
+    @DisplayName("app.scheduling.enabled=false 면 dispatch 작업자가 없다 — 테스트의 자율 writer 기본 off (ADR-0029)")
+    void workersAreAbsentWhenSchedulingDisabled() {
+        assertThat(context.getBeanProvider(ApprovalDispatchWorkers.class).getIfAvailable()).isNull();
+    }
+
+    /** 작업자 한 명이 후보가 없을 때까지 단계를 반복하는 것과 같다. 끝나지 않으면 단계가 진행을 거짓으로 보고하는 것이다. */
+    private void drain() {
+        for (int step = 0; step < 100; step++) {
+            if (!dispatcher.dispatchNext()) {
+                return;
+            }
+        }
+        throw new AssertionError("dispatch 단계가 100번 넘게 진행을 보고했다");
     }
 
     private void accept() {
