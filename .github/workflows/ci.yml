@@ -66,7 +66,11 @@ jobs:
           python3 -m pip install --user pyyaml
 
       - name: Set up kubectl (for ServiceMonitor lint)
+        # 버전을 고정한다. latest 는 stable.txt 조회가 실패하면 경고만 남기고 action 내장 기본값(오래된 kubectl)으로
+        # 넘어간다. 그 kubectl 의 kustomize 는 patches · components 를 읽지 못해 모든 overlay 렌더가 실패했다(2026-12-15).
         uses: azure/setup-kubectl@v4
+        with:
+          version: v1.37.4
 
       - name: Install promtool (for PromQL syntax lint)
         # PR3c: observability-promql-lint 의 PromQL syntax 검증 정본(ADR-0015 D5-V6).
