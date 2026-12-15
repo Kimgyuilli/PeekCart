@@ -52,6 +52,7 @@ OVERLAYS=(
     "k8s/overlays/gke-d002a-mysql-500m" "k8s/overlays/gke-d002a-mysql-2000m"
     "k8s/overlays/gke-d002bc-mysql-2000m" "k8s/overlays/gke-d078-contention"
     "k8s/overlays/gke-d078-read-bulkhead-4"
+    "k8s/overlays/gke-d129-payment"
 )
 EXPECTED_NAMESPACE="peekcart"
 VIOLATIONS=0

@@ -2,6 +2,7 @@
 """External fixtures for four actual lint entrypoints, wiring, and CI failure propagation."""
 from pathlib import Path
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -11,7 +12,16 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SERVICES = ['notification-service', 'user-service', 'product-service', 'order-service', 'payment-service', 'gateway']
-OVERLAYS = ['minikube', 'gke', 'gke-d002a', 'gke-d002bc', 'gke-d002a-mysql-500m', 'gke-d002a-mysql-2000m', 'gke-d002bc-mysql-2000m', 'gke-d078-contention', 'gke-d078-read-bulkhead-4']
+
+
+def namespace_overlays():
+    """namespace lint 가 검사하는 overlay 목록. 사본을 두면 overlay 를 더할 때마다 어긋나므로 lint 의 배열을 읽는다."""
+    text = (ROOT / 'scripts/kustomize-namespace-lint.sh').read_text()
+    block = re.search(r'^OVERLAYS=\((.*?)^\)', text, re.S | re.M)
+    names = re.findall(r'"k8s/overlays/([^"]+)"', block.group(1)) if block else []
+    if not names:
+        raise AssertionError('kustomize-namespace-lint.sh 에서 OVERLAYS 배열을 읽지 못했다')
+    return names
 
 
 class HealthTest(unittest.TestCase):
@@ -71,7 +81,7 @@ class HealthTest(unittest.TestCase):
     def test_namespace(self):
         name = 'kustomize-namespace-lint.sh'; self.copy('scripts/' + name)
         resource = 'apiVersion: v1\nkind: Service\nmetadata:\n  name: fixture\n  namespace: peekcart\nspec:\n  ports:\n    - port: 80\n'
-        for overlay in OVERLAYS:
+        for overlay in namespace_overlays():
             self.write('k8s/overlays/' + overlay + '/kustomization.yaml', 'resources:\n  - service.yml\n')
             self.write('k8s/overlays/' + overlay + '/service.yml', resource)
         self.lint(name, 0)

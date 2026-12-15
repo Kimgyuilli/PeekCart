@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# ⚠️ D-129 결제 부하 측정 전용 — 운영 매니페스트 아님.
+#
+# 무엇을 재나: 결제 승인 dispatch 를 PG 장애 주입(stub) 아래에서, 실제 주문 흐름(주문 → 예약 → 승인)으로 잰다.
+# 계획은 docs/plans/D-129.md.
+#
+# - 부모 gke-d078-contention: D-124 W 와 같은 조건(product replicas 3, MySQL 2000m)이라 D-128 수치와 나란히 읽힌다.
+# - components/pg-stub: payment 의 PG 주소를 클러스터 안 stub 으로 돌린다. 실제 Toss 로 나가지 않는다.
+# - payment 이미지는 before(PR-B 직전 main) 와 after 를 세션 안에서 바꿔 끼운다. 고정은 세션 절차가 한다.
+#
+# 렌더:
+#   kubectl kustomize k8s/overlays/gke-d129-payment
+resources:
+  - ../gke-d078-contention
+components:
+  - ../../components/pg-stub
+images:
+  - name: peekcart-pg-stub
+    newName: asia-northeast3-docker.pkg.dev/PROJECT_ID_PLACEHOLDER/peekcart/pg-stub
+    newTag: latest

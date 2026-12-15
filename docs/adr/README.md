@@ -21,7 +21,7 @@
 > Status 컬럼 값: `Proposed` · `Accepted` · `Deprecated` · `Superseded` · `Partially Superseded`
 > 제목은 각 ADR 파일의 H1 에서 `ADR-NNNN:` 을 뺀 문자열이다.
 > "관련 Layer 1 문서" 열은 `docs/01~07`(번호로 적는다)과 `CLAUDE.md` 가운데 본문에서 그 ADR 을 `ADR-NNNN` 으로 인용하는 문서다. 인용이 없으면 `—` 다. Layer 1 을 고치면 이 열도 다시 맞춘다.
-> 0038·0039 는 한 번도 쓰이지 않은 결번이다. 2026-10-17 병렬 작업에서 0040 이 두 번호를 건너뛰었다. 다음 번호는 0050 이다.
+> 0038·0039 는 한 번도 쓰이지 않은 결번이다. 2026-10-17 병렬 작업에서 0040 이 두 번호를 건너뛰었다. 다음 번호는 0051 이다.
 
 <!-- INDEX:BEGIN -->
 | # | 제목 | Status | Phase | 관련 Layer 1 문서 |
@@ -73,4 +73,5 @@
 | [0047](./0047-phase5-closure-and-phase6-operation.md) | Phase 5 마감과 Phase 6 운영 방식 (수요형 유지, 열린 행 이월, 2026-10-25 범위 결정) | Accepted | Phase 6 | 07 |
 | [0048](./0048-inventory-pessimistic-lock-promotion-gate.md) | 재고 비관적 락 승격 게이트의 허용 범위 (contend DLQ/주문 중앙값 0.15%) | Accepted | Phase 6 | 04 |
 | [0049](./0049-outbox-cycle-batched-publish-record.md) | outbox 발행 상태를 사이클 끝에 한 문장으로 기록한다 | Accepted | Phase 6 | 04 |
+| [0050](./0050-approval-dispatch-concurrency.md) | 결제 승인 dispatch 를 행 claim 으로 조정하는 작업 큐로 바꾼다 | Proposed | Phase 6 | 04 |
 <!-- INDEX:END -->

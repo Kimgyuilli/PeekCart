@@ -14,6 +14,13 @@ script (paymentKey 접두사):
   e2e-timeout-*       응답 지연(클라이언트 타임아웃)   POST -> sleep
   e2e-cfail-*         승인 확정 거절 (시나리오 A) confirm -> 400 {"code":"REJECT_CARD_COMPANY"}
 
+승인 장애 주입 script (D-129 부하 측정). 승인 기록은 응답 전에 저장하므로 조회는 PG 쪽 진실을 돌려준다:
+  e2e-cpend-charged-* 결과 불명인데 과금됨           confirm -> 500 / GET -> DONE
+  e2e-cpend-void-*    결과 불명, 과금 안 됨          confirm -> 500 / GET -> ABORTED
+  e2e-cslow-*         느린 성공                      confirm -> sleep(PG_STUB_SLOW_SLEEP) -> 200 DONE
+  e2e-chang-*         클라이언트 타임아웃을 넘김      confirm -> sleep(PG_STUB_HANG_SLEEP) -> 200 / GET -> DONE
+과금된 script(cpend-charged·cslow·chang)는 취소도 ok 처럼 받는다 — 고아 과금 환불 경로가 이 키로도 돈다.
+
 **script 없는 paymentKey 는 500 `STUB_UNSCRIPTED_KEY`** 다. 기본값을 성공으로 두면
 오타 난 키가 조용히 성공해 시나리오가 무엇을 검증했는지 알 수 없게 된다.
 
@@ -31,6 +38,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 AMOUNT = int(os.environ.get("PG_STUB_AMOUNT", "10000"))
 TIMEOUT_SLEEP = float(os.environ.get("PG_STUB_TIMEOUT_SLEEP", "60"))
+# 승인 장애 주입. HANG 은 결제 클라이언트의 read 타임아웃(10초)보다 길어야 "타임아웃인데 과금됨" 이 된다.
+SLOW_SLEEP = float(os.environ.get("PG_STUB_SLOW_SLEEP", "1"))
+HANG_SLEEP = float(os.environ.get("PG_STUB_HANG_SLEEP", "15"))
 
 _lock = threading.Lock()
 _ledger = []
@@ -44,7 +54,10 @@ CONFIRM_PATH = "/v1/payments/confirm"
 ALREADY = {"code": "ALREADY_CANCELED_PAYMENT", "message": "이미 취소된 결제입니다."}
 
 
-SCRIPTS = ("ok", "4xx", "transient", "already-full", "already-part", "already-fail", "timeout", "cfail", "fence")
+SCRIPTS = ("ok", "4xx", "transient", "already-full", "already-part", "already-fail", "timeout", "cfail", "fence",
+           "cpend-charged", "cpend-void", "cslow", "chang")
+# 취소(환불)를 ok 와 같이 받는 script. ok·cfail 은 기존 동작이고, 나머지는 승인이 과금으로 끝나는 장애 주입 script 다.
+CANCEL_LIKE_OK = ("ok", "cfail", "cpend-charged", "cslow", "chang")
 
 
 def script_of(payment_key):
@@ -193,9 +206,11 @@ class Handler(BaseHTTPRequestHandler):
                         or type(amount) is not int or amount <= 0):
                     self._send(400, {"code": "STUB_INVALID_IDENTITY"})
                     return
+                status = ("READY" if script == "fence"
+                          else "ABORTED" if script in ("cfail", "cpend-void")
+                          else "DONE")
                 approval = {"paymentKey": payment_key, "orderId": order_id, "totalAmount": amount,
-                            "status": "READY" if script == "fence" else "ABORTED" if script == "cfail" else "DONE",
-                            "method": "간편결제", "approvedAt": "2026-08-27T12:00:00+09:00"}
+                            "status": status, "method": "간편결제", "approvedAt": "2026-08-27T12:00:00+09:00"}
                 with _lock:
                     previous = _approvals.get(payment_key)
                     mismatch = previous is not None and any(previous[k] != approval[k]
@@ -221,6 +236,19 @@ class Handler(BaseHTTPRequestHandler):
                 # 5xx 는 ADR-0023 D5 상 "과금이 성립했는지 모름" 이라 원장이 UNRESOLVED 로
                 # 남고 주문 취소·재고 복구가 일어나지 않는다(D-020 의 수정 내용 그 자체다).
                 self._send(400, {"code": "REJECT_CARD_COMPANY", "message": "카드사 거절 script"})
+            elif script in ("cpend-charged", "cpend-void"):
+                # 과금 여부는 위에서 저장한 승인 기록(DONE/ABORTED)이 정한다. 호출자는 5xx 라 알 수 없고 조회로만 가른다.
+                self._send(500, {"code": "STUB_RESULT_UNKNOWN", "message": "결과 불명 script"})
+            elif script == "cslow":
+                time.sleep(SLOW_SLEEP)
+                self._send(200, approval)
+            elif script == "chang":
+                # 승인 기록은 이미 저장됐다. 클라이언트는 이 sleep 도중 끊고, 조회로 DONE 을 본다.
+                time.sleep(HANG_SLEEP)
+                try:
+                    self._send(200, approval)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass   # 클라이언트가 먼저 끊었다 — 이 script 의 정상 경로다
             else:
                 self._send(200, approval)
             return
@@ -237,7 +265,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(500, {"code": "STUB_UNSCRIPTED_KEY", "message": payment_key})
             return
 
-        if script in ("ok", "cfail"):
+        if script in CANCEL_LIKE_OK:
             with _lock:
                 approval = _approvals.get(payment_key)
                 if approval is not None:
@@ -247,6 +275,9 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, canceled or {"status": "CANCELED", "cancels": [{"cancelAmount": AMOUNT}]})
         elif script == "4xx":
             self._send(400, {"code": "NOT_CANCELABLE_AMOUNT", "message": "취소 불가 금액"})
+        elif script == "cpend-void":
+            # 과금되지 않은 결제의 취소. 승인 경로는 조회로 FAILED 를 확정하므로 여기 오면 호출자 결함이다.
+            self._send(400, {"code": "NOT_CANCELABLE_PAYMENT", "message": "과금되지 않은 결제"})
         elif script == "transient":
             self._send(500, {"code": "STUB_TRANSIENT", "message": "일시 오류 script"})
         elif script.startswith("already-"):

@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pg-stub
+  namespace: peekcart
+  labels:
+    app.kubernetes.io/name: pg-stub
+    app.kubernetes.io/part-of: peekcart
+    app.kubernetes.io/component: measurement
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pg-stub
+  template:
+    metadata:
+      labels:
+        app: pg-stub
+        app.kubernetes.io/name: pg-stub
+        app.kubernetes.io/part-of: peekcart
+        app.kubernetes.io/component: measurement
+    spec:
+      containers:
+        - name: pg-stub
+          image: peekcart-pg-stub
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            # 결제 응답 금액 기본값. 승인 경로는 confirm 본문의 금액을 쓰고, 이 값은 조회 전용 script 에만 쓰인다.
+            - name: PG_STUB_AMOUNT
+              value: "10000"
+            # chang 은 결제 클라이언트 read 타임아웃(10초)보다 길어야 한다.
+            - name: PG_STUB_SLOW_SLEEP
+              value: "1"
+            - name: PG_STUB_HANG_SLEEP
+              value: "15"
+          readinessProbe:
+            httpGet:
+              path: /__health
+              port: 8080
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
