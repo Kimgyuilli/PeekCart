@@ -356,3 +356,19 @@ D-109 ⑤ 와 D-119 J4 를 한 과금 세션에서 재려고 판정 규칙을 �
 - D-122 유입 산식과 실측이 3.3배 달라 재산정을 남긴다(D-127).
 - R3 규칙 산식의 detail 배경값이 정상 재고 갱신 로딩을 포함해 음수가 나왔다. 원값으로도 판정은 같다.
 - D-109 지표 3개의 alert 기준, 결제 콘솔의 실제 청구 확인이 남았다.
+
+## 2026-12-15 — 결제 승인 부하 하네스와 작업 큐 결정 초안 (D-129 PR-A)
+
+[PR281](https://github.com/Kimgyuilli/PeekCart/pull/281) · 계획 `D-129` · 선행: #280(D-128 등록, 미머지). 애플리케이션 코드는 바꾸지 않았다.
+결제 승인 dispatcher 의 순차 막힘을 고치기 전에, 결제 경로를 실제 주문 흐름과 PG 장애 주입 아래에서 재는 하네스와 결정 초안을 먼저 넣었다.
+
+- ADR-0050(Proposed): 승인 dispatch 를 행 claim(`FOR UPDATE SKIP LOCKED`) 작업 큐로 바꾼다. 구현과 Accepted 는 PR-B 다.
+- PG stub 승인 장애 주입 script 넷(`cpend-charged` · `cpend-void` · `cslow` · `chang`), stub Component, 측정 overlay `gke-d129-payment`.
+- k6 `d129-payment-flow.js`, 불변식 대조 `d129-verify.py`(I1~I4, C1~C4, 무효), run 러너 `d129-run.sh`(가드 exit 6 포함).
+- 기존 결함 수정: `d002bc-verify.sql` 이 `APPROVAL_HELD` 예약을 재고 점유에서 빠뜨렸다.
+- 계획 정정: minikube overlay 는 gateway · user-service 개인키를 Secret Manager CSI 로 받아 minikube 에서 뜨지 않는다. 사용자 지시로 P8(하네스 관통 · 가드 확인)을 GKE 세션의 배포 뒤 S0 전 단계로 옮겼고, 그 세션은 과금 세션 규칙 1 의 예외로 하네스를 클러스터 안에서 고친다. 리허설용 overlay 와 러너의 로컬 k6 모드는 지웠다.
+- 검증: stub self-test 11종, k6 모듈 대역, verify · harness · overlay 렌더 시험, lint, `./gradlew test`(Java 변경 없음, 실패 0).
+
+미충족과 범위 밖:
+- 하네스는 클러스터에서 한 번도 끝까지 돌지 않았다. GKE 세션의 P8 에서 처음 관통한다.
+- PR-B(P9~P11), PR-C(P12~P13), 세션(P14~P15)이 남았다. 세션은 D-128 해결이 선행 조건이다.
