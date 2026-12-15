@@ -47,7 +47,7 @@ def problems(rendered, undecided=frozenset()):
         if name not in EXPECTED:
             found.append("%s: 역할이 정해지지 않은 Deployment" % name)
         elif role != EXPECTED[name]:
-            found.append("%s: %s = %r (기대 %s)" % (name, ROLE, role, EXPECTED[name]))
+            found.append("%s: 선택자 %s = %r (기대 %s)" % (name, ROLE, role, EXPECTED[name]))
     found += ["%s: Deployment 가 렌더에 없다" % name for name in sorted(set(EXPECTED) - seen)]
     return found
 
@@ -69,8 +69,8 @@ class RolePlacementTest(unittest.TestCase):
         docs[6] = deployment("product-service", "sync")       # 역할 틀림
         docs.append(deployment("pg-stub"))                    # 정하지 않은 Deployment
         self.assertEqual(problems(yaml.safe_dump_all(docs[1:])), [
-            "gateway: peekcart.io/role = None (기대 sync)",
-            "product-service: peekcart.io/role = 'sync' (기대 consumer)",
+            "gateway: 선택자 peekcart.io/role = None (기대 sync)",
+            "product-service: 선택자 peekcart.io/role = 'sync' (기대 consumer)",
             "pg-stub: 역할이 정해지지 않은 Deployment",
             "mysql: Deployment 가 렌더에 없다",
         ])
