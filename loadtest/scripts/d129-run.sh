@@ -9,8 +9,7 @@
 #       POD_KILL_AT(k6 시작 뒤 payment Pod 를 지울 초. 비우면 지우지 않는다)
 #       EXPECT_IMAGE(payment Pod imageID 에 들어 있어야 하는 digest. 주면 다르면 부하 전에 멈춘다)
 #       DRAIN_LIMIT(600) CALL_TIMEOUT(300) MIN_FREE_MIB(1024) PROM_URL(http://localhost:9090, port-forward 전제)
-#       NS(peekcart) LOADGEN(peekcart-d078-loadgen) ZONE(asia-northeast3-a)
-#       K6_LOCAL=1(minikube 리허설: loadgen 대신 이 머신에서 K6_LOCAL_CMD 로 돌린다) DRY_RUN=1
+#       NS(peekcart) LOADGEN(peekcart-d078-loadgen) ZONE(asia-northeast3-a) DRY_RUN=1
 #
 # 순서: 디스크 여유 → 가드(부하 전) → stub 기록 비우기 → k6(+ Pod 삭제, + group lag 표본) → 배수
 #       → 수집(stub 기록, DB, 재고 불변식, Prometheus, 메타) → d129-verify.py → 초기화 → 디스크 기록.
@@ -35,16 +34,10 @@ case "$SESSION_DIR" in /*) BASE="$SESSION_DIR" ;; *) BASE="$ROOT/$SESSION_DIR" ;
 OUT="$BASE/d129/$IMAGE"
 case "$RUN" in w*) OUT="$OUT/warmup" ;; esac
 P="$OUT/$RUN"
-# 로컬 k6 는 스크립트 디렉터리를 /scripts, 산출 디렉터리를 /out 으로 마운트한다. users.csv 는 스크립트 옆에 있어야 한다.
-K6_LOCAL_CMD="${K6_LOCAL_CMD:-docker run --rm -i --add-host=host.docker.internal:host-gateway -v $ROOT/loadtest/scripts:/scripts -v $OUT:/out -w /scripts grafana/k6:2.2.0}"
 
 K6_ENV="-e GW=http://${GW_IP}:8080 -e USERS=$USERS -e RPS=$RPS -e DUR=$DUR -e MIX=$MIX -e POLL_MS=$POLL_MS -e WAIT_S=$WAIT_S"
-if [ "${K6_LOCAL:-}" = "1" ]; then
-    K6_CMD="$K6_LOCAL_CMD run --summary-export=/out/$RUN.json $K6_ENV -e PRODUCT_IDS=${PRODUCT_IDS:?K6_LOCAL 에는 PRODUCT_IDS 가 필요하다} d129-payment-flow.js"
-else
-    REMOTE_SUMMARY="/tmp/d129-${IMAGE}-${RUN}.json"
-    K6_CMD="cd /tmp && k6 run --summary-export=$REMOTE_SUMMARY $K6_ENV -e PRODUCT_IDS=\"${PRODUCT_IDS:-\$(cat /tmp/product-ids.txt)}\" /tmp/d129-payment-flow.js"
-fi
+REMOTE_SUMMARY="/tmp/d129-${IMAGE}-${RUN}.json"
+K6_CMD="cd /tmp && k6 run --summary-export=$REMOTE_SUMMARY $K6_ENV -e PRODUCT_IDS=\"${PRODUCT_IDS:-\$(cat /tmp/product-ids.txt)}\" /tmp/d129-payment-flow.js"
 
 if [ "${DRY_RUN:-}" = "1" ]; then
     echo "OUT=$P"
@@ -129,12 +122,8 @@ if [ -n "${POD_KILL_AT:-}" ]; then
       kubectl -n "$NS" delete pod -l app=payment-service --wait=false >> "$P-podkill.tsv" 2>&1 ) &
     kill_pid=$!
 fi
-if [ "${K6_LOCAL:-}" = "1" ]; then
-    $K6_CMD > "$P.k6.log" 2>&1; k6_rc=$?
-else
-    ssh_lg "$K6_CMD" > "$P.k6.log" 2>&1; k6_rc=$?
-    limited gcloud compute scp "$LOADGEN:$REMOTE_SUMMARY" "$P.json" --zone "$ZONE" --tunnel-through-iap --quiet >/dev/null 2>&1
-fi
+ssh_lg "$K6_CMD" > "$P.k6.log" 2>&1; k6_rc=$?
+limited gcloud compute scp "$LOADGEN:$REMOTE_SUMMARY" "$P.json" --zone "$ZONE" --tunnel-through-iap --quiet >/dev/null 2>&1
 t1="$(date +%s)"
 [ -n "$kill_pid" ] && wait "$kill_pid" 2>/dev/null
 kill "$lag_pid" 2>/dev/null; wait "$lag_pid" 2>/dev/null
