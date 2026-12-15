@@ -42,14 +42,14 @@ public class CompensationRequestConsumer {
     private final KafkaMessageParser kafkaMessageParser;
 
     /** Product 가 감지한 {@code PAID_BUT_UNRESERVED} 보상 요청. */
-    @KafkaListener(topics = "stock.compensation.requested", groupId = GROUP_STOCK_COMPENSATION)
+    @KafkaListener(id = GROUP_STOCK_COMPENSATION, topics = "stock.compensation.requested", groupId = GROUP_STOCK_COMPENSATION)
     @Transactional
     public void handleStockCompensationRequested(String message) {
         consume(message, GROUP_STOCK_COMPENSATION);
     }
 
     /** Order 가 감지한 {@code PAID_BUT_CANCELLED} 보상 요청. */
-    @KafkaListener(topics = "order.compensation.requested", groupId = GROUP_ORDER_COMPENSATION)
+    @KafkaListener(id = GROUP_ORDER_COMPENSATION, topics = "order.compensation.requested", groupId = GROUP_ORDER_COMPENSATION)
     @Transactional
     public void handleOrderCompensationRequested(String message) {
         consume(message, GROUP_ORDER_COMPENSATION);

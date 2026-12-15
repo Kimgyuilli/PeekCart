@@ -21,7 +21,7 @@ public class ApprovalRecoveryConsumer {
     private final KafkaMessageParser parser;
     private final ObjectMapper mapper;
 
-    @KafkaListener(topics = "payment.approval-recovery.requested", groupId = REQUEST_GROUP)
+    @KafkaListener(id = REQUEST_GROUP, topics = "payment.approval-recovery.requested", groupId = REQUEST_GROUP)
     @Transactional
     public void snapshot(String message) {
         var root = parser.parse(message);
@@ -30,7 +30,7 @@ public class ApprovalRecoveryConsumer {
                 () -> service.snapshotForRecovery(payload));
     }
 
-    @KafkaListener(topics = "payment.approval-recovery.execute", groupId = EXECUTE_GROUP)
+    @KafkaListener(id = EXECUTE_GROUP, topics = "payment.approval-recovery.execute", groupId = EXECUTE_GROUP)
     @Transactional
     public void execute(String message) {
         var root = parser.parse(message);

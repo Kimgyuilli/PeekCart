@@ -30,7 +30,7 @@ public class StockReservationConsumer {
     private final IdempotencyChecker idempotencyChecker;
     private final KafkaMessageParser kafkaMessageParser;
 
-    @KafkaListener(topics = "order.created", groupId = GROUP_ORDER_CREATED)
+    @KafkaListener(id = GROUP_ORDER_CREATED, topics = "order.created", groupId = GROUP_ORDER_CREATED)
     @Transactional
     public void handleOrderCreated(String message) {
         JsonNode root = kafkaMessageParser.parse(message);
@@ -44,7 +44,7 @@ public class StockReservationConsumer {
         });
     }
 
-    @KafkaListener(topics = "payment.requested", groupId = GROUP_PAYMENT_REQUESTED)
+    @KafkaListener(id = GROUP_PAYMENT_REQUESTED, topics = "payment.requested", groupId = GROUP_PAYMENT_REQUESTED)
     @Transactional
     public void handlePaymentRequested(String message) {
         JsonNode root = kafkaMessageParser.parse(message);

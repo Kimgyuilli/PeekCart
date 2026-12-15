@@ -54,7 +54,7 @@ public class OrderEventConsumer {
      * <p>예약 미확정 상태에서 선도착하면 ORD-008 로 DLQ 직행하는 대신 pending marker 를 기록해
      * {@code confirmReservation()} 시점에 수렴시킨다. 종료 상태(취소 등)면 no-op.
      */
-    @KafkaListener(topics = "payment.requested", groupId = GROUP_PAYMENT_REQUESTED)
+    @KafkaListener(id = GROUP_PAYMENT_REQUESTED, topics = "payment.requested", groupId = GROUP_PAYMENT_REQUESTED)
     @Transactional
     public void handlePaymentRequested(String message) {
         JsonNode root = kafkaMessageParser.parse(message);
@@ -86,7 +86,7 @@ public class OrderEventConsumer {
      * <b>환불 보상</b>이다(ADR-0012 D3 ④). 여기서는 보상 필요를 원장에 남기고,
      * 환불 요청은 그 원장을 입력으로 삼는 경로가 한다.
      */
-    @KafkaListener(topics = "payment.completed", groupId = GROUP_PAYMENT_COMPLETED)
+    @KafkaListener(id = GROUP_PAYMENT_COMPLETED, topics = "payment.completed", groupId = GROUP_PAYMENT_COMPLETED)
     @Transactional
     public void handlePaymentCompleted(String message) {
         JsonNode root = kafkaMessageParser.parse(message);
@@ -116,7 +116,7 @@ public class OrderEventConsumer {
      * 이미 {@code FAILED} 라 {@code cancelBeforePayment()} 가 no-op 이며, Notification 은 중복 알림을
      * 피하려고 {@code reason=PAYMENT_FAILED} 를 스킵한다(사유 필드가 있어야 성립하는 분기다).
      */
-    @KafkaListener(topics = "payment.failed", groupId = GROUP_PAYMENT_FAILED)
+    @KafkaListener(id = GROUP_PAYMENT_FAILED, topics = "payment.failed", groupId = GROUP_PAYMENT_FAILED)
     @Transactional
     public void handlePaymentFailed(String message) {
         JsonNode root = kafkaMessageParser.parse(message);
@@ -147,7 +147,7 @@ public class OrderEventConsumer {
      *   <li>{@code reserved=true} → 예약 확정 시각 기록(타임아웃 조기취소 방지)</li>
      * </ul>
      */
-    @KafkaListener(topics = "stock.reservation.result", groupId = GROUP_STOCK_RESULT)
+    @KafkaListener(id = GROUP_STOCK_RESULT, topics = "stock.reservation.result", groupId = GROUP_STOCK_RESULT)
     @Transactional
     public void handleStockReservationResult(String message) {
         JsonNode root = kafkaMessageParser.parse(message);
@@ -185,7 +185,7 @@ public class OrderEventConsumer {
      * <p>원장이 없는 회신은 정상이다 — 감지 지점이 3곳이라 Payment 로컬 감지나 Product 감지만으로
      * 시작된 환불의 회신이 Order 에도 도착한다. 예외로 던져 DLQ 로 보낼 이유가 없다.
      */
-    @KafkaListener(topics = "payment.refunded", groupId = GROUP_PAYMENT_REFUNDED)
+    @KafkaListener(id = GROUP_PAYMENT_REFUNDED, topics = "payment.refunded", groupId = GROUP_PAYMENT_REFUNDED)
     @Transactional
     public void handlePaymentRefunded(String message) {
         JsonNode root = kafkaMessageParser.parse(message);
