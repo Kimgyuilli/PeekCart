@@ -1,0 +1,28 @@
+## before 1797352634
+NAME                               UID                                    NODE                                              IP            RESTARTS   LAST_REASON
+gateway-5c6cf9cc59-dswlr           f249399a-0ffa-4d27-9165-9937e481d409   gke-peekcart-d078-sync-pool-646a95a7-0h2t         10.108.3.12   0          <none>
+gateway-5c6cf9cc59-lqgz9           f6fd6eb7-4d69-4e13-b780-532a1f582c37   gke-peekcart-d078-sync-pool-646a95a7-0h2t         10.108.3.10   0          <none>
+kafka-5cdc796bd8-r9wz5             1660d46e-19ce-420b-8b43-b5745e8d145a   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.20   0          <none>
+kafka-lag-probe                    e780566d-aedb-454a-b3ab-a9ee3c45db9a   gke-peekcart-d078-monitoring-pool-66e1d366-hjbl   10.108.2.12   0          <none>
+mysql-79d9c8b78d-22b4f             268bf088-6244-4a2e-93be-f6dc59a9aca8   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.21   0          <none>
+order-service-694bc66977-twc6x     60c904a4-2b89-4a8f-a801-c0584fb259ba   gke-peekcart-d078-sync-pool-646a95a7-0h2t         10.108.3.9    1          Error
+payment-service-7dd8d8b777-v5grk   7fae1015-a7af-47f7-94e0-2b65a8a24616   gke-peekcart-d078-consumer-pool-8da21b6f-kmxr     10.108.4.16   0          <none>
+product-service-66f544cd64-f8clg   29e15b22-6b01-4d98-885e-31a1491f779c   gke-peekcart-d078-consumer-pool-8da21b6f-kmxr     10.108.4.15   0          <none>
+product-service-66f544cd64-jwdzb   b004c044-fcbc-4aa9-8839-98df06e8bc00   gke-peekcart-d078-consumer-pool-8da21b6f-kmxr     10.108.4.13   0          <none>
+product-service-66f544cd64-m6h2t   0b1eea4a-bf48-4281-a044-c45b844e1971   gke-peekcart-d078-consumer-pool-8da21b6f-kmxr     10.108.4.14   1          Error
+redis-5df4c685cb-wxkh7             596a32f8-d25b-47ce-8ec0-49e5a094b19e   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.22   0          <none>
+user-service-697c9d5cc-4s7nv       3751e1d7-5873-401f-85a1-9791cdc42cc2   gke-peekcart-d078-sync-pool-646a95a7-0h2t         10.108.3.11   1          Error
+## after 1797352968
+NAME                               UID                                    NODE                                              IP            RESTARTS   LAST_REASON
+gateway-5c6cf9cc59-dswlr           f249399a-0ffa-4d27-9165-9937e481d409   gke-peekcart-d078-sync-pool-646a95a7-0h2t         10.108.3.12   0          <none>
+gateway-5c6cf9cc59-lqgz9           f6fd6eb7-4d69-4e13-b780-532a1f582c37   gke-peekcart-d078-sync-pool-646a95a7-0h2t         10.108.3.10   0          <none>
+kafka-5cdc796bd8-r9wz5             1660d46e-19ce-420b-8b43-b5745e8d145a   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.20   0          <none>
+kafka-lag-probe                    e780566d-aedb-454a-b3ab-a9ee3c45db9a   gke-peekcart-d078-monitoring-pool-66e1d366-hjbl   10.108.2.12   0          <none>
+mysql-79d9c8b78d-22b4f             268bf088-6244-4a2e-93be-f6dc59a9aca8   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.21   0          <none>
+order-service-694bc66977-twc6x     60c904a4-2b89-4a8f-a801-c0584fb259ba   gke-peekcart-d078-sync-pool-646a95a7-0h2t         10.108.3.9    1          Error
+payment-service-7dd8d8b777-v5grk   7fae1015-a7af-47f7-94e0-2b65a8a24616   gke-peekcart-d078-consumer-pool-8da21b6f-kmxr     10.108.4.16   0          <none>
+product-service-66f544cd64-f8clg   29e15b22-6b01-4d98-885e-31a1491f779c   gke-peekcart-d078-consumer-pool-8da21b6f-kmxr     10.108.4.15   0          <none>
+product-service-66f544cd64-jwdzb   b004c044-fcbc-4aa9-8839-98df06e8bc00   gke-peekcart-d078-consumer-pool-8da21b6f-kmxr     10.108.4.13   0          <none>
+product-service-66f544cd64-m6h2t   0b1eea4a-bf48-4281-a044-c45b844e1971   gke-peekcart-d078-consumer-pool-8da21b6f-kmxr     10.108.4.14   1          Error
+redis-5df4c685cb-wxkh7             596a32f8-d25b-47ce-8ec0-49e5a094b19e   gke-peekcart-d078-default-pool-43692010-7wwf      10.108.1.22   0          <none>
+user-service-697c9d5cc-4s7nv       3751e1d7-5873-401f-85a1-9791cdc42cc2   gke-peekcart-d078-sync-pool-646a95a7-0h2t         10.108.3.11   1          Error
