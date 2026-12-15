@@ -24,7 +24,9 @@
 # RUN 이 w 로 시작하면(워밍업) 같은 절차를 돌되 산출물을 warmup/ 에 두고 분석에 쓰지 않는다.
 # 파일 이름과 형식은 2026-10-24·10-25 S3 원자료와 같다(drain.tsv 는 머리줄을 더했다).
 # exit: 0 정상, 3 배수 제한 초과, 4 초기화 실패 또는 시간 초과(다음 run 전에 DB 상태를 확인한다),
-#       5 데이터 볼륨 여유가 MIN_FREE_MIB 미만이거나 읽지 못함(부하를 걸기 전에 멈춘다).
+#       5 데이터 볼륨 여유가 MIN_FREE_MIB 미만이거나 읽지 못함(부하를 걸기 전에 멈춘다),
+#       6 lag 표본용 도구 Pod(loadtest/k8s/kafka-lag-probe.yml)가 준비되지 않음(부하를 걸기 전에 멈춘다),
+#       7 Pod 의 역할 선택자와 노드 역할 라벨이 다르거나 없음(k8s/components/role-placement, 부하를 걸기 전에 멈춘다).
 set -uo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
@@ -101,10 +103,13 @@ lag_total() {
 # 파티션별 lag 행: group topic partition current log_end lag host (D-128 P2). current 가 '-' 면 아직 커밋이 없어 log_end 전체가
 # 밀린 양이다. host 는 그 파티션을 할당받은 consumer 의 IP 이고 할당이 없으면 '-' 다. Pod IP 로 파티션을 Pod 에 잇는다(D-128 P4).
 # 명령이 실패하면 아무 줄도 내지 않는다 — 부르는 쪽이 0 이 아니라 모름으로 읽는다.
+# 조회는 브로커 컨테이너가 아니라 측정 격리 노드의 도구 Pod 에서 한다(loadtest/k8s/kafka-lag-probe.yml). 브로커 안에서 돌리면
+# 표본마다 뜨는 JVM 이 브로커의 CPU 한도를 나눠 써서 표본 간격이 13~25초로 늘고 브로커도 스로틀된다(2026-12-15 세션 w1).
+LAG_PROBE=pod/kafka-lag-probe
 lag_rows() {
   local out
-  out=$(limited kubectl -n "$NS" exec deploy/kafka -- /opt/kafka/bin/kafka-consumer-groups.sh \
-      --bootstrap-server localhost:29092 --describe --all-groups 2>/dev/null) || return 0
+  out=$(limited kubectl -n "$NS" exec "$LAG_PROBE" -- /opt/kafka/bin/kafka-consumer-groups.sh \
+      --bootstrap-server kafka:29092 --describe --all-groups 2>/dev/null) || return 0
   printf '%s\n' "$out" \
     | awk 'BEGIN { OFS = "\t" } $1 != "GROUP" && NF >= 6 && $3 ~ /^[0-9]+$/ && $5 ~ /^[0-9]+$/ {
              host = (NF >= 8 ? $8 : "-"); sub(/^\//, "", host)
@@ -273,6 +278,26 @@ if [ -n "$STOCK" ]; then
     exit 4
   fi
 fi
+# 역할별 배치(k8s/components/role-placement, D-128 §4.3): Pod 마다 역할 선택자가 있고 그 노드의 역할 라벨과 같아야 한다.
+# 선택자가 없으면 스케줄러가 한 노드에 몰 수 있어(2026-12-15 세션, 노드 CPU 포화로 목표 부하 미달) 부하 전에 멈춘다.
+placement=$( { limited kubectl -n "$NS" get node -o jsonpath='{range .items[*]}{"node\t"}{.metadata.name}{"\t"}{.metadata.labels.peekcart\.io/role}{"\n"}{end}' \
+  && limited kubectl -n "$NS" get pod -o jsonpath='{range .items[*]}{"pod\t"}{.metadata.name}{"\t"}{.spec.nodeSelector.peekcart\.io/role}{"\t"}{.spec.nodeName}{"\n"}{end}'; } 2>/dev/null) \
+  || placement="읽지 못함"
+bad=$(printf '%s\n' "$placement" | awk -F'\t' '
+  $1 == "node" { role[$2] = $3; next }
+  $1 == "pod" { pods++; if ($3 == "" || role[$4] != $3) print $2 "(선택자 " ($3 == "" ? "없음" : $3) ", 노드 " ($4 == "" ? "미배치" : $4 "=" (role[$4] == "" ? "라벨 없음" : role[$4])) ")" }
+  $1 != "node" && $1 != "pod" { print "배치를 읽지 못함" }
+  END { if (!pods) print "Pod 없음" }' | tr '\n' ' ')
+if [ -n "$bad" ]; then
+  echo "  !! 역할 배치가 맞지 않는다: ${bad}(부하를 걸지 않고 멈춘다)"
+  exit 7
+fi
+# lag 표본용 도구 Pod. 이미 있으면 그대로 쓴다. 준비되지 않으면 lag 이 모름으로만 남아 배수가 끝나지 않으므로 부하 전에 멈춘다.
+if ! { limited kubectl -n "$NS" apply -f loadtest/k8s/kafka-lag-probe.yml >/dev/null \
+       && limited kubectl -n "$NS" wait --for=condition=Ready "$LAG_PROBE" --timeout=180s >/dev/null; }; then
+  echo "  !! lag 표본용 도구 Pod(${LAG_PROBE})가 준비되지 않았다(부하를 걸지 않고 멈춘다)"
+  exit 6
+fi
 : > "$P-pods.txt"
 pods_record before
 prom_snapshot "$P-prom-before.tsv"
@@ -284,7 +309,8 @@ t0=$(date +%s)
 # k6 와 배수 동안 5초마다 파티션별 lag 원자료를 남긴다(D-128 P2). 어느 group · 파티션이 밀리는지 run 원자료로 가른다.
 # 배수 끝까지 잇는 것은 리스너 · DB 시간 차분과 같은 구간에서 Pod 별 레코드당 주기를 내기 위해서다(D-128 P4).
 printf 'epoch\tgroup\ttopic\tpartition\tcurrent\tlog_end\tlag\thost\n' > "$P-lag-partitions.tsv"
-( while :; do now=$(date +%s); lag_rows | sed "s/^/${now}\t/" >> "$P-lag-partitions.tsv"; sleep 5; done ) &
+# 조회 시간을 빼고 쉬어 표본 시작이 5초마다 오게 한다. 조회가 5초를 넘으면 그 표본은 바로 이어 뜬다.
+( while :; do now=$(date +%s); lag_rows | sed "s/^/${now}\t/" >> "$P-lag-partitions.tsv"; sleep_until $((now + 5)); done ) &
 lag_pid=$!
 j4_pid=""
 if [ "$J4" = 1 ]; then
