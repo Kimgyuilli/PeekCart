@@ -1,0 +1,12 @@
+# loadtest/reports/2026-12-08 정리 기록 (D-128 P4 세션 기록 PR, 2026-12-15)
+# 근거: loadtest/captures.md §세션 뒤 정리(k6 --summary-export 의 setup_data.tokens 는 커밋 전에 걷어낸다). D-124 기록 PR #278 이 이 단계를 빠뜨려 JWT 가 커밋됐다
+# 되살리기: git show c13c504e:<path> > <path>  (base_blob 은 그 커밋의 blob 이라 git cat-file -p <base_blob> 도 같다)
+# action: 토큰 제거 = setup_data.tokens 배열을 "tokens_removed": <개수> 한 줄로 바꾸고 다른 바이트는 두었다
+path	action	bytes_before	bytes_after	base_blob	decision	note
+loadtest/reports/2026-12-08/s3/c0/c1.json	토큰 제거	258249	4207	5c3faa5cd7aeaa319fd5f371bb6efce336642bd6	captures.md	setup_data.tokens 450개(RS256 JWT, 발급 30분 뒤 만료, 서명 키는 측정용 local-keys) 제거, startedAt 유지. 나머지 키·값은 그대로
+loadtest/reports/2026-12-08/s3/c0/c2.json	토큰 제거	258238	4196	11e8afa5e956c8f8fc7ef04178839db6af0d9138	captures.md	setup_data.tokens 450개(RS256 JWT, 발급 30분 뒤 만료, 서명 키는 측정용 local-keys) 제거, startedAt 유지. 나머지 키·값은 그대로
+loadtest/reports/2026-12-08/s3/c0/c3.json	토큰 제거	258241	4199	fc7521c53559964fe1e57aa665a00bba2c966ad8	captures.md	setup_data.tokens 450개(RS256 JWT, 발급 30분 뒤 만료, 서명 키는 측정용 local-keys) 제거, startedAt 유지. 나머지 키·값은 그대로
+loadtest/reports/2026-12-08/s3/c0/s1.json	토큰 제거	258248	4206	fd64bd4e64de3ed173600359c077a2b7f0286e9e	captures.md	setup_data.tokens 450개(RS256 JWT, 발급 30분 뒤 만료, 서명 키는 측정용 local-keys) 제거, startedAt 유지. 나머지 키·값은 그대로
+loadtest/reports/2026-12-08/s3/c0/warmup/w1.json	토큰 제거	258319	4277	167f1dbc0198844f0731f57702d1941b04c358f1	captures.md	setup_data.tokens 450개(RS256 JWT, 발급 30분 뒤 만료, 서명 키는 측정용 local-keys) 제거, startedAt 유지. 나머지 키·값은 그대로
+loadtest/reports/2026-12-08/s3/c0/warmup/w2.json	토큰 제거	258321	4279	6c8b2d1cf2f49a9e4a2f52a9ac4d1545b12afc20	captures.md	setup_data.tokens 450개(RS256 JWT, 발급 30분 뒤 만료, 서명 키는 측정용 local-keys) 제거, startedAt 유지. 나머지 키·값은 그대로
+loadtest/reports/2026-12-08/s3/c0/warmup/w3.json	토큰 제거	258242	4200	e779f8d6167d4c6ea55daa17c0f434f95e9b57c4	captures.md	setup_data.tokens 450개(RS256 JWT, 발급 30분 뒤 만료, 서명 키는 측정용 local-keys) 제거, startedAt 유지. 나머지 키·값은 그대로

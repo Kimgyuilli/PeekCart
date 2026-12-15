@@ -41,7 +41,7 @@ STUB = textwrap.dedent(r'''
         sys.exit(0)
     if name == "gcloud":
         if "scp" in args:
-            Path(args[args.index("scp") + 2]).write_text("{}")
+            Path(args[args.index("scp") + 2]).write_text(read("k6.json"))
         else:
             log("k6")
             print("부하 판정: 유효. (대역)")
@@ -126,6 +126,9 @@ FIXTURE = {
                      "1\te2e-ok-1\tSUCCEEDED\t1\tNULL\t2026-12-15 10:00:00.000000\t2026-12-15 10:00:01.000000\n"
                      "2\te2e-cfail-2\tFAILED\t1\tREJECT_CARD_COMPANY\t2026-12-15 10:00:00.000000\t2026-12-15 10:00:02.000000\n",
     "reservations.tsv": "order_id\tstatus\n1\tCONFIRMED\n2\tRELEASED\n",
+    # k6 setup 이 VU 에 넘긴 JWT 가 요약에 실린다. 러너가 회수 직후 걷어낸다(k6-summary-strip.py).
+    "k6.json": json.dumps({"setup_data": {"startedAt": "2026-12-15T10:00:00Z", "tokens": ["eyJhbGciOiJSUzI1NiJ9.e30.sig1", "eyJhbGciOiJSUzI1NiJ9.e30.sig2"]},
+                           "metrics": {"iterations": {"count": 2}}}, indent=4),
 }
 STUB_URL = "http://pg-stub:8080/v1"
 
@@ -189,6 +192,9 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(meta["stub_restart_count"], 0)
         self.assertIsNotNone(meta["backlog_zero_epoch"])
         self.assertNotIn("delete-pod", calls)
+        summary = json.loads(self.h.produced(".json").read_text())
+        self.assertEqual(summary["setup_data"], {"startedAt": "2026-12-15T10:00:00Z", "tokens_removed": 2})
+        self.assertEqual(summary["metrics"], {"iterations": {"count": 2}})
 
     def test_pod_kill_is_issued_when_requested(self):
         code, out = self.h.run(POD_KILL_AT="0")

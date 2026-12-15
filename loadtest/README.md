@@ -30,6 +30,7 @@ loadtest/
 │   ├── d131-stockout.py               재고 소진 run 판정 (판매 수 · 음수 재고 · 재고 부족 거절)
 │   ├── d078-latency.py                사가 왕복·outbox 발행 대기 집계
 │   ├── d078-warmup-check.py           워밍업 수렴 판정
+│   ├── k6-summary-strip.py            k6 요약 JSON 의 사용자 JWT 제거 (러너가 회수 직후 부른다)
 │   ├── generate-users-csv.sh          users.csv 재생성
 │   ├── users.csv                      k6 입력 (사용자)
 │   ├── test_*.py · test_*.mjs         스크립트 단위 테스트

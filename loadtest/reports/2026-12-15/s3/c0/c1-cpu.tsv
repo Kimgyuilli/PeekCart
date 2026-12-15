@@ -1,0 +1,15 @@
+stage	epoch	service	pod	uid	node	usage_usec	throttled_usec	nr_periods	nr_throttled	psi_some_usec
+before	1797350574	product-service	product-service-66f544cd64-f8clg	29e15b22-6b01-4d98-885e-31a1491f779c	gke-peekcart-d078-consumer-pool-8da21b6f-kmxr	199080422	24256	14541	6	39751670
+before	1797350574	product-service	product-service-66f544cd64-jwdzb	b004c044-fcbc-4aa9-8839-98df06e8bc00	gke-peekcart-d078-consumer-pool-8da21b6f-kmxr	200175121	19307	14693	3	38450160
+before	1797350574	product-service	product-service-66f544cd64-m6h2t	0b1eea4a-bf48-4281-a044-c45b844e1971	gke-peekcart-d078-consumer-pool-8da21b6f-kmxr	191281942	140318	14475	7	28058314
+before	1797350575	order-service	order-service-694bc66977-twc6x	60c904a4-2b89-4a8f-a801-c0584fb259ba	gke-peekcart-d078-sync-pool-646a95a7-0h2t	520888457	6003553	14240	630	102192850
+before	1797350576	payment-service	payment-service-7dd8d8b777-v5grk	7fae1015-a7af-47f7-94e0-2b65a8a24616	gke-peekcart-d078-consumer-pool-8da21b6f-kmxr	299994896	0	14671	0	45855980
+before	1797350577	mysql	mysql-79d9c8b78d-22b4f	268bf088-6244-4a2e-93be-f6dc59a9aca8	gke-peekcart-d078-default-pool-43692010-7wwf	717852821	794390	14795	34	63388632
+before	1797350578	kafka	kafka-5cdc796bd8-r9wz5	1660d46e-19ce-420b-8b43-b5745e8d145a	gke-peekcart-d078-default-pool-43692010-7wwf	356048948	411520584	17231	3050	138902872
+after	1797350905	product-service	product-service-66f544cd64-f8clg	29e15b22-6b01-4d98-885e-31a1491f779c	gke-peekcart-d078-consumer-pool-8da21b6f-kmxr	223139470	24256	17812	6	40377058
+after	1797350905	product-service	product-service-66f544cd64-jwdzb	b004c044-fcbc-4aa9-8839-98df06e8bc00	gke-peekcart-d078-consumer-pool-8da21b6f-kmxr	223400897	19307	17983	3	39065691
+after	1797350906	product-service	product-service-66f544cd64-m6h2t	0b1eea4a-bf48-4281-a044-c45b844e1971	gke-peekcart-d078-consumer-pool-8da21b6f-kmxr	216051590	140318	17776	7	28687257
+after	1797350906	order-service	order-service-694bc66977-twc6x	60c904a4-2b89-4a8f-a801-c0584fb259ba	gke-peekcart-d078-sync-pool-646a95a7-0h2t	633556350	6110614	17517	654	121106003
+after	1797350907	payment-service	payment-service-7dd8d8b777-v5grk	7fae1015-a7af-47f7-94e0-2b65a8a24616	gke-peekcart-d078-consumer-pool-8da21b6f-kmxr	358672464	0	17964	0	46946490
+after	1797350907	mysql	mysql-79d9c8b78d-22b4f	268bf088-6244-4a2e-93be-f6dc59a9aca8	gke-peekcart-d078-default-pool-43692010-7wwf	942975457	794390	18100	34	84854015
+after	1797350908	kafka	kafka-5cdc796bd8-r9wz5	1660d46e-19ce-420b-8b43-b5745e8d145a	gke-peekcart-d078-default-pool-43692010-7wwf	416484200	418346516	20536	3145	145213787

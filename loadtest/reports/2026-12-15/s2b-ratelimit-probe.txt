@@ -1,0 +1,11 @@
+start 2026-12-15T15:43:08Z
+
+
+product-ids: 1000 개
+
+running (15.6s), 00/20 VUs, 6993 complete and 0 interrupted iterations
+default ✓ [ 100% ] 20 VUs  15s
+exit=0
+--- 재실행(앞 실행은 판정 줄을 tail 로 잘랐다) 2026-12-15T15:44:06Z
+PASS — 429 9079건. 한도 배선 살아 있음. 측정 진행 가능.
+exit=0

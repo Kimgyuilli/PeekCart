@@ -1,0 +1,134 @@
+# loadtest/reports/2026-12-15 지연 집계 (D-128 P4 · D-131 x1)
+#
+# 만든 방법: 이 세션의 TSV 를 loadtest/scripts/d078-latency.py 로 집계했다. 백분위는 nearest-rank, 단위는 ms 다.
+# 워밍업(s3/c0/warmup)과 배치 고정 전 run(s3/c0-unplaced)은 TSV 를 커밋하지 않고 이 집계만 남긴다.
+
+## s3/c0-unplaced/warmup/w1
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-15/s3/c0-unplaced/warmup/w1-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	2959	3	70467.7	111879.9	115721.8	116641.7
+# excluded status=PENDING count=3
+$ python3 loadtest/scripts/d078-latency.py outbox loadtest/reports/2026-12-15/s3/c0-unplaced/warmup/w1-outbox-order.tsv loadtest/reports/2026-12-15/s3/c0-unplaced/warmup/w1-outbox-product.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+w1-outbox-order:order.created	2962	0	19602.1	27481.7	29166.1	29869.6
+w1-outbox-product:product.updated	1000	0	278.4	507.3	545.0	793.9
+w1-outbox-product:stock.reservation.result	2959	0	383.1	691.5	796.9	1001.7
+
+## s3/c0-unplaced/warmup/w2
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-15/s3/c0-unplaced/warmup/w2-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	6043	5	64951.4	113821.7	118950.3	120073.2
+# excluded status=PENDING count=5
+$ python3 loadtest/scripts/d078-latency.py outbox loadtest/reports/2026-12-15/s3/c0-unplaced/warmup/w2-outbox-order.tsv loadtest/reports/2026-12-15/s3/c0-unplaced/warmup/w2-outbox-product.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+w2-outbox-order:order.created	6048	0	4122.6	7842.3	8624.1	9191.6
+w2-outbox-product:stock.reservation.result	6043	0	307.2	555.0	607.0	744.3
+
+## s3/c0-unplaced/warmup/w3
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-15/s3/c0-unplaced/warmup/w3-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	8240	4	84220.9	135506.2	135678.9	135898.5
+# excluded status=PENDING count=4
+$ python3 loadtest/scripts/d078-latency.py outbox loadtest/reports/2026-12-15/s3/c0-unplaced/warmup/w3-outbox-order.tsv loadtest/reports/2026-12-15/s3/c0-unplaced/warmup/w3-outbox-product.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+w3-outbox-order:order.created	8244	0	3963.1	6915.8	7614.7	7927.5
+w3-outbox-product:stock.reservation.result	8240	0	305.1	549.0	591.0	677.3
+
+## s3/c0/warmup/w1
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-15/s3/c0/warmup/w1-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	7490	3	84023.4	129781.0	132644.1	133848.3
+# excluded status=PENDING count=3
+$ python3 loadtest/scripts/d078-latency.py outbox loadtest/reports/2026-12-15/s3/c0/warmup/w1-outbox-order.tsv loadtest/reports/2026-12-15/s3/c0/warmup/w1-outbox-product.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+w1-outbox-order:order.created	7493	0	13789.7	19549.4	20580.9	21045.8
+w1-outbox-product:product.updated	1000	0	271.8	507.5	530.9	643.6
+w1-outbox-product:stock.reservation.result	7490	0	309.6	552.9	610.5	743.0
+
+## s3/c0/warmup/w2
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-15/s3/c0/warmup/w2-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	10195	6	55191.3	142893.5	147270.5	147463.5
+# excluded status=PENDING count=6
+$ python3 loadtest/scripts/d078-latency.py outbox loadtest/reports/2026-12-15/s3/c0/warmup/w2-outbox-order.tsv loadtest/reports/2026-12-15/s3/c0/warmup/w2-outbox-product.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+w2-outbox-order:order.created	10201	0	848.5	2692.0	3333.8	3576.1
+w2-outbox-product:stock.reservation.result	10195	0	302.3	540.7	575.5	659.2
+
+## s3/c0/warmup/w3
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-15/s3/c0/warmup/w3-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	10194	7	78295.0	146557.6	146812.4	146936.4
+# excluded status=PENDING count=7
+$ python3 loadtest/scripts/d078-latency.py outbox loadtest/reports/2026-12-15/s3/c0/warmup/w3-outbox-order.tsv loadtest/reports/2026-12-15/s3/c0/warmup/w3-outbox-product.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+w3-outbox-order:order.created	10201	0	575.4	922.8	1093.1	1454.3
+w3-outbox-product:stock.reservation.result	10194	0	301.7	540.9	574.1	699.6
+
+## s3/c0/c1
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-15/s3/c0/c1-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	10192	9	51850.8	131557.0	131989.5	132202.7
+# excluded status=PENDING count=9
+$ python3 loadtest/scripts/d078-latency.py outbox loadtest/reports/2026-12-15/s3/c0/c1-outbox-order.tsv loadtest/reports/2026-12-15/s3/c0/c1-outbox-product.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+c1-outbox-order:order.created	10201	0	604.8	994.5	1228.2	1648.3
+c1-outbox-product:stock.reservation.result	10192	0	300.0	538.0	571.3	658.8
+
+## s3/c0/s1
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-15/s3/c0/s1-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	10201	0	62357.6	100200.3	101588.9	101844.3
+$ python3 loadtest/scripts/d078-latency.py outbox loadtest/reports/2026-12-15/s3/c0/s1-outbox-order.tsv loadtest/reports/2026-12-15/s3/c0/s1-outbox-product.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+s1-outbox-order:order.created	10201	0	621.3	994.0	1158.5	1434.6
+s1-outbox-product:stock.reservation.result	10201	0	367.2	627.3	690.0	741.2
+
+## s3/c0/c2
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-15/s3/c0/c2-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	10198	3	91369.7	165867.1	166405.7	166610.5
+# excluded status=PENDING count=3
+$ python3 loadtest/scripts/d078-latency.py outbox loadtest/reports/2026-12-15/s3/c0/c2-outbox-order.tsv loadtest/reports/2026-12-15/s3/c0/c2-outbox-product.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+c2-outbox-order:order.created	10201	0	567.6	912.1	988.0	1189.7
+c2-outbox-product:stock.reservation.result	10198	0	300.9	537.8	565.9	627.2
+
+## s3/c0/s2
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-15/s3/c0/s2-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	10201	0	54738.0	98899.9	100034.4	100182.9
+$ python3 loadtest/scripts/d078-latency.py outbox loadtest/reports/2026-12-15/s3/c0/s2-outbox-order.tsv loadtest/reports/2026-12-15/s3/c0/s2-outbox-product.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+s2-outbox-order:order.created	10201	0	612.9	982.0	1109.0	1392.2
+s2-outbox-product:stock.reservation.result	10201	0	371.9	636.1	701.6	805.2
+
+## s3/c0/c3
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-15/s3/c0/c3-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	10161	5	97563.1	170393.8	170797.9	171089.0
+# excluded status=PENDING count=5
+$ python3 loadtest/scripts/d078-latency.py outbox loadtest/reports/2026-12-15/s3/c0/c3-outbox-order.tsv loadtest/reports/2026-12-15/s3/c0/c3-outbox-product.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+c3-outbox-order:order.created	10166	0	4677.1	8793.0	9885.9	10533.9
+c3-outbox-product:stock.reservation.result	10161	0	298.9	536.1	562.0	614.2
+
+## s3/c0/s3
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-15/s3/c0/s3-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	10201	0	65316.1	119859.8	120709.0	121034.0
+$ python3 loadtest/scripts/d078-latency.py outbox loadtest/reports/2026-12-15/s3/c0/s3-outbox-order.tsv loadtest/reports/2026-12-15/s3/c0/s3-outbox-product.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+s3-outbox-order:order.created	10201	0	846.3	2767.4	3747.2	4193.0
+s3-outbox-product:stock.reservation.result	10201	0	369.7	629.0	688.8	877.6
+
+## s3/c0/x1
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-15/s3/c0/x1-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	1000	9200	2431.4	3230.1	3313.9	3337.9
+# excluded status=CANCELLED count=9200
+$ python3 loadtest/scripts/d078-latency.py outbox loadtest/reports/2026-12-15/s3/c0/x1-outbox-order.tsv loadtest/reports/2026-12-15/s3/c0/x1-outbox-product.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+x1-outbox-order:order.cancelled	9200	0	400.2	1058.3	1330.0	2056.1
+x1-outbox-order:order.created	10200	0	724.9	1299.5	1637.3	2060.0
+x1-outbox-product:stock.reservation.result	10200	0	348.6	614.3	721.8	1012.2

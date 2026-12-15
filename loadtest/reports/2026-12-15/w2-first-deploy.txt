@@ -1,0 +1,24 @@
+## 2026-12-15T15:39:43Z Pod 배치 · 재시작
+NAME                               ROLE       NODE                                            RESTARTS   LAST
+gateway-5c6cf9cc59-dswlr           sync       gke-peekcart-d078-sync-pool-646a95a7-0h2t       0          <none>
+gateway-5c6cf9cc59-lqgz9           sync       gke-peekcart-d078-sync-pool-646a95a7-0h2t       0          <none>
+kafka-5cdc796bd8-r9wz5             data       gke-peekcart-d078-default-pool-43692010-7wwf    0          <none>
+mysql-79d9c8b78d-22b4f             data       gke-peekcart-d078-default-pool-43692010-7wwf    0          <none>
+order-service-694bc66977-twc6x     sync       gke-peekcart-d078-sync-pool-646a95a7-0h2t       1          Error
+payment-service-7dd8d8b777-v5grk   consumer   gke-peekcart-d078-consumer-pool-8da21b6f-kmxr   0          <none>
+product-service-66f544cd64-f8clg   consumer   gke-peekcart-d078-consumer-pool-8da21b6f-kmxr   0          <none>
+product-service-66f544cd64-jwdzb   consumer   gke-peekcart-d078-consumer-pool-8da21b6f-kmxr   0          <none>
+product-service-66f544cd64-m6h2t   consumer   gke-peekcart-d078-consumer-pool-8da21b6f-kmxr   1          Error
+redis-5df4c685cb-wxkh7             data       gke-peekcart-d078-default-pool-43692010-7wwf    0          <none>
+user-service-697c9d5cc-4s7nv       sync       gke-peekcart-d078-sync-pool-646a95a7-0h2t       1          Error
+## 재시작 원인
+-- order-service-694bc66977-twc6x: java.net.ConnectException: Connection refused
+-- product-service-66f544cd64-m6h2t: java.net.ConnectException: Connection refused
+-- user-service-697c9d5cc-4s7nv: java.net.ConnectException: Connection refused
+## Killing
+payment-service-6464d5f958-htmkz   Stopping container payment-service
+## D-114 / D-122 / performance_schema
+drwxrwsr-x   4 root    appuser 4096 Dec 15 15:34 /var/lib/kafka/data
+drwxr-sr-x 113 appuser appuser 4096 Dec 15 15:39 /var/lib/kafka/data/logs
+/dev/sdb        10218772  1564  10200824   1% /var/lib/kafka/data
+1

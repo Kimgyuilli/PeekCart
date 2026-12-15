@@ -1,0 +1,24 @@
+start 2026-12-15T13:46:59Z
+$ gcloud compute instances create peekcart-d078-loadgen --zone asia-northeast3-a --machine-type e2-medium --image-family debian-12 --image-project debian-cloud
+Created [https://www.googleapis.com/compute/v1/projects/peekcart-d078/zones/asia-northeast3-a/instances/peekcart-d078-loadgen].
+NAME                   ZONE               MACHINE_TYPE  PREEMPTIBLE  INTERNAL_IP  EXTERNAL_IP  STATUS
+peekcart-d078-loadgen  asia-northeast3-a  e2-medium                  10.178.0.13  34.50.11.33  RUNNING
+exit=0 end 2026-12-15T13:47:10Z
+--- k6 설치 2026-12-15T13:49:01Z
+Warning: Permanently added 'compute.1585250351572646457' (ED25519) to the list of known hosts.
+b5a8003c86f35f5cd5ceef1490312c48e587696c94d998cefc6d7b3b4cb1597d  k6.tgz
+k6 v2.2.0 (commit/00a9a1b7f5, go1.26.5, linux/amd64)
+Debian GNU/Linux 12 (bookworm)
+exit=0 2026-12-15T13:49:06Z
+--- 스크립트 복사 2026-12-15T13:49:14Z
+scp exit=0
+local:
+9274aea390418a4b74622c0e4871d311e9ec6f8f2d352bce8899f8ef5183bd9a  loadtest/scripts/d002bc-contention.js
+b0efa20ada4e9bb2f1c0330ba4a8f23d2199a50046e6eda516bc7fcb901b4bc6  loadtest/scripts/d002bc-ratelimit-probe.js
+059a872d14f9e75be16ab475b2426c7cb3c169ac610fcad03a3e4351dc248fdd  loadtest/scripts/users.csv
+     451
+remote:
+9274aea390418a4b74622c0e4871d311e9ec6f8f2d352bce8899f8ef5183bd9a  d002bc-contention.js
+b0efa20ada4e9bb2f1c0330ba4a8f23d2199a50046e6eda516bc7fcb901b4bc6  d002bc-ratelimit-probe.js
+059a872d14f9e75be16ab475b2426c7cb3c169ac610fcad03a3e4351dc248fdd  users.csv
+451

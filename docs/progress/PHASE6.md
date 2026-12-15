@@ -450,3 +450,37 @@ main CI 가 Maven Central 429 로 6회 연속 실패해 GHCR 이미지가 나오
 
 미충족과 범위 밖:
 - P5(세션 run x1)는 과금이라 D-128 P4 세션에서 한다. 다품목 all-or-nothing 과 spread 재고 소진은 부하로 재지 않는다.
+
+## 2026-12-15 — 측정 Pod 역할별 노드 배치와 lag 표본 수집 (D-128 P4 세션 중)
+
+[PR288](https://github.com/Kimgyuilli/PeekCart/pull/288) · 계획 `D-128` §4.3 · §4.5 · §4.6 · §4.7.
+P4 세션의 워밍업 3회가 모두 k6 부하 판정 무효였다. 측정 overlay 가 배치를 스케줄러에 맡겨 노드 하나에 mysql · kafka · order ·
+payment · gateway · product 2개가 몰렸고 그 노드 CPU 가 3.83/4코어였다. 사용자 결정으로 세션을 유지한 채 배치를 저장소에 고정하고
+그 SHA 로 다시 배포했다.
+
+- `k8s/components/role-placement`: data(mysql · kafka · redis) · sync(gateway · user · order) · consumer(product · payment) 역할
+  노드에 Deployment 를 고정한다. `gke-d078-contention` 이 쓰고 `gke-d129-payment` 는 물려받는다. 러너는 부하 전에 Pod 선택자와 노드
+  라벨을 대조해 다르면 멈춘다(exit 7).
+- lag 표본을 브로커 컨테이너 안에서 떠 표본 간격이 13~25초였다. 측정 격리 노드의 도구 Pod 에서 5초 고정 주기로 잰다(exit 6).
+- 판정이 run 중에 처음 생긴 performance_schema 문장 종류를 모름으로 읽던 것을 0 에서 시작한 것으로 읽게 했다.
+
+미충족과 범위 밖:
+- D-129 의 pg-stub 역할은 그 세션 전에 D-129 §5 에서 정한다. `d129-run.sh` 의 lag 조회는 아직 브로커 안에서 돌아 D-129 세션 전에
+  같은 방식으로 고친다.
+
+## 2026-12-15 — 소비 속도 GKE 세션 기록과 재고 소진 run 결과 (D-128 P4 · D-131 P5)
+
+[PR289](https://github.com/Kimgyuilli/PeekCart/pull/289) · 계획 `D-128` §4.9 · `D-131` §4.
+D-128 P4 과금 세션(2026-12-15, main `c13c504e`, 역할 노드 3대, 클러스터 약 3시간 9분 · 약 $2.0~2.3 추정)의 기록이다.
+
+- 측정 6회(contend 3 · spread 3)가 모두 유효였다. 병목 group 은 contend 에서 payment · product 의 `order.created`, spread 에서 업무
+  group 4개 모두다. R2 는 모두 "리스너 시간이 상한", R3 는 모두 "차이 없음" 이다. product 주기는 contend 71.19ms(리스너 밖 90%, 재시도
+  대기 확정), spread 20.92ms(커밋 83%, 확인 신호 43% 라 모순)다.
+- D-131 x1 은 위반이 없었다(판매 1,000 = 초기 재고, 음수 재고 0, 재고 부족 거절 9,200). D-131 을 닫았다.
+- k6 요약의 사용자 JWT 를 러너가 회수 직후 걷어내게 고쳤다. D-124 기록 7개 파일에 커밋돼 있던 토큰도 걷어냈다(`pruned.tsv`).
+- order-service Hikari 풀이 w1 · c3 에서 찬 것을 D-132 로 등록했다.
+
+미충족과 범위 밖:
+- P5 는 고르지 않았다. §4.4 의 P5 표를 적용하면 멈출 곳이 둘이다(spread R4 모순, contend 재시도 대기가 R2 표에서 빠짐).
+  사용자 결정 뒤에 고른다.
+- 비용은 결제 콘솔 확인 전이다. AR · 시크릿 · GSA 는 다음 과금 세션까지 남겼다(사용자 결정).

@@ -381,6 +381,19 @@ class S3RunTest(unittest.TestCase):
         self.assertEqual([(row[0], row[3], row[10]) for row in cpu[1:] if row[2] in ("mysql", "kafka")],
                          [("before", "mysql-1", "?"), ("before", "kafka-1", "?"), ("after", "mysql-1", "?"), ("after", "kafka-1", "?")])
 
+    def test_summary_tokens_are_stripped_on_retrieval(self):
+        # k6 setup 이 VU 에 넘긴 JWT 가 요약에 실린다. 커밋 전 손 절차로 두었더니 D-124 기록에서 빠졌다(2026-12-08 pruned.tsv).
+        self.h.put("k6.json", json.dumps({"setup_data": {"startedAt": "2026-12-15T16:02:48Z",
+                                                         "tokens": ["eyJhbGciOiJSUzI1NiJ9.e30.a", "eyJhbGciOiJSUzI1NiJ9.e30.b"]},
+                                          "metrics": {"dropped_iterations": {"count": 0}}}, indent=4))
+        rc, output = self.s3(J4="0")
+        self.assertEqual(rc, 0, output)
+        raw = (self.h.out / "s3/c0/c1.json").read_text()
+        self.assertNotIn("eyJ", raw)
+        summary = json.loads(raw)
+        self.assertEqual(summary["setup_data"], {"startedAt": "2026-12-15T16:02:48Z", "tokens_removed": 2})
+        self.assertEqual(summary["metrics"], {"dropped_iterations": {"count": 0}})
+
     def test_partition_lag_is_sampled_through_drain(self):
         rc, output = self.s3(J4="0", STUB_DRAIN_LAG_CALLS="6")
         self.assertEqual(rc, 0, output)
