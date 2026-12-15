@@ -182,11 +182,18 @@ BLOCK=b1 MYSQL=2000m LABEL=L1 BULKHEAD=1 CELLS="detail:off list:off" REPS=4 OUTD
 SESSION_DIR=loadtest/reports/<날짜> CONFIG=c0 RUN=r1 PREV_RUN=w1 MODE=contend GW_IP=<gateway-ip> \
   bash loadtest/scripts/d078-s3-run.sh
 
-# 판정 run 과 함께 MySQL 진단 표본을 백그라운드로 남긴다
-OUT=loadtest/reports/<날짜>/s3/c0/r1-mysql-sample.txt bash loadtest/scripts/d078-mysql-sampler.sh &
+# MySQL 진단 표본(d078-mysql-sampler.sh)을 k6 와 같이 띄워 부하 구간에 맞춘다
+SESSION_DIR=loadtest/reports/<날짜> CONFIG=c0 RUN=r1 MODE=contend GW_IP=<gateway-ip> MYSQL_SAMPLE=1 \
+  bash loadtest/scripts/d078-s3-run.sh
 ```
 
 `d078-s3-run.sh` 는 디스크 여유 확인, product·order Pod 원값(전), k6(loadgen), 배수(outbox PENDING 0 그리고 전 group lag 0), 원값(후)과 차분, 지연 원자료 TSV, 건수·정합성, 초기화, 디스크 기록, annotate 순서로 돈다. 기본값은 USERS 450, RPS 170, DUR 60s 이고 `DRY_RUN=1` 이면 산출 경로와 k6 명령만 찍는다. MySQL·Kafka 호출은 1회 `CALL_TIMEOUT`(기본 300초)에서 끊고, lag 조회가 비거나 실패하면 0 이 아니라 모름으로 보고 계속 기다린다. exit 3 은 배수가 `DRAIN_LIMIT`(기본 900초)를 넘은 것, exit 4 는 초기화 실패나 시간 초과다. exit 4 면 다음 run 전에 DB 상태를 확인한다. exit 5 는 MySQL·Kafka 데이터 볼륨 여유가 `MIN_FREE_MIB`(기본 1024)보다 적거나 읽지 못한 것이고, 부하를 걸기 전에 멈춘다. 두 볼륨의 사용·여유는 run 전과 초기화 뒤에 `<run>-disk.tsv` 로 남아 run 당 증가량을 잴 수 있다(D-114).
+
+소비 속도 원자료(D-128)도 같은 run 에서 남는다. 리스너 타이머 차분(`<run>-listener.tsv`), k6 와 배수 동안 5초 간격 파티션별 lag 과
+할당 consumer IP(`<run>-lag-partitions.tsv`), product·order·payment·mysql·kafka Pod 의 cgroup CPU 와 PSI(`<run>-cpu.tsv`),
+MySQL 계정(Pod IP)별 문장 수·서버·잠금 시간과 redo·binlog sync(`<run>-ps.tsv`), run 전과 부하 중 Pod 에서 MySQL·Kafka
+Service 까지 TCP 연결 시간(`<run>-rtt.tsv`)이다. 판정은 `d128-judge.py <run 접두사>...` 가 하고(`docs/plans/D-128.md` §4),
+run 구간 시계열은 `d078-s3-export.sh` 에 `D128=1` 을 주면 커밋 지연·노드·MySQL CPU 를 함께 내보낸다. export 의 종료 코드는 실패 수다.
 
 대조군(spread)을 상품 10개로 돌린 2026-10-24 세션은 대조군의 전달 실패가 경합 run 보다 많았다(D-106 ⑦). `order.created` 의 키가 주문 id 라 같은 상품의 주문도 세 파티션에 흩어지고, product replica 셋이 같은 상품 행에 동시에 쓸 수 있다. 그래서 대조군은 상품 1,000개를 쓴다.
 
