@@ -32,6 +32,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p><b>처분</b>: ADR-0025 D2 가 이 서비스의 error handler 를 jitter 있는 backoff 로 바꿨다
  * ({@link #currentBackOffIsJittered()}). 세 테스트 모두 <b>정책을 고정</b>하는 성격이다 —
  * 라이브러리 기본값이나 backoff 구성이 바뀌면 여기서 먼저 깨져야 한다.
+ *
+ * <p><b>지금의 역할</b>: 재고 차감 · 반환은 조건부 UPDATE 라 재고 경로에서 낙관락 충돌이 나지 않는다(ADR-0051).
+ * 이 정책은 예약 원장 버전 충돌과 행 잠금 대기 시간 초과 같은 남은 일시 장애에 그대로 쓰인다(ADR-0025 D2 · D3).
  */
 @DisplayName("D-025 P5 — 낙관락 충돌의 재시도 정책")
 class StockConflictRetryPolicyTest {

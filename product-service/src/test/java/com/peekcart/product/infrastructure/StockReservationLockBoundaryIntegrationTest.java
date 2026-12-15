@@ -7,6 +7,7 @@ import com.peekcart.product.domain.model.Inventory;
 import com.peekcart.product.domain.model.Product;
 import com.peekcart.product.domain.model.ReservationStatus;
 import com.peekcart.product.domain.model.StockReservation;
+import com.peekcart.product.domain.repository.InventoryRepository;
 import com.peekcart.product.domain.repository.StockReservationRepository;
 import com.peekcart.product.infrastructure.kafka.StockReservationConsumer;
 import com.peekcart.support.AbstractIntegrationTest;
@@ -41,11 +42,11 @@ import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
@@ -53,24 +54,19 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 /**
- * D-025 — <b>consumer 경계</b>의 재고 동시성 계약 가드 (ADR-0025 D1).
+ * <b>consumer 경계</b>의 재고 동시성 계약 가드 (ADR-0051 D1 · D3, 분산 락 없음은 D-025).
  *
- * <p><b>이 테스트는 두 번 쓰였다.</b> 처음에는 결함의 <b>재현</b>이었다 — 분산 락이 전원 획득되면서도
- * ({@code PRD-004}=0) 커밋은 충돌한다(낙관락 ≥1)는 것을 한 실행 안에 고정했다. 원인은 락이 감싼
- * 구간에 <b>쓰기가 없었다는</b> 것이다: consumer 의 {@code @Transactional} 아래
- * {@code StockReservationService}·{@code InventoryService} 가 REQUIRED 로 참여해 물리 트랜잭션이
- * 하나라, facade 의 {@code finally { unlock }} 이 커밋보다 먼저 돌았다.
+ * <p><b>이 테스트는 세 번 쓰였다.</b> 처음에는 분산 락이 전원 획득되면서도 커밋은 낙관락으로 충돌한다는 결함의 재현이었다
+ * (락 해제가 커밋보다 먼저였다). 분산 락을 제거한 뒤(ADR-0025 D1)에는 같은 시나리오가 "충돌이 나도 재고가 깨지지 않는다" 는
+ * 가드였다. 재고를 조건부 UPDATE 로 바꾼 지금(ADR-0051)은 <b>충돌 자체가 없고</b> DB 행 잠금이 줄을 세운다는 가드다.
  *
- * <p>분산 락을 제거한 지금(ADR-0025 D1) 같은 시나리오가 <b>수정된 계약의 가드</b>가 된다 —
- * 재고 경로는 락을 <b>아예 잡지 않고</b>, 정합성은 {@code @Version} 이 지킨다.
+ * <p><b>왜 바깥 트랜잭션이 있는 경로여야 하는가.</b> consumer 의 {@code @Transactional} 아래 서비스들이 REQUIRED 로 참여해
+ * 물리 트랜잭션이 하나다. 그 경계에서만 행 잠금이 커밋까지 유지된다. 그래서 consumer 빈을 <b>직접</b> 호출한다. Kafka 를
+ * 거치지 않지만 트랜잭션 경계는 같다.
  *
- * <p><b>왜 바깥 트랜잭션이 있는 경로여야 하는가.</b> 삭제된 {@code InventoryLockFacade} 를 직접
- * 호출하던 옛 테스트는 <b>바깥 트랜잭션이 없는</b> 구성이었고, 그 구성에서만 facade javadoc 의 순서가
- * 성립해 50 스레드가 전부 통과했다 — 불변식이 성립하는 <b>유일한 구성만 시험</b>하던 false-green.
- * 그래서 이 테스트는 consumer 빈을 <b>직접</b> 호출한다. Kafka 를 거치지 않지만 트랜잭션 경계는 같다.
- *
- * <p><b>결정적 경합 만들기.</b> 예약 원장 {@code save}(차감 루프 직후, 커밋 전)에 배리어를 걸어
- * 모든 스레드를 "읽기는 끝났고 커밋은 아직" 지점에 모은다. sleep 을 쓰지 않는다.
+ * <p><b>결정적 경합 만들기.</b> 예약 원장 조회(차감 UPDATE 직전)에 배리어를 걸어 모든 스레드를 "멱등 기록은 끝났고 재고
+ * 문장은 아직" 지점에 모은다. 커밋 직전에 모으던 이전 판의 배리어는 첫 UPDATE 가 행 잠금을 쥐어 나머지가 도달하지 못한다.
+ * sleep 을 쓰지 않는다.
  */
 @SpringBootTest
 @TestPropertySource(properties = {
@@ -78,24 +74,26 @@ import static org.mockito.Mockito.verify;
         "spring.flyway.locations=classpath:db/migration"
 })
 @Import(SharedContainers.class)
-@DisplayName("D-025 — consumer 경계 재고 동시성 계약 (ADR-0025 D1)")
+@DisplayName("consumer 경계 재고 동시성 계약 (ADR-0051)")
 class StockReservationLockBoundaryIntegrationTest extends AbstractIntegrationTest {
 
-    private static final int INITIAL_STOCK = 100;
     private static final int CONCURRENT_ORDERS = 5;
+    private static final int SCARCE_STOCK = 3;
     private static final int BARRIER_TIMEOUT_SECONDS = 30;
 
     @Autowired StockReservationConsumer consumer;
     @Autowired ReleaseRunner releaseRunner;
+    @Autowired JdbcTemplate jdbc;
 
     @MockitoSpyBean DistributedLockManager lockManager;
     @MockitoSpyBean StockReservationRepository reservationRepository;
+    @MockitoSpyBean InventoryRepository inventoryRepository;
 
-    private Long productId;
-    private Long inventoryId;
-
-    /** "읽기 완료 ~ 커밋 전" 구간에 스레드를 모으는 배리어. null 이면 비활성. */
-    private volatile CyclicBarrier preCommitBarrier;
+    /** 차감 UPDATE 직전에 스레드를 모으는 배리어. null 이면 비활성. */
+    private volatile CyclicBarrier preUpdateBarrier;
+    /** 스레드마다 첫 차감 UPDATE 직후(잠금을 쥔 채) 서로를 기다리는 래치. null 이면 비활성. */
+    private volatile CountDownLatch firstLockHeld;
+    private final java.util.Set<Long> firstUpdateThreads = ConcurrentHashMap.newKeySet();
     private final ConcurrentHashMap<Long, String> phases = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<String> phaseHistory = new ConcurrentLinkedQueue<>();
     private long startedNanos;
@@ -103,137 +101,148 @@ class StockReservationLockBoundaryIntegrationTest extends AbstractIntegrationTes
     @BeforeEach
     void setUp() {
         cleanDatabase();
-        preCommitBarrier = null;
+        preUpdateBarrier = null;
+        firstLockHeld = null;
+        firstUpdateThreads.clear();
         phases.clear();
         phaseHistory.clear();
         startedNanos = System.nanoTime();
 
-        EntityManager em = emf.createEntityManager();
-        em.getTransaction().begin();
-        Category category = Category.create("테스트 카테고리", null);
-        em.persist(category);
-        Product product = Product.create(category, "테스트 상품", "설명", 10_000, null);
-        em.persist(product);
-        Inventory inventory = Inventory.create(product, INITIAL_STOCK);
-        em.persist(inventory);
-        em.getTransaction().commit();
-        productId = product.getId();
-        inventoryId = inventory.getId();
-        em.close();
-
         doAnswer(invocation -> {
-            StockReservation saved = invocation.getArgument(0);
-            phase(saved.getOrderId(), "before repository save");
+            Long orderId = invocation.getArgument(0);
             Object result = invocation.callRealMethod();
-            phase(saved.getOrderId(), "after repository save");
-            CyclicBarrier barrier = preCommitBarrier;
-            if (barrier != null && saved.getStatus() == ReservationStatus.RESERVED) {
-                phase(saved.getOrderId(), "waiting pre-commit barrier identity=" + System.identityHashCode(barrier)
-                        + "; waiting=" + barrier.getNumberWaiting() + "; broken=" + barrier.isBroken());
+            CyclicBarrier barrier = preUpdateBarrier;
+            if (barrier != null) {
+                phase(orderId, "waiting pre-update barrier; waiting=" + barrier.getNumberWaiting()
+                        + "; broken=" + barrier.isBroken());
                 barrier.await(BARRIER_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-                phase(saved.getOrderId(), "passed pre-commit barrier");
+                phase(orderId, "passed pre-update barrier");
             }
             return result;
-        }).when(reservationRepository).save(any(StockReservation.class));
+        }).when(reservationRepository).findByOrderId(anyLong());
+
+        doAnswer(invocation -> {
+            Object result = invocation.callRealMethod();
+            CountDownLatch latch = firstLockHeld;
+            if (latch != null && firstUpdateThreads.add(Thread.currentThread().getId())) {
+                phase(-1, "first stock update done productId=" + invocation.getArgument(0));
+                latch.countDown();
+                // 정렬이 맞으면 상대는 같은 행에서 잠금을 기다리느라 여기 오지 못한다 → 시간 초과 뒤 진행한다.
+                // 정렬이 빠지면 둘 다 서로 다른 행을 쥐고 여기를 통과해 교착에 들어간다.
+                latch.await(3, TimeUnit.SECONDS);
+            }
+            return result;
+        }).when(inventoryRepository).decreaseStockIfSufficient(anyLong(), anyInt());
     }
 
     /**
-     * 동시 예약이 낙관적 락 하나로 수렴한다 — 오버셀링 0, 충돌은 재시도 대상(ADR-0025 D1/D2).
+     * 동시 예약이 충돌 없이 줄을 선다 — 재고 3 에 주문 5: 예약 3 · 재고 부족 2 · 예외 0 · 음수 0.
      *
-     * <p>충돌이 <b>나는 것</b>이 정상이다. B 안은 충돌을 없애는 설계가 아니라 충돌을 정직하게 드러내고
-     * jitter 재시도로 흡수하는 설계다. 여기서 검증하는 것은 충돌 유무가 아니라 <b>충돌이 나도
-     * 재고가 깨지지 않는다</b>는 것이다.
+     * <p>모두 같은 순간에 차감 문장에 들어가도 조건 {@code stock >= :q} 가 DB 에서 판정되므로 초과 판매가 없고, 재고 부족은
+     * 예외가 아니라 FAILED 원장과 {@code OUT_OF_STOCK} 결과로 첫 전달에서 정해진다.
      */
     @Test
-    @DisplayName("동시 예약은 낙관락으로 수렴한다 — 오버셀링 0, 충돌은 재시도 대상")
-    void concurrentReservations_convergeByOptimisticLock() throws Exception {
-        preCommitBarrier = new CyclicBarrier(CONCURRENT_ORDERS,
-                () -> phase(-1, "barrier generation completed"));
+    @DisplayName("동시 예약은 충돌 없이 줄을 선다 — 재고 3 · 주문 5: 예약 3 · 재고 부족 2 · 예외 0 · 음수 0")
+    void concurrentReservations_queueWithoutConflict() throws Exception {
+        Long productId = createProduct(SCARCE_STOCK);
+        preUpdateBarrier = new CyclicBarrier(CONCURRENT_ORDERS, () -> phase(-1, "barrier generation completed"));
 
-        AtomicInteger succeeded = new AtomicInteger();
-        AtomicInteger optimisticConflicts = new AtomicInteger();
-        AtomicInteger unclassified = new AtomicInteger();
-        ConcurrentLinkedQueue<String> unexpectedFailures = new ConcurrentLinkedQueue<>();
-
+        ConcurrentLinkedQueue<String> failures = new ConcurrentLinkedQueue<>();
         CountDownLatch done = new CountDownLatch(CONCURRENT_ORDERS);
         ExecutorService executor = Executors.newFixedThreadPool(CONCURRENT_ORDERS);
-        long completionDeadline = System.nanoTime()
-                + TimeUnit.SECONDS.toNanos(BARRIER_TIMEOUT_SECONDS + 30L);
+        long completionDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(BARRIER_TIMEOUT_SECONDS + 30L);
         for (int i = 0; i < CONCURRENT_ORDERS; i++) {
             long orderId = 1000L + i;
             executor.submit(() -> {
                 try {
                     phase(orderId, "entering consumer");
-                    consumer.handleOrderCreated(orderCreatedMessage("evt-" + orderId, orderId, 1));
+                    consumer.handleOrderCreated(orderCreatedMessage("evt-" + orderId, orderId, new long[][]{{productId, 1}}));
                     phase(orderId, "consumer committed");
-                    succeeded.incrementAndGet();
                 } catch (Throwable t) {
-                    if (isOptimisticLockFailure(t)) {
-                        optimisticConflicts.incrementAndGet();
-                    } else {
-                        unclassified.incrementAndGet();
-                        StringWriter trace = new StringWriter();
-                        t.printStackTrace(new PrintWriter(trace));
-                        unexpectedFailures.add("orderId=" + orderId + ", last=" + phases.get(orderId) + "\n" + trace);
-                    }
+                    StringWriter trace = new StringWriter();
+                    t.printStackTrace(new PrintWriter(trace));
+                    failures.add("orderId=" + orderId + ", last=" + phases.get(orderId) + "\n" + trace);
                 } finally {
                     done.countDown();
                 }
             });
         }
         try {
-            if (!done.await(5, TimeUnit.SECONDS)) {
+            if (!done.await(10, TimeUnit.SECONDS)) {
                 captureDiagnostics();
                 assertThat(done.await(Math.max(0, completionDeadline - System.nanoTime()), TimeUnit.NANOSECONDS))
-                        .as("worker completion; history=%s; unexpected=%s", phaseHistory, unexpectedFailures).isTrue();
+                        .as("worker completion; history=%s; failures=%s", phaseHistory, failures).isTrue();
             }
         } finally {
             executor.shutdownNow();
-            assertThat(executor.awaitTermination(10, TimeUnit.SECONDS))
-                    .as("worker cleanup; phases=%s", phases).isTrue();
+            assertThat(executor.awaitTermination(10, TimeUnit.SECONDS)).as("worker cleanup; phases=%s", phases).isTrue();
         }
 
-        assertThat(unclassified.get()).as("분류되지 않은 예외; history=%s; causes=%s", phaseHistory, unexpectedFailures).isZero();
-        assertThat(optimisticConflicts.get())
-                .as("동시 커밋 중 하나만 통과하므로 나머지는 충돌로 떨어진다 — 이것이 설계된 동작이다")
-                .isGreaterThanOrEqualTo(1);
-        assertThat(succeeded.get() + optimisticConflicts.get()).isEqualTo(CONCURRENT_ORDERS);
-
-        EntityManager em = emf.createEntityManager();
-        Inventory result = em.find(Inventory.class, inventoryId);
-        assertThat(result.getStock())
-                .as("성공한 예약 수만큼만 차감 — lost update 없음. 지킨 주체는 @Version 이다")
-                .isEqualTo(INITIAL_STOCK - succeeded.get());
-        em.close();
+        assertThat(failures).as("재고 경로에 충돌 · 재시도 대상 예외가 없어야 한다; history=%s", phaseHistory).isEmpty();
+        assertThat(statusCount("RESERVED")).isEqualTo(SCARCE_STOCK);
+        assertThat(statusCount("FAILED")).isEqualTo(CONCURRENT_ORDERS - SCARCE_STOCK);
+        assertThat(stock(productId)).as("음수 재고 0").isZero();
+        assertThat(SCARCE_STOCK - stock(productId))
+                .as("원장 불변식: 초기 − 최종 = 예약 원장의 수량 합")
+                .isEqualTo(reservedQuantity(productId));
+        assertThat(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM outbox_events WHERE event_type = 'stock.reservation.result'", Integer.class))
+                .as("주문마다 결과 하나").isEqualTo(CONCURRENT_ORDERS);
     }
 
     /**
-     * 회귀 가드 — 재고를 바꾸는 <b>3경로 전부</b>가 분산 락을 잡지 않는다 (ADR-0025 D1).
+     * 품목 순서가 반대인 다품목 주문 둘이 동시에 와도 교착 없이 둘 다 예약된다 (ADR-0051 D3).
      *
-     * <p>수정 전에는 차감만 락을 거치고 복구·선검사는 거치지 않는 <b>비대칭</b>이었다. 지금은 셋 다
-     * 같은 수단({@code @Version} + 트랜잭션) 아래 있고, 그 대칭이 깨지는 것 —— 즉 누군가 재고 경로에
-     * 락을 다시 끼워 넣는 것 —— 을 이 테스트가 막는다.
+     * <p>각 스레드가 첫 차감 UPDATE 로 잠금을 쥔 채 상대를 기다리게 한다. productId 오름차순이면 둘 다 같은 행을 먼저 잡으려 해
+     * 한쪽이 기다리고, 기다리지 않은 쪽은 래치 시간 초과 뒤 진행한다. 순서가 받은 대로면 서로 다른 행을 쥐고 상대 행을 기다리는
+     * 교착이 되어 한쪽이 롤백된다.
      */
     @Test
-    @DisplayName("회귀 가드 — 차감·선검사·복구 3경로 모두 분산 락을 잡지 않는다")
+    @DisplayName("역순 다품목 주문 둘이 동시에 와도 교착 없이 둘 다 예약된다 — productId 오름차순 차감")
+    void reversedMultiItemOrders_doNotDeadlock() throws Exception {
+        Long first = createProduct(10);
+        Long second = createProduct(10);
+        assertThat(first).isLessThan(second);
+        firstLockHeld = new CountDownLatch(2);
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            var forward = executor.submit(() -> consumer.handleOrderCreated(
+                    orderCreatedMessage("evt-2001", 2001L, new long[][]{{first, 1}, {second, 1}})));
+            var reversed = executor.submit(() -> consumer.handleOrderCreated(
+                    orderCreatedMessage("evt-2002", 2002L, new long[][]{{second, 1}, {first, 1}})));
+            forward.get(30, TimeUnit.SECONDS);
+            reversed.get(30, TimeUnit.SECONDS);
+        } finally {
+            executor.shutdownNow();
+            assertThat(executor.awaitTermination(10, TimeUnit.SECONDS)).isTrue();
+        }
+
+        assertThat(statusCount("RESERVED")).isEqualTo(2);
+        assertThat(stock(first)).isEqualTo(8);
+        assertThat(stock(second)).isEqualTo(8);
+    }
+
+    /**
+     * 회귀 가드 — 재고를 바꾸는 경로(차감 · 복구)가 분산 락을 잡지 않는다 (D-025).
+     *
+     * <p>누군가 재고 경로에 락을 다시 끼워 넣는 것을 이 테스트가 막는다. 락은 consumer 트랜잭션 안에서 커밋보다 먼저 풀려
+     * 직렬화에 기여하지 못한다.
+     */
+    @Test
+    @DisplayName("회귀 가드 — 차감 · 복구 경로 모두 분산 락을 잡지 않는다")
     void inventoryPathsTakeNoDistributedLock() {
-        // 차감 + all-or-nothing 선검사 경로
-        consumer.handleOrderCreated(orderCreatedMessage("evt-order-3000", 3000L, 4));
+        Long productId = createProduct(100);
+
+        consumer.handleOrderCreated(orderCreatedMessage("evt-order-3000", 3000L, new long[][]{{productId, 4}}));
         assertThat(reservationRepository.findByOrderId(3000L)).isPresent()
                 .get().extracting(StockReservation::getStatus).isEqualTo(ReservationStatus.RESERVED);
 
-        // 복구 경로
         releaseRunner.release(3000L);
 
         verify(lockManager, never()).tryLock(anyString(), anyLong(), anyLong(), any(TimeUnit.class));
         verify(lockManager, never()).unlock(anyString());
-
-        EntityManager em = emf.createEntityManager();
-        Inventory result = em.find(Inventory.class, inventoryId);
-        assertThat(result.getStock())
-                .as("차감 후 복구가 정상 동작 — 락 없이")
-                .isEqualTo(INITIAL_STOCK);
-        em.close();
+        assertThat(stock(productId)).as("차감 후 복구가 정상 동작 — 락 없이").isEqualTo(100);
     }
 
     @Test
@@ -333,21 +342,46 @@ class StockReservationLockBoundaryIntegrationTest extends AbstractIntegrationTes
         phaseHistory.add(observation);
     }
 
-    private String orderCreatedMessage(String eventId, long orderId, int quantity) {
+    private String orderCreatedMessage(String eventId, long orderId, long[][] items) {
+        StringBuilder json = new StringBuilder();
+        for (long[] item : items) {
+            if (!json.isEmpty()) json.append(',');
+            json.append("{\"productId\":").append(item[0]).append(",\"quantity\":").append(item[1]).append('}');
+        }
         return """
-                {"eventId":"%s","payload":{"orderId":%d,"items":[{"productId":%d,"quantity":%d}]}}"""
-                .formatted(eventId, orderId, productId, quantity);
+                {"eventId":"%s","payload":{"orderId":%d,"items":[%s]}}""".formatted(eventId, orderId, json);
     }
 
-    private static boolean isOptimisticLockFailure(Throwable t) {
-        for (Throwable e = t; e != null; e = e.getCause()) {
-            if (e instanceof org.springframework.orm.ObjectOptimisticLockingFailureException
-                    || e instanceof jakarta.persistence.OptimisticLockException
-                    || e instanceof org.hibernate.StaleObjectStateException) {
-                return true;
-            }
+    private Long createProduct(int stock) {
+        EntityManager em = emf.createEntityManager();
+        try {
+            em.getTransaction().begin();
+            Category category = Category.create("테스트 카테고리", null);
+            em.persist(category);
+            Product product = Product.create(category, "테스트 상품", "설명", 10_000, null);
+            em.persist(product);
+            em.persist(Inventory.create(product, stock));
+            em.getTransaction().commit();
+            return product.getId();
+        } finally {
+            em.close();
         }
-        return false;
+    }
+
+    private int stock(Long productId) {
+        return jdbc.queryForObject("SELECT stock FROM inventories WHERE product_id = ?", Integer.class, productId);
+    }
+
+    private int statusCount(String status) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM stock_reservations WHERE status = ?", Integer.class, status);
+    }
+
+    private int reservedQuantity(Long productId) {
+        return jdbc.queryForObject("""
+                SELECT COALESCE(SUM(j.quantity), 0) FROM stock_reservations r,
+                       JSON_TABLE(r.items, '$[*]' COLUMNS (product_id BIGINT PATH '$.productId', quantity INT PATH '$.quantity')) j
+                WHERE r.status = 'RESERVED' AND j.product_id = ?
+                """, Integer.class, productId);
     }
 
     /**

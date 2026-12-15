@@ -126,6 +126,8 @@ Phase 1 모놀리식 구현, Phase 2 성능 개선(Redis 캐시, Kafka 와 Outbo
 - **결정**: 재고 경로의 Redis 분산 락을 빼고 `@Version` 낙관적 락으로 통일했습니다. 고정 간격으로 재시도하면 함께 충돌한
   Consumer 가 같은 시각에 다시 시도해 또 충돌하므로 재시도 간격에 jitter 를 넣었습니다([ADR-0025](docs/adr/0025-inventory-concurrency-control.md)).
 - **결과**: product-service 레플리카 3개 환경에서 상품 하나에 초당 170건씩 주문이 들어와도 음수 재고 0, 품목별 재고 불일치 0 이었습니다(유효 측정 3회).
+- **이어서**: 발행 대기가 줄어든 뒤(사례 C) 같은 부하에서 재시도 대기가 같은 상품 주문의 소비를 막는 주 병목이 됐습니다. 재고 차감과
+  반환을 조건부 원자 UPDATE 로 바꿔 충돌과 재시도를 없앴습니다([ADR-0051](docs/adr/0051-inventory-conditional-update.md)). DB 비용은 다음 GKE 측정에서 잽니다.
 - 근거: [2026-10-24 측정](docs/progress/evidence/d078-gke-20261024.md), [2026-10-26 측정](docs/plans/done/D-108.md)
 - 블로그 글: 사례 A 와 같은 글의 [재고 분산 락 절](https://blog.rlarbdlf222.workers.dev/blog/peekcart-ruled-out-bottleneck/#재고-분산-락-원인을-구별하지-못한-0건)
 

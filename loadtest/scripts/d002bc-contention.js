@@ -172,9 +172,9 @@ ${sizing}
   2) 예약 원장:     loadtest/sql/d002bc-verify.sql
   3) DLQ:           SELECT COUNT(*) FROM peekcart_product.dead_letter_records;
   4) saga 메트릭:   product-service /actuator/prometheus 의 reservation_* 카운터
-  5) 낙관락 충돌:   product-service 로그의 OptimisticLockingFailureException 건수
-     ↳ **P9 의 핵심**: 분산 락이 커밋을 직렬화한다면 이 값은 드물어야 한다. 유의하게 나오면
-       락 해제가 커밋보다 먼저 일어난다는 코드 사실(계획서 §2 V5)이 런타임에서 확인된 것이다.
+  5) 재고 충돌:     product-service /actuator/prometheus 의
+                    kafka_listener_delivery_failed_total{cause="optimistic_lock"} run 앞뒤 차분
+     ↳ 재고 차감 · 반환은 조건부 UPDATE 라 0 이어야 한다(ADR-0051). 0 이 아니면 예약 원장 버전 충돌이다.
 
 `,
   };

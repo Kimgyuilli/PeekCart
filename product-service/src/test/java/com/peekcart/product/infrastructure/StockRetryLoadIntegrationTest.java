@@ -6,7 +6,8 @@ import com.peekcart.global.kafka.JitteredSequenceBackOff;
 import com.peekcart.product.domain.model.Category;
 import com.peekcart.product.domain.model.Inventory;
 import com.peekcart.product.domain.model.Product;
-import com.peekcart.product.domain.repository.InventoryRepository;
+import com.peekcart.product.domain.model.StockReservation;
+import com.peekcart.product.domain.repository.StockReservationRepository;
 import com.peekcart.product.infrastructure.kafka.StockReservationConsumer;
 import com.peekcart.product.infrastructure.metrics.ProductKafkaRetryMetrics;
 import com.peekcart.support.AbstractIntegrationTest;
@@ -25,12 +26,14 @@ import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.dao.TransientDataAccessResourceException;
 import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.kafka.config.TopicBuilder;
 import org.springframework.kafka.core.KafkaAdmin;
@@ -40,7 +43,7 @@ import org.springframework.kafka.listener.ConcurrentMessageListenerContainer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.listener.RetryListener;
 import org.springframework.kafka.support.KafkaHeaders;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
@@ -56,7 +59,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -67,11 +69,21 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 
-/** Finite controlled contention, not a sustained load or production sizing benchmark. */
+/**
+ * 실제 리스너 · error handler 로 {@code order.created} 를 소비하는 유한 경합 시험이다. 지속 부하나 운영 규모 측정이 아니다.
+ *
+ * <ul>
+ *   <li>3 파티션이 같은 상품을 동시에 예약해도 재고는 조건부 UPDATE 로 줄을 서므로 실패 · 재시도 · DLQ 가 없다 (ADR-0051).
+ *       이전 판은 이 경합이 낙관락 충돌과 재시도로 수렴하는 것을 봤다.</li>
+ *   <li>재고 밖의 지속 일시 장애는 여전히 jitter 재시도 4회 뒤 DLQ 로 간다 (ADR-0025 D2 · D3). 장애는 예약 원장 저장에
+ *       주입하므로, 그 앞에서 실행된 재고 UPDATE 가 매번 롤백되는지도 함께 본다.</li>
+ * </ul>
+ */
 @SpringBootTest
 @TestPropertySource(properties = {
         "spring.flyway.enabled=true", "spring.flyway.locations=classpath:db/migration"
@@ -94,7 +106,8 @@ class StockRetryLoadIntegrationTest extends AbstractIntegrationTest {
     @Autowired @Qualifier("kafkaErrorHandler") CommonErrorHandler commonErrorHandler;
     @Autowired ObjectMapper mapper;
     @Autowired MeterRegistry meterRegistry;
-    @MockitoSpyBean InventoryRepository inventoryRepository;
+    @Autowired JdbcTemplate jdbc;
+    @MockitoSpyBean StockReservationRepository reservationRepository;
     @MockitoSpyBean StockReservationConsumer consumer;
 
     private ConcurrentMessageListenerContainer<?, ?> listener;
@@ -102,12 +115,13 @@ class StockRetryLoadIntegrationTest extends AbstractIntegrationTest {
     private BackOff configured;
     private List<RetryListener> productionListeners;
     private double failedBefore;
+    private double otherBefore;
     private double recoveredBefore;
     private KafkaConsumer<String, String> observer;
     private final ThreadLocal<String> currentEvent = new ThreadLocal<>();
     private final Map<String, AtomicInteger> deliveries = new ConcurrentHashMap<>();
     private final Set<String> firstReads = ConcurrentHashMap.newKeySet();
-    private final Map<String, Integer> readVersions = new ConcurrentHashMap<>();
+    private final ConcurrentLinkedQueue<Integer> stockBeforeFailure = new ConcurrentLinkedQueue<>();
     private final Set<Long> arrivalThreads = ConcurrentHashMap.newKeySet();
     private final ConcurrentLinkedQueue<Failure> failures = new ConcurrentLinkedQueue<>();
     private final ConcurrentLinkedQueue<Long> delays = new ConcurrentLinkedQueue<>();
@@ -154,7 +168,8 @@ class StockRetryLoadIntegrationTest extends AbstractIntegrationTest {
         productionListeners = List.copyOf(registered);
         // D-078 ⑤: 운영 배선이 재시도 메트릭을 등록했는지 — 테스트 listener 는 그 옆에 덧붙인다.
         assertThat(productionListeners).hasSize(1).first().isInstanceOf(ProductKafkaRetryMetrics.class);
-        failedBefore = count("kafka.listener.delivery.failed", "optimistic_lock");
+        failedBefore = count("kafka.listener.delivery.failed", null);
+        otherBefore = count("kafka.listener.delivery.failed", "other");
         recoveredBefore = count("kafka.listener.recovered", null);
         handler.setRetryListeners(productionListeners.get(0), new RetryListener() {
             @Override
@@ -179,25 +194,28 @@ class StockRetryLoadIntegrationTest extends AbstractIntegrationTest {
             }
         }).when(consumer).handleOrderCreated(anyString());
         doAnswer(invocation -> {
-            @SuppressWarnings("unchecked")
-            Optional<Inventory> result = (Optional<Inventory>) invocation.callRealMethod();
+            Object result = invocation.callRealMethod();
             String event = currentEvent.get();
-            if (event != null) {
+            if (event != null && gate != null && firstReads.add(event)) {
+                // 예약 원장 조회는 재고 차감 UPDATE 직전이다. 여기서 모으면 세 소비자가 같은 순간에 재고 문장에 들어간다.
                 assertThat(TransactionSynchronizationManager.isActualTransactionActive()).isTrue();
-                if (persistent) {
-                    throw new ObjectOptimisticLockingFailureException(Inventory.class, productId);
-                }
-                if (gate != null && firstReads.add(event)) {
-                    readVersions.put(event, result.orElseThrow().getVersion());
-                    arrivalThreads.add(Thread.currentThread().getId());
-                    row("arrival event=" + event + " barrier=" + System.identityHashCode(gate)
-                            + " thread=" + Thread.currentThread().getName()
-                            + " version=" + result.orElseThrow().getVersion());
-                    gate.await(15, TimeUnit.SECONDS);
-                }
+                arrivalThreads.add(Thread.currentThread().getId());
+                row("arrival event=" + event + " barrier=" + System.identityHashCode(gate)
+                        + " thread=" + Thread.currentThread().getName());
+                gate.await(15, TimeUnit.SECONDS);
             }
             return result;
-        }).when(inventoryRepository).findByProductId(anyLong());
+        }).when(reservationRepository).findByOrderId(anyLong());
+        doAnswer(invocation -> {
+            String event = currentEvent.get();
+            if (event != null && persistent) {
+                assertThat(TransactionSynchronizationManager.isActualTransactionActive()).isTrue();
+                // 같은 트랜잭션의 연결로 읽는다 — 앞선 재고 UPDATE 가 실행됐다는 증거이고, 롤백되는지는 끝에서 본다.
+                stockBeforeFailure.add(stock());
+                throw new TransientDataAccessResourceException("injected transient failure on ledger save");
+            }
+            return invocation.callRealMethod();
+        }).when(reservationRepository).save(any(StockReservation.class));
 
         observer = new KafkaConsumer<>(Map.of(
                 ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, SharedContainers.KAFKA.getBootstrapServers(),
@@ -240,14 +258,13 @@ class StockRetryLoadIntegrationTest extends AbstractIntegrationTest {
         });
     }
 
-    @ParameterizedTest
-    @EnumSource(Mode.class)
-    void threePartitionConflictConvergesAndDuplicateHasNoSecondEffect(Mode selected) throws Exception {
+    @Test
+    void threePartitionSameProductReservationsConvergeWithoutRetry() throws Exception {
         gate = new CyclicBarrier(3, () -> {
             generations.incrementAndGet();
             row("generation completed participants=" + firstReads.size());
         });
-        start(selected);
+        start(Mode.JITTER);
         List<RecordMetadata> sent = new ArrayList<>();
         List<String> payloads = new ArrayList<>();
         for (int partition = 0; partition < 3; partition++) {
@@ -261,14 +278,12 @@ class StockRetryLoadIntegrationTest extends AbstractIntegrationTest {
         assertThat(generations.get()).isEqualTo(1);
         assertThat(firstReads).hasSize(3);
         assertThat(arrivalThreads).hasSize(3);
-        assertThat(readVersions).hasSize(3).allSatisfy((event, version) -> assertThat(version).isZero());
-        assertThat(failures).hasSizeGreaterThanOrEqualTo(2).allMatch(Failure::optimistic);
-        assertThat(deliveries).hasSize(3).allSatisfy((event, count) ->
-                assertThat(count.get()).isBetween(1, 4));
-        assertThat(delays).isNotEmpty().doesNotContain(BackOffExecution.STOP);
+        assertThat(failures).as("같은 상품 경합이 실패를 만들지 않는다").isEmpty();
+        assertThat(deliveries).hasSize(3).allSatisfy((event, count) -> assertThat(count.get()).isEqualTo(1));
+        assertThat(delays).as("재시도 대기 없음").isEmpty();
         assertThat(dlqRecords).isEmpty();
-        assertThat(count("kafka.listener.delivery.failed", "optimistic_lock") - failedBefore)
-                .isEqualTo(failures.size());
+        assertThat(version()).as("성공한 차감 문장 수").isEqualTo(3);
+        assertThat(count("kafka.listener.delivery.failed", null) - failedBefore).isZero();
         assertThat(count("kafka.listener.recovered", null) - recoveredBefore).isZero();
         // Same event IDs/order IDs after success: consume and commit, then inspect the DB again.
         List<RecordMetadata> duplicates = new ArrayList<>();
@@ -279,13 +294,13 @@ class StockRetryLoadIntegrationTest extends AbstractIntegrationTest {
         assertEffects(3);
         drainDlqToEnd();
         assertThat(dlqRecords).isEmpty();
-        row("result transient sourceRecords=3 duplicateRecords=3 conflicts=" + failures.size()
-                + " deliveries=" + deliveries + " finalStock=" + (STOCK - 3) + " dlq=0");
+        row("result contended sourceRecords=3 duplicateRecords=3 failures=0 deliveries=" + deliveries
+                + " finalStock=" + (STOCK - 3) + " dlq=0");
     }
 
     @ParameterizedTest
     @EnumSource(Mode.class)
-    void persistentConflictExhaustsFourDeliveriesIntoOneDlqWithoutEffects(Mode selected) throws Exception {
+    void persistentTransientFailureExhaustsFourDeliveriesIntoOneDlqWithoutEffects(Mode selected) throws Exception {
         persistent = true;
         start(selected);
         String value = payload(0);
@@ -294,7 +309,7 @@ class StockRetryLoadIntegrationTest extends AbstractIntegrationTest {
         drainDlqToEnd();
         assertThat(deliveries).hasSize(1);
         assertThat(deliveries.values().iterator().next().get()).isEqualTo(4);
-        assertThat(failures).hasSize(4).allMatch(Failure::optimistic);
+        assertThat(failures).hasSize(4).noneMatch(Failure::optimistic);
         assertThat(failures.stream().map(Failure::attempt)).containsExactly(1, 2, 3, 4);
         List<Failure> attempts = new ArrayList<>(failures);
         List<Long> issued = new ArrayList<>(delays);
@@ -310,7 +325,8 @@ class StockRetryLoadIntegrationTest extends AbstractIntegrationTest {
         }
         assertThat(issued.get(3)).isEqualTo(BackOffExecution.STOP);
         assertThat(dlqRecords).hasSize(1);
-        assertThat(count("kafka.listener.delivery.failed", "optimistic_lock") - failedBefore).isEqualTo(4);
+        assertThat(count("kafka.listener.delivery.failed", "other") - otherBefore).isEqualTo(4);
+        assertThat(count("kafka.listener.delivery.failed", null) - failedBefore).isEqualTo(4);
         assertThat(count("kafka.listener.recovered", null) - recoveredBefore).isEqualTo(1);
         ConsumerRecord<String, String> dead = dlqRecords.get(0);
         assertThat(dead.key()).isEqualTo(run + "-0");
@@ -320,6 +336,8 @@ class StockRetryLoadIntegrationTest extends AbstractIntegrationTest {
                 .isEqualTo(sent.partition());
         assertThat(ByteBuffer.wrap(dead.headers().lastHeader(KafkaHeaders.DLT_ORIGINAL_OFFSET).value()).getLong())
                 .isEqualTo(sent.offset());
+        assertThat(stockBeforeFailure).as("매 시도에서 재고 UPDATE 는 실행됐다").hasSize(4)
+                .allSatisfy(stock -> assertThat(stock).isEqualTo(STOCK - 1));
         assertEffects(0);
         row("result persistent source=" + TOPIC + "/" + sent.partition() + "/" + sent.offset()
                 + " deliveries=4 dlq=1 finalStock=" + STOCK + " delays=" + issued);
@@ -383,8 +401,15 @@ class StockRetryLoadIntegrationTest extends AbstractIntegrationTest {
     private double count(String name, String cause) {
         var search = meterRegistry.find(name).tag("topic", TOPIC);
         if (cause != null) search = search.tag("cause", cause);
-        Counter counter = search.counter();
-        return counter == null ? 0 : counter.count();
+        return search.counters().stream().mapToDouble(Counter::count).sum();
+    }
+
+    private int stock() {
+        return jdbc.queryForObject("SELECT stock FROM inventories WHERE product_id = ?", Integer.class, productId);
+    }
+
+    private int version() {
+        return jdbc.queryForObject("SELECT version FROM inventories WHERE product_id = ?", Integer.class, productId);
     }
 
     private static String textHeader(ConsumerRecord<?, ?> record, String name) {

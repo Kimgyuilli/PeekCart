@@ -1,6 +1,6 @@
 package com.peekcart.product.infrastructure.metrics;
 
-import com.peekcart.product.domain.model.Inventory;
+import com.peekcart.product.domain.model.StockReservation;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.DisplayName;
@@ -20,8 +20,9 @@ class ProductKafkaRetryMetricsTest {
     @Test
     @DisplayName("listener 예외로 감싼 낙관락 충돌은 cause=optimistic_lock 으로 센다")
     void wrappedOptimisticLockIsClassified() {
+        // 재고는 조건부 UPDATE 라 충돌하지 않는다(ADR-0051). 낙관락이 남는 곳은 예약 원장 같은 엔티티 경로다.
         Exception wrapped = new ListenerExecutionFailedException("listener failed",
-                new ObjectOptimisticLockingFailureException(Inventory.class, 1L));
+                new ObjectOptimisticLockingFailureException(StockReservation.class, 1L));
 
         metrics.failedDelivery(record, wrapped, 1);
         metrics.failedDelivery(record, wrapped, 2);

@@ -4,9 +4,9 @@
 
 | 레이어 | 테스트 유형 | 도구 | 핵심 검증 항목 |
 | --- | --- | --- | --- |
-| Domain | 단위 테스트 | JUnit 5 | 주문 상태 전이 로직, 재고 차감/복구, 비즈니스 규칙 검증 |
+| Domain | 단위 테스트 | JUnit 5 | 주문 상태 전이 로직, 비즈니스 규칙 검증 |
 | Application | 단위 테스트 | JUnit 5 + Mockito | UseCase 조율 로직, 트랜잭션 경계 내 도메인 호출 순서 |
-| Infrastructure | 통합 테스트 | Testcontainers | DB Repository 쿼리, Redis 캐시(장애 시 fallback 포함), Kafka Producer/Consumer |
+| Infrastructure | 통합 테스트 | Testcontainers | DB Repository 쿼리(재고 조건부 UPDATE 의 동시 차감 · 행 잠금 포함), Redis 캐시(장애 시 fallback 포함), Kafka Producer/Consumer |
 | Presentation | 슬라이스 테스트 | MockMvc + @WebMvcTest | 요청/응답 직렬화, 인증/인가 필터, Bean Validation |
 | E2E (단일 서비스) | 통합 테스트 | @SpringBootTest + Testcontainers | 주문 → 결제 → 알림 전체 플로우 |
 | E2E (cross-service saga) | 실제 스택 | `docker-compose.e2e.yml` + `scripts/saga-e2e-smoke.sh` | 4서비스를 실제 HTTP 진입점으로 구동해 saga 6종(결제 실패·예약 실패·환불 체인·DLQ intake·승인 예약 보호·환불 결과 매트릭스) 관측 (구현 ④-d-2) |

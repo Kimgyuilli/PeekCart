@@ -15,6 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 
 import java.time.Duration;
@@ -28,10 +29,12 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 
@@ -69,27 +72,51 @@ class StockReservationServiceTest {
     @DisplayName("reserve: 전 품목 재고 충분하면 일괄 차감 후 reserved=true 발행")
     void reserve_allAvailable_decrementsAndPublishesReserved() {
         given(reservationRepository.findByOrderId(ORDER_ID)).willReturn(Optional.empty());
-        given(inventoryService.hasSufficientStock(anyLong(), anyInt())).willReturn(true);
+        given(inventoryService.decreaseStockIfSufficient(anyLong(), anyInt())).willReturn(true);
 
         service.reserve(ORDER_ID, EVENT_ID, items);
 
-        then(inventoryService).should().decreaseStock(1L, 2);
-        then(inventoryService).should().decreaseStock(2L, 3);
+        then(inventoryService).should().decreaseStockIfSufficient(1L, 2);
+        then(inventoryService).should().decreaseStockIfSufficient(2L, 3);
+        then(inventoryService).should(never()).restoreStock(anyLong(), anyInt());
         then(reservationRepository).should().save(any(StockReservation.class));
         then(publisher).should().publishStockReservationResult(eq(ORDER_ID), eq(true), eq(items), isNull(), any(LocalDateTime.class));
     }
 
     @Test
-    @DisplayName("reserve: 일부 품목 부족이면 차감 0건 + reserved=false (all-or-nothing)")
-    void reserve_insufficientStock_noDecrement_publishesFalse() {
+    @DisplayName("reserve: 품목은 받은 순서가 아니라 productId 오름차순으로 차감한다 (ADR-0051 D3 교착 회피)")
+    void reserve_decrementsInProductIdOrder() {
+        List<ReservedItemPayload> reversed = List.of(
+                new ReservedItemPayload(3L, 1), new ReservedItemPayload(1L, 2), new ReservedItemPayload(2L, 3));
         given(reservationRepository.findByOrderId(ORDER_ID)).willReturn(Optional.empty());
-        given(inventoryService.hasSufficientStock(1L, 2)).willReturn(true);
-        given(inventoryService.hasSufficientStock(2L, 3)).willReturn(false);
+        given(inventoryService.decreaseStockIfSufficient(anyLong(), anyInt())).willReturn(true);
 
-        service.reserve(ORDER_ID, EVENT_ID, items);
+        service.reserve(ORDER_ID, EVENT_ID, reversed);
 
-        then(inventoryService).should(never()).decreaseStock(anyLong(), anyInt());
-        then(publisher).should().publishStockReservationResult(ORDER_ID, false, items, "OUT_OF_STOCK", null);
+        InOrder order = inOrder(inventoryService);
+        order.verify(inventoryService).decreaseStockIfSufficient(1L, 2);
+        order.verify(inventoryService).decreaseStockIfSufficient(2L, 3);
+        order.verify(inventoryService).decreaseStockIfSufficient(3L, 1);
+        // 결과 이벤트는 받은 품목 그대로 싣는다
+        then(publisher).should().publishStockReservationResult(eq(ORDER_ID), eq(true), eq(reversed), isNull(), any(LocalDateTime.class));
+    }
+
+    @Test
+    @DisplayName("reserve: 중간 품목이 부족하면 앞서 차감한 품목만 되돌리고 FAILED 원장 + reserved=false (예외 없음)")
+    void reserve_midShortage_restoresDecrementedAndPublishesFalse() {
+        List<ReservedItemPayload> three = List.of(
+                new ReservedItemPayload(1L, 2), new ReservedItemPayload(2L, 3), new ReservedItemPayload(3L, 4));
+        given(reservationRepository.findByOrderId(ORDER_ID)).willReturn(Optional.empty());
+        given(inventoryService.decreaseStockIfSufficient(1L, 2)).willReturn(true);
+        given(inventoryService.decreaseStockIfSufficient(2L, 3)).willReturn(false);
+
+        service.reserve(ORDER_ID, EVENT_ID, three);
+
+        then(inventoryService).should().restoreStock(1L, 2);
+        then(inventoryService).should(never()).restoreStock(eq(2L), anyInt());
+        then(inventoryService).should(never()).decreaseStockIfSufficient(eq(3L), anyInt());
+        then(reservationRepository).should().save(argThat(r -> r.getStatus() == ReservationStatus.FAILED));
+        then(publisher).should().publishStockReservationResult(ORDER_ID, false, three, "OUT_OF_STOCK", null);
     }
 
     @Test
@@ -97,7 +124,7 @@ class StockReservationServiceTest {
     void reserve_emptyItems_rejected() {
         service.reserve(ORDER_ID, EVENT_ID, List.of());
 
-        then(inventoryService).should(never()).decreaseStock(anyLong(), anyInt());
+        then(inventoryService).should(never()).decreaseStockIfSufficient(anyLong(), anyInt());
         then(publisher).should().publishStockReservationResult(eq(ORDER_ID), eq(false), any(), eq("INVALID_ITEMS"), isNull());
     }
 
@@ -109,7 +136,7 @@ class StockReservationServiceTest {
 
         service.reserve(ORDER_ID, EVENT_ID, items);
 
-        then(inventoryService).should(never()).decreaseStock(anyLong(), anyInt());
+        then(inventoryService).should(never()).decreaseStockIfSufficient(anyLong(), anyInt());
         then(reservationRepository).should(never()).save(any(StockReservation.class));
         then(publisher).should().publishStockReservationResult(ORDER_ID, false, items, "CANCELLED", null);
     }
@@ -122,7 +149,7 @@ class StockReservationServiceTest {
 
         service.reserve(ORDER_ID, EVENT_ID, items);
 
-        then(inventoryService).should(never()).decreaseStock(anyLong(), anyInt());
+        then(inventoryService).should(never()).decreaseStockIfSufficient(anyLong(), anyInt());
         then(publisher).should(never()).publishStockReservationResult(anyLong(), anyBoolean(), any(), any(), any());
     }
 
