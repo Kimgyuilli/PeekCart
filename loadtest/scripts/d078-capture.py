@@ -47,6 +47,9 @@ CAPTURES = {
     'd078-6': [('saga', 'taskScheduler active / pool'), ('saga', 'taskScheduler 대기 작업')],
     'd078-jvm': [('api-jvm', 'JVM Heap Memory'), ('api-jvm', 'JVM GC Pause')],
     'd078-hpa': [('pod-resources', 'HPA Current Replicas'), ('pod-resources', 'Pod CPU Usage')],
+    # D-128 P4: 리스너 밖 시간(오프셋 커밋)과 노드 · MySQL · 컨테이너 CPU 를 run 구간 시계열로 남긴다.
+    'd128': [('kafka-lag', 'Consumer Commit Latency (avg / max)'), ('saga', '노드 CPU 사용률'),
+             ('saga', 'MySQL CPU 사용 / 한도'), ('saga', 'CPU 스로틀 (컨테이너별)')],
 }
 
 # 측정 런은 60초~3분이라 15초 scrape 에 맞춘다. 대시보드의 $__rate_interval 도 같은 창으로 푼다.

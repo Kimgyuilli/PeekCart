@@ -65,6 +65,27 @@
         "defaults": { "unit": "ops" },
         "overrides": []
       }
+    },
+    {
+      "id": 4,
+      "title": "Consumer Commit Latency (avg / max)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "kafka_consumer_coordinator_commit_latency_avg{application=~\"$application\"}",
+          "legendFormat": "{{pod}} {{client_id}} avg"
+        },
+        {
+          "expr": "kafka_consumer_coordinator_commit_latency_max{application=~\"$application\"}",
+          "legendFormat": "{{pod}} {{client_id}} max"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "ms" },
+        "overrides": []
+      }
     }
   ],
   "schemaVersion": 39,

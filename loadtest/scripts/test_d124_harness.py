@@ -35,6 +35,10 @@ STUB = textwrap.dedent(r'''
 
     if name == "python3":
         if any(arg.endswith("d078-capture.py") for arg in args):
+            if "export" in args:
+                item = args[args.index("--item") + 1]
+                log("export:" + item)
+                sys.exit(1 if item == os.environ.get("STUB_EXPORT_FAIL") else 0)
             log("annotate")
             sys.exit(0)
         os.execv(sys.executable, [sys.executable, *args])
@@ -53,6 +57,7 @@ STUB = textwrap.dedent(r'''
             sys.exit(0)
         log("k6")
         time.sleep(float(os.environ.get("STUB_K6_SECONDS", "0")))
+        (state / "k6.done").write_text("")
         for file in ("prom.txt", "select.txt", "order-prom.txt"):
             after = state / (file + ".after")
             if after.exists():
@@ -72,17 +77,34 @@ STUB = textwrap.dedent(r'''
         target = [a for a in target if a != "-i"]
         if "redis-cli" in args:
             print("OK" if "FLUSHALL" in args else "101")
+        elif "/dev/tcp" in joined:
+            if os.environ.get("STUB_RTT_FAIL"):
+                sys.exit(1)
+            log("rtt " + target[0])
+            print("\n".join(f"{t} 250" for t in args[args.index("_") + 1:]))
         elif "curl" in args:
             print(read("order-prom.txt" if target[0].startswith("order") else "prom.txt"), end="")
         elif "cpu.stat" in joined:
             print("usage_usec 1000\nthrottled_usec 10")
+            if "cpu.pressure" in joined and target[0].startswith("product"):
+                print("some avg10=0.00 avg60=0.00 avg300=0.00 total=777\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=5")
         elif "df" in args:
             print(f"Filesystem 1048576-blocks Used Available Capacity Mounted\n/dev/x 10000 100 9000 2% {args[-1]}")
         elif "kafka-consumer-groups.sh" in joined:
-            print("GROUP TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG\ng1 order.created 0 5 5 0")
+            # k6 뒤 STUB_DRAIN_LAG_CALLS 번은 g1 에 lag 3 을 남겨 배수가 이어지게 한다.
+            lagging = 0
+            if (state / "k6.done").exists():
+                calls = int(read("drain-calls", "0")) + 1
+                (state / "drain-calls").write_text(str(calls))
+                lagging = 3 if calls <= int(os.environ.get("STUB_DRAIN_LAG_CALLS", "0")) else 0
+            print("GROUP TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG CONSUMER-ID HOST CLIENT-ID\n"
+                  f"g1 order.created 0 5 {5 + lagging} {lagging} consumer-g1-1-abc /10.4.0.7 consumer-g1-1\n"
+                  "g2 order.created 1 - 0 - - - -")
         elif "mysql" in args:
             sql = args[-1] if "-e" in args else sys.stdin.read()
-            if "performance_schema" in sql and "peekcart_product" in sql:
+            if "by_account_by_event_name" in sql:
+                print(read("ps-account.txt"), end="")
+            elif "performance_schema" in sql and "peekcart_product" in sql:
                 print(read("select.txt"), end="")
             elif "performance_schema" in sql:
                 print(read("ps.txt"), end="")
@@ -112,6 +134,8 @@ STUB = textwrap.dedent(r'''
             print("order-1", end="")
         elif "app=mysql" in args:
             print("mysql-1", end="")
+        elif "app=kafka" in args:
+            print("kafka-1", end="")
         else:
             path = joined
             values = {"uid": "uid-" + args[4], "startTime": "2026-12-08T00:00:00Z", "imageID": "img@sha256:x",
@@ -317,14 +341,74 @@ class S3RunTest(unittest.TestCase):
         self.assertEqual(rc, 0, output)
         listener = (self.h.out / "s3/c0/c1-listener.tsv").read_text().splitlines()
         self.assertEqual(listener[0], "service\tpod\tlistener\tresult\trecords\tseconds\tmean_ms")
-        lag = (self.h.out / "s3/c0/c1-lag-partitions.tsv").read_text().splitlines()
-        self.assertEqual(lag[0], "epoch\tgroup\ttopic\tpartition\tcurrent\tlog_end\tlag")
+        lag = [line.split("\t") for line in (self.h.out / "s3/c0/c1-lag-partitions.tsv").read_text().splitlines()]
+        self.assertEqual(lag[0], ["epoch", "group", "topic", "partition", "current", "log_end", "lag", "host"])
+        # 할당된 파티션은 consumer IP(앞의 '/' 를 뗀다), 할당이 없거나 커밋 전이면 '-' 다(D-128 P4 파티션 → Pod).
+        self.assertEqual(next(r for r in lag[1:] if r[1] == "g1")[1:], ["g1", "order.created", "0", "5", "5", "0", "10.4.0.7"])
+        self.assertEqual(next(r for r in lag[1:] if r[1] == "g2")[1:], ["g2", "order.created", "1", "-", "0", "0", "-"])
         cpu = [line.split("\t") for line in (self.h.out / "s3/c0/c1-cpu.tsv").read_text().splitlines()]
-        self.assertEqual(cpu[0][6:], ["usage_usec", "throttled_usec", "nr_periods", "nr_throttled"])
+        self.assertEqual(cpu[0][6:], ["usage_usec", "throttled_usec", "nr_periods", "nr_throttled", "psi_some_usec"])
         product = [row for row in cpu[1:] if row[2] == "product-service"]
         self.assertEqual([row[0] for row in product], ["before", "after"])
-        # 대역은 노드를 주지 않고 cpu.stat 에 두 키만 있다. 없는 값은 0 이 아니라 '?' 다.
-        self.assertEqual(product[0][3:], ["product-1", "uid-product-1", "?", "1000", "10", "?", "?"])
+        # 대역은 노드를 주지 않고 cpu.stat 에 두 키만 있다. 없는 값은 0 이 아니라 '?' 다. PSI 는 some 의 total 이다.
+        self.assertEqual(product[0][3:], ["product-1", "uid-product-1", "?", "1000", "10", "?", "?", "777"])
+        # MySQL · 브로커도 남긴다. cpu.pressure 가 없으면 PSI 만 '?' 다.
+        self.assertEqual([(row[0], row[3], row[10]) for row in cpu[1:] if row[2] in ("mysql", "kafka")],
+                         [("before", "mysql-1", "?"), ("before", "kafka-1", "?"), ("after", "mysql-1", "?"), ("after", "kafka-1", "?")])
+
+    def test_partition_lag_is_sampled_through_drain(self):
+        rc, output = self.s3(J4="0", STUB_DRAIN_LAG_CALLS="6")
+        self.assertEqual(rc, 0, output)
+        times = dict(line.split("\t") for line in (self.h.out / "s3/c0/c1-times.tsv").read_text().splitlines())
+        lag = [line.split("\t") for line in (self.h.out / "s3/c0/c1-lag-partitions.tsv").read_text().splitlines()[1:]]
+        self.assertTrue([r for r in lag if r[1] == "g1" and int(r[0]) >= int(times["t1"]) and r[6] == "3"], output)
+
+    def test_db_account_and_rtt_samples(self):
+        self.h.put("ps-account.txt", "stmt\tpeekcart_product\t10.4.0.7\tstatement/sql/commit\t10\t5000\t0\n"
+                                     "file\t-\t-\twait/io/file/sql/binlog\t3\t900\t0\n"
+                                     "깨진 줄\n")
+        rc, output = self.s3(J4="0", J4_DELAY="1", RTT_AFTER="0", STUB_K6_SECONDS="3")
+        self.assertEqual(rc, 0, output)
+        ps = [line.split("\t") for line in (self.h.out / "s3/c0/c1-ps.tsv").read_text().splitlines()]
+        self.assertEqual(ps[0], ["stage", "epoch", "kind", "user", "host", "event", "count", "timer_ps", "lock_ps"])
+        self.assertEqual([(r[0], r[2], r[4], r[6]) for r in ps[1:]],
+                         [("before", "stmt", "10.4.0.7", "10"), ("before", "file", "-", "3"),
+                          ("after", "stmt", "10.4.0.7", "10"), ("after", "file", "-", "3")])
+        rtt = [line.split("\t") for line in (self.h.out / "s3/c0/c1-rtt.tsv").read_text().splitlines()]
+        self.assertEqual(rtt[0], ["stage", "epoch", "service", "pod", "target", "usec"])
+        self.assertEqual(sorted({(r[0], r[3], r[4], r[5]) for r in rtt[1:]}),
+                         [(stage, pod, target, "250") for stage in ("before", "load")
+                          for pod in ("order-1", "product-1") for target in ("kafka", "mysql")])
+
+    def test_unreadable_db_and_rtt_are_question_marks(self):
+        self.h.put("ps-account.txt", "")
+        rc, output = self.s3(J4="0", J4_DELAY="1", RTT_AFTER="0", STUB_K6_SECONDS="2", STUB_RTT_FAIL="1")
+        self.assertEqual(rc, 0, output)
+        ps = [line.split("\t") for line in (self.h.out / "s3/c0/c1-ps.tsv").read_text().splitlines()[1:]]
+        self.assertEqual([(r[0], r[2:]) for r in ps], [("before", ["?"] * 7), ("after", ["?"] * 7)])
+        rtt = [line.split("\t") for line in (self.h.out / "s3/c0/c1-rtt.tsv").read_text().splitlines()[1:]]
+        self.assertTrue(rtt)
+        self.assertEqual({r[5] for r in rtt}, {"?"})
+
+    def test_rtt_load_sample_skipped_when_k6_ends_before_it(self):
+        rc, output = self.s3(J4="0", J4_DELAY="30", STUB_K6_SECONDS="0")
+        self.assertEqual(rc, 0, output)
+        rtt = (self.h.out / "s3/c0/c1-rtt.tsv").read_text().splitlines()[1:]
+        self.assertEqual({line.split("\t")[0] for line in rtt}, {"before"})
+
+    def test_mysql_sampler_starts_with_k6(self):
+        harness = Harness(extra_stubs=("sleep",))
+        self.addCleanup(harness.close)
+        rc, output = harness.run("d078-s3-run.sh", SESSION_DIR=str(harness.out), CONFIG="c0", RUN="c1", MODE="contend",
+                                 GW_IP="10.0.0.9", MYSQL_SAMPLE="1", J4_DELAY="0")
+        self.assertEqual(rc, 0, output)
+        sample = (harness.out / "s3/c0/c1-mysql-sample.txt").read_text()
+        self.assertEqual((sample.count("## status before"), sample.count("## sample "), sample.count("## status after")),
+                         (1, 7, 1))
+        rc, output = harness.run("d078-s3-run.sh", SESSION_DIR=str(harness.out), CONFIG="c0", RUN="c2", MODE="contend",
+                                 GW_IP="10.0.0.9", J4_DELAY="0")
+        self.assertEqual(rc, 0, output)
+        self.assertFalse((harness.out / "s3/c0/c2-mysql-sample.txt").exists())
 
     def test_dry_run_prints_four_points(self):
         rc, output = self.s3(DRY_RUN="1")
@@ -373,6 +457,28 @@ class S3RunTest(unittest.TestCase):
         self.assertEqual(rc, 0, output)
         self.assertFalse((self.h.out / "s3/c0/c1-j4.tsv").exists())
         self.assertIn("## dlq product by exception_type", (self.h.out / "s3/c0/c1-counts.txt").read_text())
+
+
+
+class ExportTest(unittest.TestCase):
+    """D-128 P4: d078-s3-export.sh 의 d128 항목과 종료 코드."""
+
+    def test_d128_item_and_exit_code_counts_failures(self):
+        h = Harness()
+        self.addCleanup(h.close)
+        s3 = h.out / "s3/c0"
+        s3.mkdir(parents=True)
+        (s3 / "c1-times.tsv").write_text("t0\t100\nt1\t200\nt_outbox0\t210\nt_full\t300\nk6_exit\t0\n")
+        base = {"SESSION_DIR": str(h.out), "CONFIG": "c0", "JVM_RUN": "c2"}
+        # 마지막 run 이 JVM_RUN 이 아니어도 실패가 없으면 0 이다(D-124 S5 의 거짓 exit 1).
+        rc, output = h.run("d078-s3-export.sh", RUNS="c1", **base)
+        self.assertEqual(rc, 0, output)
+        self.assertEqual(h.calls(), ["export:d078-5", "export:d078-5-drain", "export:d078-6"])
+        rc, output = h.run("d078-s3-export.sh", RUNS="c1 c9", D128="1", STUB_EXPORT_FAIL="d128", **base)
+        self.assertEqual(rc, 2, output)                     # d128 실패 1 + c9 시각 없음 1
+        self.assertEqual(h.calls()[-4:], ["export:d078-5", "export:d078-5-drain", "export:d078-6", "export:d128"])
+        self.assertIn("!! export 실패: d128 c1", output)
+        self.assertIn("!! c9: 시각이 없다", output)
 
 
 if __name__ == "__main__":
