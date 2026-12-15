@@ -160,12 +160,13 @@ class StockReservationSagaIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    @DisplayName("all-or-nothing: 2번째 품목 부족 → 차감 0건 + 원장 FAILED + reserved=false")
+    @DisplayName("all-or-nothing: 2번째 품목 부족 → 앞서 차감한 품목을 같은 트랜잭션에서 되돌림 + 원장 FAILED + reserved=false")
     void reserve_partialShortage_noDecrement() {
+        // productId 오름차순이라 product1 이 먼저 차감되고 product2 에서 0행이 난다(ADR-0051 D3).
         reservationService.reserve(2L, "evt-2",
-                List.of(new ReservedItemPayload(product1, 10), new ReservedItemPayload(product2, 99)));
+                List.of(new ReservedItemPayload(product2, 99), new ReservedItemPayload(product1, 10)));
 
-        assertThat(stockOf(product1)).isEqualTo(100);  // 부분 차감 없음
+        assertThat(stockOf(product1)).isEqualTo(100);  // 되돌려서 부분 차감 없음
         assertThat(stockOf(product2)).isEqualTo(5);
         assertThat(reservationRepository.findByOrderId(2L).orElseThrow().getStatus())
                 .isEqualTo(ReservationStatus.FAILED);
