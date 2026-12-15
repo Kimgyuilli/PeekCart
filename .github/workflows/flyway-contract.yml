@@ -34,7 +34,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '17.0.20'
-          cache: gradle
+      # Gradle 의존성 캐시는 job 마다 키를 따로 둔다(D-130, 이유는 ci.yml test job 주석).
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-flyway-contract-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-flyway-contract-
+            setup-java-${{ runner.os }}-x64-gradle-
       - name: Evidence verifier negative controls
         run: python3 -B scripts/flyway-contract-evidence-test.py
       - name: Ordinary test inventory then isolated Flyway JVM
