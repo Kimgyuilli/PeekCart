@@ -88,3 +88,4 @@ D-131 §4 다. 아래 S0 앞부분은 직전 후보 `cdf3f430`(#286, CI 49540347
 | 16:4x | S5 | 치환 파일 7개 `git restore`(overlay 3개 · base SA/SPC 4개), 추적 파일 변경 0, `k8s/` 에 프로젝트 id 잔여 0. k6 요약 13개의 `setup_data.tokens`(450개씩)를 걷어내고 `tokens_removed` 로 남겼다(`captures.md` §세션 뒤 정리). 기록에 JWT · 자격증명 형태 문자열 0 |
 | 16:51 | S5 | 남은 것: AR `peekcart`, Secret Manager 시크릿 4개, GSA 2개(`peekcart-{gateway,user}-signer`), 프로젝트 기본 방화벽 규칙 4개. 결제 연결은 아직 켜져 있다 |
 | ~16:55 | S5 | 사용자 결정: AR `peekcart` · 시크릿 4개 · GSA 2개를 다음 과금 세션(D-128 P6 + D-129 P8 · P14)까지 남긴다. 다음 세션 S0 에서 존재를 다시 확인한다. 결제 연결 해제는 사용자가 한다 |
+| ~18:00 | S5 | 사용자가 결제 연결을 해제했다(`billingEnabled: false`, 기록 PR #289 머지 뒤). 클러스터는 16:50 에 지워져 그 뒤 과금 자원은 남긴 AR · 시크릿 · GSA 뿐이다 |
