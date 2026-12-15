@@ -64,7 +64,7 @@ jobs:
           python3 - <<'PYTHON'
           import xml.etree.ElementTree as ET
           root = ET.parse('product-service/build/test-results/test/TEST-com.peekcart.product.infrastructure.StockReservationLockBoundaryIntegrationTest.xml').getroot()
-          names = {'concurrentReservations_convergeByOptimisticLock()', '동시 예약은 낙관락으로 수렴한다 — 오버셀링 0, 충돌은 재시도 대상'}
+          names = {'concurrentReservations_queueWithoutConflict()', '동시 예약은 충돌 없이 줄을 선다 — 재고 3 · 주문 5: 예약 3 · 재고 부족 2 · 예외 0 · 음수 0'}
           cases = [case for case in root.findall('testcase') if case.get('classname') == 'com.peekcart.product.infrastructure.StockReservationLockBoundaryIntegrationTest' and case.get('name') in names]
           assert len(cases) == 1 and not any(cases[0].find(tag) is not None for tag in ['skipped', 'failure', 'error']), 'original barrier case missing/skipped/failed'
           assert int(root.get('tests', '0')) > 0 and int(root.get('failures', '0')) == 0 and int(root.get('errors', '0')) == 0, 'invalid barrier suite result'
