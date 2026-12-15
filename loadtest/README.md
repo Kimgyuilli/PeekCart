@@ -27,6 +27,7 @@ loadtest/
 │   ├── d078-s3-export.sh              run 구간 원 시계열 export
 │   ├── d078-capture.py                Grafana annotate·캡처 URL·export
 │   ├── d078-capture-shots.sh          캡처 URL 을 headless Chrome 으로 JPEG 저장 (장당 시간 제한)
+│   ├── d131-stockout.py               재고 소진 run 판정 (판매 수 · 음수 재고 · 재고 부족 거절)
 │   ├── d078-latency.py                사가 왕복·outbox 발행 대기 집계
 │   ├── d078-warmup-check.py           워밍업 수렴 판정
 │   ├── generate-users-csv.sh          users.csv 재생성
@@ -40,6 +41,8 @@ loadtest/
 │   ├── d002bc-reset.sql               run 사이 order 스키마 초기화
 │   ├── d002bc-product-reset.sql       run 사이 product 스키마 초기화
 │   ├── d002bc-verify.sql              재고 정합성 검증
+│   ├── d131-stockout-product.sql      재고 소진 run 원자료 (주문별 예약 원장, product)
+│   ├── d131-stockout-order.sql        재고 소진 run 원자료 (주문별 상태, order)
 │   ├── d078-saga-latency.sql          사가 왕복 지연 원자료 (order)
 │   ├── d078-outbox-latency.sql        outbox 발행 대기 원자료 (order·product)
 │   ├── seed.sql                       Phase 3 모놀리스 시드 (이력)
@@ -146,7 +149,8 @@ python3 scripts/kafka-topic-state-guard.py --services order,product,payment \
 - **워밍업**: 배포·재기동 직후 같은 시나리오의 워밍업 run 을 먼저 돌리고 버린다(D-106 ⑪). 횟수는 세션 계획에 미리 적고 사후에 골라 버리지 않는다. 수렴은 `d078-warmup-check.py <직전 run.json> <이번 run.json>` 이 주문 수락 건수 변화율(기본 5% 이내)로 판정하며, run 사이에 order·product 재시작이 있었으면 수렴으로 보지 않는다.
 - **부하 판정**: 목표 부하가 들어간 run 만 표본으로 쓴다(D-106 ⑤). `d002bc-contention.js` 는 `dropped_iterations` 가 목표 반복 수(RPS × DUR)의 1% 를 넘으면 exit 99 를 내고 요약 첫 줄에 `부하 판정: 무효` 를 찍는다. 그 run 은 버리고 초기화 뒤 다시 돌린다(재시도 상한은 세션 계획).
 - **USERS**: RPS × 반복 p95 × 1.5 를 50 단위로 올린 값이다. 반복 p95 는 워밍업이 끝난 run 의 k6 `iteration_duration` p95 이고, 요약이 run 마다 이 산식의 값을 찍는다. RPS 170 이면 450 이다. 사용자 시드와 `users.csv` 를 같은 수로 맞추고 `setupTimeout` 은 USERS 초다.
-- **run 사이 초기화**: order·product 스키마를 초기화한다.
+- **run 사이 초기화**: order·product 스키마를 초기화한다. 초기 재고는 100,000 이고, 다른 값이 필요하면 같은 세션에서 먼저
+  `SET @stock = <값>;` 을 보내고 검증(`d002bc-verify.sql`)에도 `SET @initial_stock = <값>;` 을 보낸다.
 
 ```bash
 kubectl -n peekcart exec -i deploy/mysql -- mysql -upeekcart_order   -ppeekcart_order   peekcart_order   < loadtest/sql/d002bc-reset.sql
@@ -194,6 +198,11 @@ SESSION_DIR=loadtest/reports/<날짜> CONFIG=c0 RUN=r1 MODE=contend GW_IP=<gatew
 MySQL 계정(Pod IP)별 문장 수·서버·잠금 시간과 redo·binlog sync(`<run>-ps.tsv`), run 전과 부하 중 Pod 에서 MySQL·Kafka
 Service 까지 TCP 연결 시간(`<run>-rtt.tsv`)이다. 판정은 `d128-judge.py <run 접두사>...` 가 하고(`docs/plans/D-128.md` §4),
 run 구간 시계열은 `d078-s3-export.sh` 에 `D128=1` 을 주면 커밋 지연·노드·MySQL CPU 를 함께 내보낸다. export 의 종료 코드는 실패 수다.
+
+재고 소진 run(D-131)은 `STOCK=<초기 재고>` 를 준다. 부하 전에 전 상품 재고를 그 값으로 초기화하고(결과가 다르면 부하 없이 exit 4),
+정합성 검증에 같은 값을 넘기고, 초기화 전에 주문별 예약 원장과 주문 상태(`<run>-stockout-product.tsv` · `<run>-stockout-order.tsv`)를
+남긴 뒤 `d131-stockout.py` 판정을 `<run>-stockout.txt` 에 찍는다(`docs/plans/D-131.md` §3). 판정 결과는 run 종료 코드에 넣지 않는다.
+run 끝 초기화는 기본 재고로 되돌린다.
 
 대조군(spread)을 상품 10개로 돌린 2026-10-24 세션은 대조군의 전달 실패가 경합 run 보다 많았다(D-106 ⑦). `order.created` 의 키가 주문 id 라 같은 상품의 주문도 세 파티션에 흩어지고, product replica 셋이 같은 상품 행에 동시에 쓸 수 있다. 그래서 대조군은 상품 1,000개를 쓴다.
 

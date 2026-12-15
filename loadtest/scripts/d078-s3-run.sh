@@ -13,7 +13,9 @@
 #       MIN_FREE_MIB(run 을 시작할 MySQL·Kafka 데이터 볼륨 최소 여유 MiB, 기본 1024),
 #       J4=1(docs/plans/D-124.md §3.2 의 J4 원자료를 $P-j4.tsv 에 남긴다), J4_DELAY(k6 setup 길이 초, 기본 125 = USERS 450),
 #       MYSQL_SAMPLE=1(d078-mysql-sampler.sh 를 k6 와 같이 띄워 부하 구간 MySQL 표본을 $P-mysql-sample.txt 에 남긴다),
-#       RTT_AFTER(부하 중 왕복 표본을 setup 끝에서 몇 초 뒤에 잴지, 기본 30)
+#       RTT_AFTER(부하 중 왕복 표본을 setup 끝에서 몇 초 뒤에 잴지, 기본 30),
+#       STOCK(재고 소진 run, docs/plans/D-131.md. 주면 부하 전에 전 상품 재고를 이 값으로 초기화하고, 정합성 검증에 같은 값을
+#       넘기고, 주문별 원자료 $P-stockout-{product,order}.tsv 와 판정 $P-stockout.txt 를 남긴다. run 끝 초기화는 기본값으로 되돌린다)
 #
 # 순서: 디스크 여유 확인 -> product·order·payment Pod 원값(전, 리스너 타이머 포함) · CPU · DB 계정별 원값 · 왕복 표본
 #       -> k6 (loadgen, 파티션별 lag 5초 표본은 배수 끝까지, 부하 중 왕복 표본) -> 배수(outbox PENDING 0 그리고 전 group lag 0, 2초 간격)
@@ -43,6 +45,11 @@ J4="${J4:-0}"
 J4_DELAY="${J4_DELAY:-125}"
 MYSQL_SAMPLE="${MYSQL_SAMPLE:-0}"
 RTT_AFTER="${RTT_AFTER:-30}"
+STOCK="${STOCK:-}"
+case "$STOCK" in
+  '') ;;
+  0*|*[!0-9]*) echo "STOCK 은 양의 정수여야 한다: $STOCK" >&2; exit 1 ;;
+esac
 case "$SESSION_DIR" in /*) BASE="$SESSION_DIR" ;; *) BASE="$ROOT/$SESSION_DIR" ;; esac
 OUT="$BASE/s3/$CONFIG"
 case "$RUN" in w*) OUT="$OUT/warmup" ;; esac
@@ -52,6 +59,7 @@ K6_CMD="cd /tmp && k6 run --summary-export=${REMOTE_SUMMARY} -e GW=http://${GW_I
 if [ "${DRY_RUN:-0}" = 1 ]; then
   printf 'OUT=%s\n%s\n' "$P" "$K6_CMD"
   [ "$J4" = 1 ] && printf 'J4 스냅샷 -> %s-j4.tsv: load_start(t0+%ss) load_end(t1) alone_start(t1+5s) full(t_full)\n' "$P" "$J4_DELAY"
+  [ -n "$STOCK" ] && printf '재고 소진 run: 부하 전 재고 %s -> %s-stockout.txt\n' "$STOCK" "$P"
   exit 0
 fi
 mkdir -p "$OUT"
@@ -62,7 +70,15 @@ GRAFANA_AUTH=admin:admin
 limited() { perl -e 'alarm shift; exec @ARGV' "$CALL_TIMEOUT" "$@"; }
 ssh_lg() { gcloud compute ssh "$LOADGEN" --zone "$ZONE" --tunnel-through-iap --quiet --command "$1"; }
 q() { local db="$1"; shift; limited kubectl -n "$NS" exec -i deploy/mysql -- mysql -N -B -u"$db" -p"$db" "$db" -e "$*" 2>/dev/null; }
-sql_file() { local db="$1" f="$2" flags="${3:-}"; limited kubectl -n "$NS" exec -i deploy/mysql -- mysql $flags -u"$db" -p"$db" "$db" < "$f" 2>/dev/null; }
+# 네 번째 인자는 파일보다 먼저 같은 세션에 보낼 문장이다. SQL 파일의 사용자 변수(@stock · @initial_stock)를 여기서 정한다.
+sql_file() {
+  local db="$1" f="$2" flags="${3:-}" pre="${4:-}"
+  { [ -z "$pre" ] || printf '%s\n' "$pre"; cat "$f"; } \
+    | limited kubectl -n "$NS" exec -i deploy/mysql -- mysql $flags -u"$db" -p"$db" "$db" 2>/dev/null
+}
+# 재고 소진 run(STOCK)이면 검증 · 원자료 SQL 에 넘길 초기 재고. 없으면 SQL 기본값(100,000)이다.
+STOCK_VAR=""
+[ -n "$STOCK" ] && STOCK_VAR="SET @initial_stock = ${STOCK};"
 
 prom_snapshot() {
   : > "$1"
@@ -247,6 +263,16 @@ if [ -n "$low" ]; then
   echo "  !! 데이터 볼륨 여유가 ${MIN_FREE_MIB}MiB 미만이거나 읽지 못했다: ${low}(부하를 걸지 않고 멈춘다)"
   exit 5
 fi
+# 재고 소진 run(D-131): 직전 run 끝 초기화가 기본값으로 되돌렸으므로 부하 전에 STOCK 으로 다시 초기화한다.
+# 결과의 최소 재고가 STOCK 이 아니면 부하를 걸지 않는다. 다른 재고로 돈 run 은 판정 기준과 맞지 않는다.
+if [ -n "$STOCK" ]; then
+  start_stock=$(sql_file peekcart_product loadtest/sql/d002bc-product-reset.sql -N "SET @stock = ${STOCK};" | tee "$P-stock-start.txt" \
+    | awk -F'\t' 'NF == 3 { print $2 }')
+  if [ "$start_stock" != "$STOCK" ]; then
+    echo "  !! 부하 전 재고 설정 실패: 최소 재고 '${start_stock:-?}' ≠ STOCK ${STOCK}(부하를 걸지 않고 멈춘다)"
+    exit 4
+  fi
+fi
 : > "$P-pods.txt"
 pods_record before
 prom_snapshot "$P-prom-before.tsv"
@@ -374,7 +400,14 @@ sql_file peekcart_product loadtest/sql/d078-outbox-latency.sql -B > "$P-outbox-p
   echo "## dlq product by exception_message"
   q peekcart_product "SELECT REGEXP_REPLACE(REPLACE(LEFT(COALESCE(exception_message, '-'), 300), '\n', ' '), '[0-9]+', '#'), COUNT(*) FROM dead_letter_records GROUP BY 1 ORDER BY 2 DESC, 1"
 } > "$P-counts.txt"
-sql_file peekcart_product loadtest/sql/d002bc-verify.sql > "$P-verify.txt"
+sql_file peekcart_product loadtest/sql/d002bc-verify.sql "" "$STOCK_VAR" > "$P-verify.txt"
+# 재고 소진 run(D-131): 초기화가 지우기 전에 주문별 원장 · 주문 상태를 남기고 판정한다. 판정 실패는 run 종료 코드에 넣지 않는다.
+if [ -n "$STOCK" ]; then
+  sql_file peekcart_product loadtest/sql/d131-stockout-product.sql -N "$STOCK_VAR" > "$P-stockout-product.tsv"
+  sql_file peekcart_order loadtest/sql/d131-stockout-order.sql -N > "$P-stockout-order.tsv"
+  python3 -B loadtest/scripts/d131-stockout.py "$P" > "$P-stockout.txt"
+  echo "exit $?" >> "$P-stockout.txt"
+fi
 
 reset_rc=0
 { sql_file peekcart_order loadtest/sql/d002bc-reset.sql || reset_rc=$?
@@ -394,6 +427,7 @@ fi
 
 echo "--- 건수 ---"; cat "$P-counts.txt"
 echo "--- 정합성 ---"; cat "$P-verify.txt"
+[ -n "$STOCK" ] && { echo "--- 재고 소진 판정 ---"; cat "$P-stockout.txt"; }
 echo "--- 차분 ---"; cat "$P-prom-delta.tsv"
 echo "--- 디스크 ---"; cat "$P-disk.tsv"
 echo "=== S3 $CONFIG $RUN 끝 $(date -u +%FT%TZ) ==="

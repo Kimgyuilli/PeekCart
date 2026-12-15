@@ -8,9 +8,10 @@
 -- 적용: kubectl -n peekcart exec -i deploy/mysql -- \
 --         mysql -upeekcart_product -ppeekcart_product peekcart_product < d002bc-verify.sql
 --
--- @initial_stock 은 run 직전 d002bc-product-reset.sql 이 넣은 값과 같아야 한다.
+-- @initial_stock 은 run 직전 d002bc-product-reset.sql 이 넣은 값과 같아야 한다. 호출자가 같은 세션에서 먼저
+-- `SET @initial_stock = <값>;` 을 보내 정한다. 보내지 않으면 100,000 이다(D-131).
 
-SET @initial_stock = 100000;
+SET @initial_stock = COALESCE(@initial_stock, 100000);
 
 -- 1. 음수 재고 — 0 이 아니면 그 자체로 오버셀링이다.
 SELECT COUNT(*) AS negative_stock_rows FROM inventories WHERE stock < 0;
