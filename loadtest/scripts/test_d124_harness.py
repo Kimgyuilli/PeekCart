@@ -102,7 +102,19 @@ STUB = textwrap.dedent(r'''
                   "g2 order.created 1 - 0 - - - -")
         elif "mysql" in args:
             sql = args[-1] if "-e" in args else sys.stdin.read()
-            if "by_account_by_event_name" in sql:
+            # 초기화 · 검증 · 재고 소진 SQL 은 파일 앞에 붙은 사용자 변수를 남긴다(D-131). 없으면 '-'.
+            tags = (("UPDATE inventories SET stock = @stock", "reset-product"), ("DELETE FROM order_items", "reset-order"),
+                    ("negative_stock_rows", "verify"), ("'inv_summary'", "stockout-product"), ("SELECT 'ord'", "stockout-order"))
+            tag = next((t for key, t in tags if key in sql), None)
+            if tag:
+                pre = [l.replace(" ", "") for l in sql.splitlines() if l.startswith("SET @") and "COALESCE" not in l]
+                log(f"sql:{tag}:{pre[0] if pre else '-'}")
+            if tag == "reset-product":
+                stock = os.environ.get("STUB_START_STOCK") or (pre[0].split("=")[1].rstrip(";") if pre else "100000")
+                print(f"1000\t{stock}\t0")
+            elif tag in ("stockout-product", "stockout-order"):
+                print(read(tag + ".txt", "0"), end="")
+            elif "by_account_by_event_name" in sql:
                 print(read("ps-account.txt"), end="")
             elif "performance_schema" in sql and "peekcart_product" in sql:
                 print(read("select.txt"), end="")
@@ -451,6 +463,57 @@ class S3RunTest(unittest.TestCase):
         rc, output = self.s3(J4_DELAY="30", STUB_K6_SECONDS="0")
         self.assertEqual(rc, 0, output)
         self.assertEqual([r["stage"] for r in self.j4_rows()], ["load_end", "alone_start", "full"])
+
+    def stockout_scene(self):
+        # 초기 재고 3, 주문 5건: 1~3 판매, 4~5 재고 부족 거절(docs/plans/D-131.md §3.2).
+        self.h.put("stockout-product.txt", "initial\t3\ninv_summary\t10\t0\ninv\t7\t0\n"
+                   + "".join(f"res\t{i}\tRESERVED\t7\t1\n" for i in (1, 2, 3))
+                   + "".join(f"res\t{i}\tFAILED\t7\t1\n" for i in (4, 5)))
+        self.h.put("stockout-order.txt", "".join(f"ord\t{i}\tPENDING\t1\n" for i in (1, 2, 3))
+                   + "".join(f"ord\t{i}\tCANCELLED\t0\n" for i in (4, 5)))
+
+    def test_stockout_run_sets_stock_before_load_and_judges(self):
+        self.stockout_scene()
+        rc, output = self.s3(J4="0", RUN="x1", STOCK="3")
+        self.assertEqual(rc, 0, output)
+        calls = self.h.calls()
+        sql = [c for c in calls if c.startswith("sql:")]
+        self.assertEqual(sql, ["sql:reset-product:SET@stock=3;", "sql:verify:SET@initial_stock=3;",
+                               "sql:stockout-product:SET@initial_stock=3;", "sql:stockout-order:-",
+                               "sql:reset-order:-", "sql:reset-product:-"])
+        self.assertLess(calls.index("sql:reset-product:SET@stock=3;"), calls.index("k6"))
+        self.assertLess(calls.index("k6"), calls.index("sql:verify:SET@initial_stock=3;"))
+        self.assertEqual((self.h.out / "s3/c0/x1-stock-start.txt").read_text(), "1000\t3\t0\n")
+        verdict = (self.h.out / "s3/c0/x1-stockout.txt").read_text()
+        self.assertIn("판정: 위반 없음", verdict)
+        self.assertTrue(verdict.endswith("exit 0\n"), verdict)
+        self.assertIn("--- 재고 소진 판정 ---", output)
+
+    def test_without_stock_no_stockout_and_no_variables(self):
+        rc, output = self.s3(J4="0")
+        self.assertEqual(rc, 0, output)
+        self.assertEqual([c for c in self.h.calls() if c.startswith("sql:")],
+                         ["sql:verify:-", "sql:reset-order:-", "sql:reset-product:-"])
+        self.assertEqual(sorted(p.name for p in (self.h.out / "s3/c0").glob("c1-stock*")), [])
+        self.assertNotIn("재고 소진 판정", output)
+
+    def test_stock_start_mismatch_aborts_before_load(self):
+        rc, output = self.s3(J4="0", RUN="x1", STOCK="3", STUB_START_STOCK="100000")
+        self.assertEqual(rc, 4, output)
+        self.assertNotIn("k6", self.h.calls())
+        self.assertIn("부하 전 재고 설정 실패: 최소 재고 '100000' ≠ STOCK 3", output)
+
+    def test_invalid_stock_is_rejected(self):
+        for value in ("abc", "0", "-5", "1e3"):
+            rc, output = self.s3(J4="0", STOCK=value)
+            self.assertEqual(rc, 1, (value, output))
+            self.assertIn("STOCK 은 양의 정수여야 한다", output)
+        self.assertEqual(self.h.calls(), [])
+
+    def test_dry_run_prints_stockout(self):
+        rc, output = self.s3(DRY_RUN="1", RUN="x1", STOCK="1000")
+        self.assertEqual(rc, 0)
+        self.assertIn("재고 소진 run: 부하 전 재고 1000 ->", output)
 
     def test_without_j4_no_j4_file(self):
         rc, output = self.s3(J4="0")
