@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -144,15 +145,19 @@ public class PaymentRefundService {
     }
 
     /**
-     * T1(dispatcher) — <b>신규 요청만</b> claim 한다. lease 만료 claim 은 "PG 를 불렀는지 모르는"
-     * 상태라 조회가 선행돼야 하므로 여기서 잡지 않는다(ADR-0018 D3 a/b).
+     * T1(dispatcher) — 다음 <b>신규 요청</b> 1건을 claim 한다 (ADR-0050). 다른 작업자가 잠근 행은 건너뛴다.
+     * lease 만료 claim 은 "PG 를 불렀는지 모르는" 상태라 조회가 선행돼야 하므로 여기서 잡지 않는다(ADR-0018 D3 a/b).
+     *
+     * <p>READ COMMITTED 다. REPEATABLE READ 의 범위 잠금 조회는 gap lock 으로 신규 요청 INSERT 를 막는다(D-129 실측,
+     * 승인 claim 과 같은 이유).
      */
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public Optional<PaymentRefund> claimRequested(Long orderId) {
-        if (refundRepository.claimRequested(orderId, LocalDateTime.now()) == 0) {
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
+    public Optional<PaymentRefund> claimNextRequested() {
+        Optional<Long> next = refundRepository.lockNextRequested();
+        if (next.isEmpty() || refundRepository.claimRequested(next.get(), LocalDateTime.now()) == 0) {
             return Optional.empty();
         }
-        return refundRepository.findByOrderId(orderId);
+        return refundRepository.findByOrderId(next.get());
     }
 
     /** T1(reconciliation) — lease 만료 CLAIMED · UNRESOLVED 를 claim 한다. */
@@ -216,10 +221,6 @@ public class PaymentRefundService {
         refund.resolveManually(resolvedBy, reason);
         publishResult(refund, RefundResult.FAILED);
         log.warn("환불 수동 종결 — orderId={}, by={}, reason={}", orderId, resolvedBy, reason);
-    }
-
-    public List<Long> findRequested() {
-        return refundRepository.findRequested(properties.getBatchSize());
     }
 
     public List<Long> findReconcileCandidates() {
