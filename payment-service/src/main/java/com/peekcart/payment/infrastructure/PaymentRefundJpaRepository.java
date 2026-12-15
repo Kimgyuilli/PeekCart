@@ -72,14 +72,18 @@ public interface PaymentRefundJpaRepository extends JpaRepository<PaymentRefund,
                           @Param("staleBefore") LocalDateTime staleBefore,
                           @Param("now") LocalDateTime now);
 
-    /** dispatcher 후보 — 신규 요청만. */
+    /**
+     * dispatcher 가 다음 신규 요청 1건을 잠근다 (ADR-0050). 다른 작업자가 잠근 행은 기다리지 않고 건너뛴다.
+     * {@code (status, requested_at)} 범위를 앞에서부터 읽는다.
+     */
     @Query(value = """
             SELECT order_id FROM payment_refunds
              WHERE status = 'REQUESTED'
              ORDER BY requested_at
-             LIMIT :limit
+             LIMIT 1
+             FOR UPDATE SKIP LOCKED
             """, nativeQuery = true)
-    List<Long> findRequested(@Param("limit") int limit);
+    Optional<Long> lockNextRequested();
 
     /**
      * reconciliation 후보 — lease 만료 CLAIMED + UNRESOLVED.

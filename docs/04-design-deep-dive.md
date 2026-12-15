@@ -569,7 +569,7 @@ Phase 1~3 의 단계별 측정 환경 서술 원문은 [Layer 1 이력 아카이
 
 접수는 `WAITING_STOCK` 원장과 `payment.requested`를 커밋한다. Product는 미만료 `RESERVED → APPROVAL_HELD` CAS와 허가 회신을 같은 트랜잭션에서 기록한다. Payment는 회신을 `READY`로 반영하고, dispatcher가 deadline·취소 여부를 검사하여 `CLAIMED`를 커밋한 뒤 PG를 한 번 호출한다. crash/결과 불명은 기존 조회 전용 reconciliation으로 확정한다.
 
-dispatcher는 행 claim으로 조정하는 작업 큐다(see ADR-0050). 인스턴스마다 작업자 N개(`app.payment.approval.dispatch-concurrency`, 기본 4)가 각자 `FOR UPDATE SKIP LOCKED`로 다음 후보 1건을 잠가 claim하고, 트랜잭션 밖에서 PG를 부른 뒤 확정한다. 다른 작업자나 회신 consumer가 잠근 행은 건너뛰므로 느린 PG 호출 하나는 작업자 하나만 붙잡는다. claim 트랜잭션은 READ COMMITTED라 gap lock으로 회신 전이와 신규 접수를 막지 않는다. ShedLock을 쓰지 않으며, 종료 시 새 claim을 멈추고 진행 중 호출을 종료 유예 안에서 마무리한다.
+dispatcher는 행 claim으로 조정하는 작업 큐다(see ADR-0050). 인스턴스마다 작업자 N개(`app.payment.approval.dispatch-concurrency`, 기본 4)가 각자 `FOR UPDATE SKIP LOCKED`로 다음 후보 1건을 잠가 claim하고, 트랜잭션 밖에서 PG를 부른 뒤 확정한다. 다른 작업자나 회신 consumer가 잠근 행은 건너뛰므로 느린 PG 호출 하나는 작업자 하나만 붙잡는다. claim 트랜잭션은 READ COMMITTED라 gap lock으로 회신 전이와 신규 접수를 막지 않는다. ShedLock을 쓰지 않으며, 종료 시 새 claim을 멈추고 진행 중 호출을 종료 유예 안에서 마무리한다. 환불 dispatcher도 같은 작업 큐다(`app.refund.dispatch-concurrency`, 기본 2). PG 타임아웃은 `toss.payments.timeout`이 소유하고, `PgTimeBudget`이 실행기의 호출 구성대로 최악 시간을 세어 환불 claim lease와 환불·승인 reconciliation의 ShedLock 잠금이 그보다 긴지 부팅 시 검증한다.
 
 일반 취소/lease sweeper는 RESERVED만 회수한다. HELD는 확정된 `payment.failed` 또는 성공 환불에서 해제한다. `payment.completed`는 HELD를 CONFIRMED로 확정하며, 새 fence를 거친 CONFIRMED도 성공 환불이면 한 번 복구된다. legacy CONFIRMED는 이 복구 대상에서 제외한다. 환불 성공과 completed가 역전돼도 재고를 다시 잡지 않는다. 미확정 승인/실패 환불을 시간만으로 풀지 않는다.
 

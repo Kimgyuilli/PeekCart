@@ -103,8 +103,8 @@ class RefundLedgerIntegrationTest extends AbstractIntegrationTest {
         ExecutorService pool = Executors.newFixedThreadPool(2);
         try {
             List<Future<?>> futures = List.of(
-                    pool.submit(() -> attemptClaim(payment.getOrderId(), barrier, claimWinners)),
-                    pool.submit(() -> attemptClaim(payment.getOrderId(), barrier, claimWinners)));
+                    pool.submit(() -> attemptClaim(barrier, claimWinners)),
+                    pool.submit(() -> attemptClaim(barrier, claimWinners)));
             for (Future<?> future : futures) {
                 future.get(20, TimeUnit.SECONDS);
             }
@@ -121,7 +121,7 @@ class RefundLedgerIntegrationTest extends AbstractIntegrationTest {
     void succeed_commitsLedgerPaymentAndOutboxTogether() throws Exception {
         Payment payment = seedApprovedPayment(1003L);
         refundService.requestRefund(payment, "PAID_BUT_CANCELLED");
-        refundService.claimRequested(payment.getOrderId());
+        refundService.claimNextRequested();
 
         refundService.finalizeOutcome(payment.getOrderId(), generationOf(payment.getOrderId()), RefundOutcome.succeeded("{\"status\":\"CANCELED\"}"), 1);
 
@@ -138,7 +138,7 @@ class RefundLedgerIntegrationTest extends AbstractIntegrationTest {
     void permanentFailure_publishesFailedAndKeepsApproved() {
         Payment payment = seedApprovedPayment(1004L);
         refundService.requestRefund(payment, "PAID_BUT_CANCELLED");
-        refundService.claimRequested(payment.getOrderId());
+        refundService.claimNextRequested();
 
         refundService.finalizeOutcome(payment.getOrderId(), generationOf(payment.getOrderId()),
                 RefundOutcome.failed("NOT_CANCELABLE_PAYMENT", "{}"), 1);
@@ -154,7 +154,7 @@ class RefundLedgerIntegrationTest extends AbstractIntegrationTest {
     void unresolved_doesNotPublish() {
         Payment payment = seedApprovedPayment(1005L);
         refundService.requestRefund(payment, "PAID_BUT_CANCELLED");
-        refundService.claimRequested(payment.getOrderId());
+        refundService.claimNextRequested();
 
         refundService.finalizeOutcome(payment.getOrderId(), generationOf(payment.getOrderId()), RefundOutcome.unresolved("timeout"), 3);
 
@@ -167,7 +167,7 @@ class RefundLedgerIntegrationTest extends AbstractIntegrationTest {
     void processingConflict_keepsLedgerRecoverableUntilQueryConfirms() throws Exception {
         Payment payment = seedApprovedPayment(1012L);
         refundService.requestRefund(payment, "PAID_BUT_CANCELLED");
-        PaymentRefund claimed = refundService.claimRequested(payment.getOrderId()).orElseThrow();
+        PaymentRefund claimed = refundService.claimNextRequested().orElseThrow();
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
         String paymentUrl = "http://pg.test/v1/payments/" + payment.getPaymentKey();
@@ -222,15 +222,14 @@ class RefundLedgerIntegrationTest extends AbstractIntegrationTest {
     void staleClaim_goesToReconciliationNotDispatcher() {
         Payment payment = seedApprovedPayment(1006L);
         refundService.requestRefund(payment, "PAID_BUT_CANCELLED");
-        refundService.claimRequested(payment.getOrderId());
+        refundService.claimNextRequested();
         assertThat(currentStatus(payment.getOrderId())).isEqualTo(RefundStatus.CLAIMED);
 
         ageClaim(payment.getOrderId(), LocalDateTime.now().minusHours(1));
 
         // dispatcher 는 REQUESTED 만 본다 — 여기에 잡히면 조회 없이 재호출하게 된다(ADR-0018 D3 a/b 위반)
-        assertThat(refundService.findRequested()).doesNotContain(payment.getOrderId());
+        assertThat(refundService.claimNextRequested()).isEmpty();
         assertThat(refundService.findReconcileCandidates()).contains(payment.getOrderId());
-        assertThat(refundService.claimRequested(payment.getOrderId())).isEmpty();
         assertThat(refundService.claimForReconcile(payment.getOrderId())).isPresent();
     }
 
@@ -239,7 +238,7 @@ class RefundLedgerIntegrationTest extends AbstractIntegrationTest {
     void staleGeneration_finalizeIsIgnored() {
         Payment payment = seedApprovedPayment(1008L);
         refundService.requestRefund(payment, "PAID_BUT_CANCELLED");
-        long oldGeneration = refundService.claimRequested(payment.getOrderId()).orElseThrow().getGeneration();
+        long oldGeneration = refundService.claimNextRequested().orElseThrow().getGeneration();
 
         // 다른 인스턴스가 lease 만료 후 소유권을 가져간다
         ageClaim(payment.getOrderId(), LocalDateTime.now().minusHours(1));
@@ -277,7 +276,7 @@ class RefundLedgerIntegrationTest extends AbstractIntegrationTest {
     void reconcileClaim_movesUnresolvedToClaimed() {
         Payment payment = seedApprovedPayment(1010L);
         refundService.requestRefund(payment, "PAID_BUT_CANCELLED");
-        refundService.claimRequested(payment.getOrderId());
+        refundService.claimNextRequested();
         refundService.finalizeOutcome(payment.getOrderId(), generationOf(payment.getOrderId()),
                 RefundOutcome.unresolved("timeout"), 3);
         ageClaim(payment.getOrderId(), LocalDateTime.now().minusHours(1));
@@ -296,7 +295,7 @@ class RefundLedgerIntegrationTest extends AbstractIntegrationTest {
     void attempts_areAccumulated() {
         Payment payment = seedApprovedPayment(1011L);
         refundService.requestRefund(payment, "PAID_BUT_CANCELLED");
-        refundService.claimRequested(payment.getOrderId());
+        refundService.claimNextRequested();
         refundService.finalizeOutcome(payment.getOrderId(), generationOf(payment.getOrderId()),
                 RefundOutcome.unresolved("timeout"), 3);
         assertThat(refundService.find(payment.getOrderId()).orElseThrow().getAttempts()).isEqualTo(3);
@@ -314,7 +313,7 @@ class RefundLedgerIntegrationTest extends AbstractIntegrationTest {
     void manualResolution_onlyUnresolvedOverLimit() {
         Payment payment = seedApprovedPayment(1007L);
         refundService.requestRefund(payment, "PAID_BUT_CANCELLED");
-        refundService.claimRequested(payment.getOrderId());
+        refundService.claimNextRequested();
 
         // 진행 중(CLAIMED)인 건을 닫으면 실제로 성공한 환불을 실패로 회신할 수 있다
         assertThat(catchThrowable(() -> refundService.resolveManually(payment.getOrderId(), "ops", "사유")))
@@ -361,10 +360,10 @@ class RefundLedgerIntegrationTest extends AbstractIntegrationTest {
         }
     }
 
-    private void attemptClaim(Long orderId, CyclicBarrier barrier, AtomicInteger winners) {
+    private void attemptClaim(CyclicBarrier barrier, AtomicInteger winners) {
         try {
             barrier.await(10, TimeUnit.SECONDS);
-            if (refundService.claimRequested(orderId).isPresent()) {
+            if (refundService.claimNextRequested().isPresent()) {
                 winners.incrementAndGet();
             }
         } catch (Exception e) {

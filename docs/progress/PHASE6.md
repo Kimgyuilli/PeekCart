@@ -385,3 +385,16 @@ ShedLock 실행 하나 안에서 승인 후보를 순차 처리하던 dispatcher
 미충족과 범위 밖:
 - N 기본값 4 는 GKE 세션의 S0 실측으로 다시 확인한다. 실제 Toss 의 동시 호출 한도는 확인하지 않았다.
 - 환불 dispatcher 와 승인 reconciliation 잠금 시간은 PR-C 다.
+
+## 2026-12-15 — 환불 dispatch 작업 큐 전환과 PG 시간 예산 검증 (D-129 PR-C)
+
+[PR283](https://github.com/Kimgyuilli/PeekCart/pull/283) · 계획 `D-129` · ADR-0050 Update Log · ADR-0018 부분 대체(D3 의 ShedLock dispatcher).
+PR-B 와 같은 결함이 남은 두 곳을 고쳤다. 환불 dispatcher 는 승인과 같은 행 claim 작업 큐(작업자 기본 2)가 됐고, 작업자 수명 코드는 `DispatchWorkers` 로 묶었다.
+
+- PG 타임아웃 소유를 `app.refund.pg-timeout` 에서 `toss.payments.timeout` 으로 옮겼다. `PgTimeBudget` 이 실행기의 호출 구성대로 최악 시간을 세고 환불 claim lease 와 환불 · 승인 reconciliation 의 ShedLock 잠금을 부팅 시 검증한다.
+- 예전 환불 검증식이 빠뜨린 "이미 취소됨" 뒤 조회와 reconcile 선행 조회를 넣었다(reconcile 1건 최악 66초에서 106초). 기본값은 그대로 통과한다.
+- 승인 reconciliation 은 잠금 10분을 유지하고 배치 수를 5에서 1로 줄였다(최악 2,000초에서 400초). 잠금을 늘리면 Pod 가 죽었을 때 확정이 그만큼 멈춘다.
+- 검증: 환불 작업 큐 통합 테스트 5개와 시간 예산 시험 5개, 주입 4개(작업자 1개, SKIP LOCKED 제거, 승인 잠금 검증 제거, 옛 키 복원)가 각각 실패하는 것을 확인했다. 전체 1559 테스트 0 실패.
+
+미충족과 범위 밖:
+- 환불 작업자 수 2 는 실측하지 않았다. GKE 세션(P8 · P14 · P15)은 D-128 해결 뒤다.

@@ -249,7 +249,7 @@ class CompensationRequestConsumerIntegrationTest extends AbstractIntegrationTest
     void lateRequestOnResolvedRefund_republishesReply() {
         Payment payment = seedApprovedPayment(2011L);
         refundService.requestRefund(payment, "PAID_BUT_CANCELLED");
-        refundService.claimRequested(2011L);
+        refundService.claimNextRequested().orElseThrow();
         refundService.finalizeOutcome(2011L, generationOf(2011L),
                 RefundOutcome.succeeded("{\"status\":\"CANCELED\"}"), 1);
         assertThat(findRefundedOutbox(2011L)).hasSize(1);

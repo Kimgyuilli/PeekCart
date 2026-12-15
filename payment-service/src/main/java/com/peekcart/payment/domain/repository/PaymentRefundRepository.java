@@ -32,8 +32,8 @@ public interface PaymentRefundRepository {
     /** 확정 대상 claim (lease 만료 CLAIMED · UNRESOLVED, generation 증가). @return 1 = 획득 */
     int claimForReconcile(Long orderId, LocalDateTime staleBefore, LocalDateTime now);
 
-    /** dispatcher 후보 — 신규 요청만. */
-    List<Long> findRequested(int limit);
+    /** dispatcher 가 다음 신규 요청 1건을 잠근다 (ADR-0050). 다른 트랜잭션이 잠근 행은 건너뛴다. 호출자 트랜잭션 안에서만 의미가 있다. */
+    Optional<Long> lockNextRequested();
 
     /** reconciliation 후보 — lease 만료 CLAIMED + UNRESOLVED. */
     List<Long> findReconcileCandidates(LocalDateTime staleBefore, int limit);

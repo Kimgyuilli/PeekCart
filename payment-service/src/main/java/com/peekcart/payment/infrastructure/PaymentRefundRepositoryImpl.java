@@ -33,8 +33,8 @@ public class PaymentRefundRepositoryImpl implements PaymentRefundRepository {
     }
 
     @Override
-    public List<Long> findRequested(int limit) {
-        return jpaRepository.findRequested(limit);
+    public Optional<Long> lockNextRequested() {
+        return jpaRepository.lockNextRequested();
     }
 
     @Override

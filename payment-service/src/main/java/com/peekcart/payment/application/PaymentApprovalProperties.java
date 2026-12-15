@@ -43,8 +43,8 @@ public class PaymentApprovalProperties {
          * <p><b>환불의 {@code claim-lease} 와 달리 안전 불변식이 아니다.</b> 환불은 lease 를 짧게 잡으면
          * 살아있는 claim 이 회수돼 <b>같은 결제에 취소를 두 번 시도</b>하지만, 승인 reconciliation 은
          * 조회만 하고 재호출하지 않으므로(ADR-0023 D5) 조기 회수의 최악은 <b>불필요한 조회 1회</b>다.
-         * 그래서 PG 타임아웃과의 관계를 부팅 시 강제하지 않는다 — 강제하려면 {@code app.refund.pg-timeout}
-         * 을 여기에 복제해야 하고, 그 복제가 드리프트하면 검증 자체가 거짓이 된다.
+         * 그래서 PG 타임아웃과의 관계를 부팅 시 강제하지 않는다. reconciliation 잠금 시간과 1회 실행 예산의 관계는
+         * PG 타임아웃을 소유한 쪽의 {@code PgTimeBudget} 이 검증한다(ADR-0050).
          */
         @NotNull
         private Duration claimLease;
@@ -72,7 +72,7 @@ public class PaymentApprovalProperties {
         @Min(1000)
         private long reconcileIntervalMs;
 
-        /** ShedLock lockAtMostFor. 한 배치의 최악 실행 시간보다 길어야 다중 인스턴스 겹침이 없다. */
+        /** reconciliation ShedLock lockAtMostFor. 1회 실행 최악 시간보다 길어야 한다(PgTimeBudget 이 부팅 시 검증). */
         @NotNull
         private Duration lockAtMostFor;
 
