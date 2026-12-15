@@ -88,9 +88,12 @@ app:
     # 않으므로(D5) 조기 회수의 최악은 불필요한 조회 1회다. 부팅 검증은 unresolved-limit > claim-lease
     # 하나만 강제한다(최초 조회 회수 전에 운영 인수를 요구하지 않도록 한다).
     approval:
-      claim-lease: 2m           # PG 호출 최악(pg-timeout 10s × connect+read = 20s) 보다 넉넉히 길게
+      claim-lease: 2m           # PG 호출 최악(toss.payments.timeout 10s × connect+read = 20s) 보다 넉넉히 길게
+      # reconciliation 1회 실행 예산. 조회 1건 최악 20s × 20 × 1 = 400s 가 lock-at-most-for 보다 짧아야 한다(PgTimeBudget 이
+      # 부팅 시 검증). 잠금을 늘리면 Pod 가 죽었을 때 그만큼 확정이 멈추므로 예산을 줄였다(ADR-0050, D-129 PR-C).
+      # 후보가 claimed_at 오름차순이라 배치 하나여도 앞 행이 뒤를 굶기지 않는다.
       batch-size: 20
-      max-batches-per-run: 5
+      max-batches-per-run: 1
       # 승인 dispatch 작업자 수(ADR-0050). 인스턴스당 동시 PG 승인 호출 상한이다. Hikari 기본 10 을 Kafka 리스너 ·
       # outbox poller · 스케줄 잡(풀 4)과 나눠 쓰며, 작업자는 PG 호출 중 커넥션을 잡지 않는다. D-129 S0 실측으로 재확인한다.
       dispatch-concurrency: 4
@@ -99,19 +102,21 @@ app:
       lock-at-most-for: 10m
       unresolved-limit: 24h     # 초과 시 운영 알림·인수. 조회 계속, 보호 건 수동 처리는 감사만 기록(ADR-0035)
   # 환불 경로 동작 정책 (ADR-0018) — 동작 정책이므로 base 소유(ADR-0007).
-  # claim-lease 는 PG 호출 최악 소요(pg-timeout × max-attempts + 백오프 총합)보다 길어야 한다 —
-  # 짧으면 살아있는 claim 을 다른 인스턴스가 회수해 같은 결제에 취소를 두 번 시도한다(부팅 시 fail-fast).
+  # claim-lease 는 reconcile 1건 최악(조회 + 취소 × max-attempts + 백오프 + "이미 취소됨" 조회 = 20+60+6+20 = 106s)보다
+  # 길어야 한다 — 짧으면 살아있는 claim 을 다른 인스턴스가 회수해 같은 결제에 취소를 두 번 시도한다(PgTimeBudget 이 부팅 시 검증).
+  # PG 타임아웃은 toss.payments.timeout 이 소유한다.
   refund:
     claim-lease: 5m
-    pg-timeout: 10s
     max-attempts: 3
     retry-backoff: 2s
     batch-size: 5
     max-batches-per-run: 2     # 앞 배치가 계속 미확정이어도 뒤 배치가 굶지 않게 한다
     unresolved-limit: 24h      # 초과 시 자동 확정 포기 → 운영 알림 + 수동 종결(감사 필드 필수)
-    dispatch-interval-ms: 30000
+    # 환불 dispatch 작업자 수(ADR-0050). 환불은 과금 뒤 취소와 고아 과금에서만 생긴다.
+    dispatch-concurrency: 2
+    dispatch-interval-ms: 30000   # 후보가 없을 때만 쉰다
     reconcile-interval-ms: 300000
-    lock-at-most-for: 20m      # 1회 실행 최악(건당 66s × 5 × 2 = 11m) 보다 길어야 함(부팅 시 fail-fast)
+    lock-at-most-for: 20m      # reconciliation 1회 실행 최악(106s × 5 × 2 = 1,060s) 보다 길어야 함(PgTimeBudget 이 부팅 시 검증)
 
   # processed_events 멱등성 보존 정책 (ADR-0012 D5) — 동작 정책이므로 base 소유(ADR-0007).
   idempotency:
@@ -189,3 +194,6 @@ toss:
     # 조용히 실 PG 로 나가지 않는다. 운영값은 application-k8s.yml 이 기본값으로 선언한다.
     # (k8s 는 fail-fast 하지 않는다 — base-url 은 endpoint 라 누락될 값 자체를 없애는 쪽을 택했다.)
     base-url: ${TOSS_BASE_URL:http://localhost:9/toss-base-url-not-configured}
+    # [ADR-0007] 타임아웃은 연결 정보가 아니라 동작 정책이라 base 만 소유한다(프로파일 금지). connect · read 각각에
+    # 걸린다. 환불 claim lease 와 reconciliation 잠금 시간이 이 값으로 계산된다(PgTimeBudget, ADR-0050).
+    timeout: 10s
