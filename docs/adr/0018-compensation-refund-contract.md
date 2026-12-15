@@ -1,6 +1,8 @@
 # ADR-0018: 보상/환불 트리거 계약 — 감지 3지점 → Payment 환불 실행 → 원장 종결
 
-- **Status**: Partially Superseded by [ADR-0020](./0020-dlq-replay-contract.md)
+- **Status**: Partially Superseded by [ADR-0020](./0020-dlq-replay-contract.md), [ADR-0050](./0050-approval-dispatch-concurrency.md)
+- **후속 범위 (ADR-0050)**: D3 의 dispatcher 를 ShedLock 잡(`@SchedulerLock`)으로 두는 부분만 행 claim 작업 큐(`FOR UPDATE SKIP LOCKED`,
+  작업자 N 개)로 대체된다. `REQUESTED → CLAIMED` CAS · claim lease · 재시도 · 조회 선행 reconciliation(ShedLock 잡 유지)은 유효하다.
 - **Date**: 2026-08-15
 - **Deciders**: 프로젝트 오너
 - **관련 Phase**: Phase 4 (MSA 분리) — 구현 ④ Choreography Saga

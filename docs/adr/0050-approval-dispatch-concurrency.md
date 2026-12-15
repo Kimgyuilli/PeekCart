@@ -149,3 +149,14 @@ PG 가 느려지는 것은 외부 장애로 실제로 일어나는 일이다. �
   `payment-service/src/main/resources/db/migration/V11__payment_approval_ledger.sql` (인덱스)
 - ADR-0007 (설정 소유) · ADR-0023 (승인 reconciliation) · ADR-0029 (테스트의 자율 writer) · ADR-0034 (비동기 승인과 예약 fence) ·
   D-024 (스케줄러 풀)
+
+## Update Log
+
+- 2026-12-15 (D-129 PR-C): "후속 결정에 미치는 영향" 에 적은 두 항목을 실행했다. 결정은 바뀌지 않았다.
+  - 환불 dispatcher 를 같은 작업 큐로 옮겼다. 작업자 수는 `app.refund.dispatch-concurrency`(기본 2), claim 은 다음 `REQUESTED`
+    1건을 `SKIP LOCKED` 로 잠근 뒤 기존 CAS 로 CLAIMED 를 쓴다(READ COMMITTED). 승인 · 환불 작업자는 `DispatchWorkers` 를 같이 쓴다.
+  - PG 타임아웃 소유를 `app.refund.pg-timeout` 에서 `toss.payments.timeout` 으로 옮기고, `PgTimeBudget` 이 환불 claim lease 와
+    환불 · 승인 reconciliation 의 ShedLock 잠금을 부팅 시 검증한다. 계산은 실행기의 호출 구성대로 센다. 예전 환불 검증식이 빠뜨린
+    "이미 취소됨" 뒤 조회와 reconcile 의 선행 조회를 넣었다(기본값 reconcile 1건 최악 106초).
+  - 승인 reconciliation 은 잠금 10분을 유지하고 1회 실행 예산을 `20 × 5` 에서 `20 × 1` 로 줄였다(최악 400초). ShedLock 은 Pod 가
+    죽으면 잠금 시간까지 풀리지 않아, 잠금을 늘리면 그만큼 확정이 멈춘다.
