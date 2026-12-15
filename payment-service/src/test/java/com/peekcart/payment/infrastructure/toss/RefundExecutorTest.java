@@ -44,7 +44,6 @@ class RefundExecutorTest {
         RefundProperties properties = new RefundProperties();
         properties.setMaxAttempts(3);
         properties.setRetryBackoff(Duration.ofMillis(1));
-        properties.setPgTimeout(Duration.ofSeconds(10));
         properties.setClaimLease(Duration.ofMinutes(5));
         properties.setUnresolvedLimit(Duration.ofHours(24));
         properties.setBatchSize(5);
