@@ -18,7 +18,7 @@ ARG SERVICE
 RUN test -n "$SERVICE" || (echo "ERROR: --build-arg SERVICE=<service> 필요" >&2 && exit 1)
 
 # 의존 해석/설정 단계용 — 전 모듈 build.gradle (settings.gradle include 정합)
-COPY gradlew settings.gradle build.gradle ./
+COPY gradlew settings.gradle build.gradle gradle.properties ./
 COPY gradle/ gradle/
 COPY common/build.gradle common/build.gradle
 COPY internal-token-contract/build.gradle internal-token-contract/build.gradle
