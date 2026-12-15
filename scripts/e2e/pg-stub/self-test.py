@@ -6,8 +6,10 @@ stub 이 조용히 썩는 것을 막는다 — 특히 `GET /payments/{key}` 가 
 그것이 "시나리오 미도달" 로 보일 뿐 원인을 짚어주지 않는다.
 """
 import json
+import socket
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
@@ -30,16 +32,78 @@ def check(name, cond, detail=""):
         FAILURES.append(name)
 
 
-def call(base, method, path, headers=None, body=None):
+def call(base, method, path, headers=None, body=None, timeout=5):
     req = urllib.request.Request(base + path, method=method, headers=headers or {})
     if method == "POST":
         req.data = json.dumps(body or {}).encode("utf-8")
         req.add_header("Content-Type", "application/json")
     try:
-        with urllib.request.urlopen(req, timeout=5) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         return e.code, json.loads(e.read().decode("utf-8"))
+
+
+def identity_of(body):
+    return {k: body.get(k) for k in ("paymentKey", "orderId", "totalAmount")}
+
+
+def check_fault_injection_scripts(base):
+    """D-129 승인 장애 주입 script. 승인 응답과 조회가 서로 다른 진실을 말해야 의미가 있다.
+
+    조회 판정은 상태만 보지 않고 식별자 3개까지 본다. 승인 기록이 없을 때 조회는 식별자 없는 DONE 으로
+    떨어지므로(아래 '나머지 script' 분기), 상태만 보면 기록 누락을 놓친다.
+    """
+    def confirm(key, order_id, timeout=5):
+        return call(base, "POST", "/v1/payments/confirm",
+                    body={"paymentKey": key, "orderId": order_id, "amount": 20000}, timeout=timeout)
+
+    def lookup(key, order_id, status):
+        code, body = call(base, "GET", "/v1/payments/" + key)
+        expected = {"paymentKey": key, "orderId": order_id, "totalAmount": 20000}
+        return code == 200 and body.get("status") == status and identity_of(body) == expected, (code, body)
+
+    status, body = confirm("e2e-cpend-charged-1", "pc_cpend_c1")
+    check("cpend-charged confirm → 500 (결과 불명)", status == 500 and body["code"] == "STUB_RESULT_UNKNOWN",
+          "got %s %s" % (status, body))
+    ok, got = lookup("e2e-cpend-charged-1", "pc_cpend_c1", "DONE")
+    check("cpend-charged 조회 → DONE (과금됨)", ok, str(got))
+
+    status, body = confirm("e2e-cpend-void-1", "pc_cpend_v1")
+    check("cpend-void confirm → 500 (결과 불명)", status == 500 and body["code"] == "STUB_RESULT_UNKNOWN",
+          "got %s %s" % (status, body))
+    ok, got = lookup("e2e-cpend-void-1", "pc_cpend_v1", "ABORTED")
+    check("cpend-void 조회 → ABORTED (과금 안 됨)", ok, str(got))
+    status, body = call(base, "POST", "/v1/payments/e2e-cpend-void-1/cancel")
+    check("cpend-void 취소 → 400 (과금되지 않은 결제)",
+          status == 400 and body["code"] == "NOT_CANCELABLE_PAYMENT", "got %s %s" % (status, body))
+
+    saved = stub.SLOW_SLEEP, stub.HANG_SLEEP
+    stub.SLOW_SLEEP, stub.HANG_SLEEP = 0.3, 1.5
+    try:
+        started = time.monotonic()
+        status, body = confirm("e2e-cslow-1", "pc_cslow_1")
+        elapsed = time.monotonic() - started
+        check("cslow confirm → SLOW_SLEEP 뒤 200 DONE",
+              status == 200 and body["status"] == "DONE" and elapsed >= 0.3, "got %s %s %.2fs" % (status, body, elapsed))
+
+        timed_out = False
+        try:
+            confirm("e2e-chang-1", "pc_chang_1", timeout=0.3)
+        except (TimeoutError, socket.timeout, urllib.error.URLError):
+            timed_out = True
+        check("chang confirm → 클라이언트 타임아웃", timed_out)
+        # stub 은 아직 sleep 중이다. 승인 기록이 sleep 전에 저장됐어야 조회가 식별자 있는 DONE 을 본다.
+        ok, got = lookup("e2e-chang-1", "pc_chang_1", "DONE")
+        check("chang 조회 → 응답 전에도 DONE (타임아웃인데 과금됨)", ok, str(got))
+    finally:
+        stub.SLOW_SLEEP, stub.HANG_SLEEP = saved
+
+    for key in ("e2e-cpend-charged-1", "e2e-cslow-1", "e2e-chang-1"):
+        status, body = call(base, "POST", "/v1/payments/%s/cancel" % key)
+        canceled = sum(c["cancelAmount"] for c in body.get("cancels", []))
+        check("%s 취소 → 200 전액 취소 (고아 과금 환불 경로)" % key,
+              status == 200 and body.get("status") == "CANCELED" and canceled == 20000, "got %s %s" % (status, body))
 
 
 def main():
@@ -124,6 +188,8 @@ def main():
         check("fence identity retained " + expected, status == 200 and body.get("status") == expected
               and body.get("paymentKey") == fence["paymentKey"] and body.get("orderId") == fence["orderId"]
               and body.get("totalAmount") == fence["amount"])
+
+    check_fault_injection_scripts(base)
 
     # 원장: paymentKey 별 script 이므로 서로 다른 키의 호출이 섞이지 않는다
     _, ledger = call(base, "GET", "/__ledger")

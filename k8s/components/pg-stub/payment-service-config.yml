@@ -1,0 +1,8 @@
+# payment-service 의 PG 주소를 클러스터 안 stub 으로 돌린다. 이 값이 렌더에 없으면 k8s 프로파일 기본값(실제 Toss)으로 간다.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payment-service-config
+  namespace: peekcart
+data:
+  TOSS_BASE_URL: http://pg-stub:8080/v1

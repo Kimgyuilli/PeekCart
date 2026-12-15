@@ -1,0 +1,20 @@
+# ⚠️ 측정 전용 — 운영 매니페스트 아님 (D-129).
+#
+# payment-service 의 PG 호출을 클러스터 안 stub(scripts/e2e/pg-stub/stub.py)으로 돌린다. 측정 overlay 가 components 로 쓴다.
+#
+# - PG 주소는 k8s 프로파일이 열어 둔 TOSS_BASE_URL 로 덮는다(application-k8s.yml 의 ${TOSS_BASE_URL:...}).
+#   compose(e2e)가 relaxed binding(TOSS_PAYMENTS_BASE_URL)을 쓰는 것은 local 프로파일의 리터럴을 이겨야 해서다.
+#   k8s 프로파일에는 그 리터럴이 없다.
+# - stub Pod 에는 app.kubernetes.io/component: backend 를 달지 않는다. 그 라벨은 ingress 를 gateway 로 제한하는
+#   NetworkPolicy(k8s/base/networkpolicy.yml)의 대상이라, 달면 payment 가 stub 에 닿지 못한다.
+# - stub 은 호출 기록을 메모리에 둔다. replicas 1 고정이고, 재시작하면 그 run 은 무효다(D-129 §4.5).
+# - 이미지 이름은 peekcart-pg-stub 이다. overlay 가 images 로 레지스트리와 태그를 정한다.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+resources:
+  - deployment.yml
+  - service.yml
+
+patches:
+  - path: payment-service-config.yml

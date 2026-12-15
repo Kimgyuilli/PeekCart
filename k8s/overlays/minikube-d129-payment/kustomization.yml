@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# ⚠️ D-129 하네스 리허설 전용 — 운영 매니페스트 아님.
+#
+# GKE 측정(gke-d129-payment) 전에 같은 stub 배선과 러너 가드를 로컬에서 끝까지 관통한다. 수치는 쓰지 않는다.
+# stub 이미지는 minikube 안에서 빌드한다:
+#   minikube image build -t peekcart-pg-stub:local scripts/e2e/pg-stub
+resources:
+  - ../minikube
+components:
+  - ../../components/pg-stub
+images:
+  - name: peekcart-pg-stub
+    newTag: local

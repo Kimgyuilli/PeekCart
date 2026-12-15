@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: pg-stub
+  namespace: peekcart
+  labels:
+    app.kubernetes.io/name: pg-stub
+    app.kubernetes.io/part-of: peekcart
+    app.kubernetes.io/component: measurement
+spec:
+  selector:
+    app: pg-stub
+  ports:
+    - port: 8080
+      targetPort: 8080
