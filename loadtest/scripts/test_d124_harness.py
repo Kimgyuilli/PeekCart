@@ -312,6 +312,14 @@ class S3RunTest(unittest.TestCase):
         header = lines[0].split("\t")
         return [dict(zip(header, line.split("\t"))) for line in lines[1:]]
 
+    def test_listener_and_partition_lag_files_are_written(self):
+        rc, output = self.s3()
+        self.assertEqual(rc, 0, output)
+        listener = (self.h.out / "s3/c0/c1-listener.tsv").read_text().splitlines()
+        self.assertEqual(listener[0], "service\tpod\tlistener\tresult\trecords\tseconds\tmean_ms")
+        lag = (self.h.out / "s3/c0/c1-lag-partitions.tsv").read_text().splitlines()
+        self.assertEqual(lag[0], "epoch\tgroup\ttopic\tpartition\tcurrent\tlog_end\tlag")
+
     def test_dry_run_prints_four_points(self):
         rc, output = self.s3(DRY_RUN="1")
         self.assertEqual(rc, 0)

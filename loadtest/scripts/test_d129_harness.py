@@ -52,7 +52,11 @@ STUB = textwrap.dedent(r'''
         log("delete-pod")
         sys.exit(0)
     if "get" in args:
-        if "imageID" in joined:
+        if "metadata.name" in joined:
+            print(next(a for a in args if a.startswith("app=")).split("=", 1)[1] + "-pod", end="")
+        elif "metadata.uid" in joined:
+            print("uid-" + args[args.index("pod") + 1], end="")
+        elif "imageID" in joined:
             print("img@sha256:before", end="")
         elif "restartCount" in joined:
             print(os.environ.get("STUB_STUB_RESTARTS", "0"), end="")
@@ -74,7 +78,17 @@ STUB = textwrap.dedent(r'''
         elif "df" in args:
             print("Filesystem 1048576-blocks Used Available Capacity Mounted\n/dev/x 10000 100 9000 2% /data")
         elif "kafka-consumer-groups.sh" in joined:
-            print("GROUP TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG\ng1 order.created 0 5 5 0")
+            print("GROUP TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG\n"
+                  + os.environ.get("STUB_LAG", "g1 order.created 0 5 5 0"))
+        elif "curl" in args:
+            # 부를 때마다 리스너 타이머가 10건 · 0.2초씩 는다 — 앞뒤 차분이 10건, 레코드당 20ms 가 된다.
+            pod = args[args.index("exec") + 1]
+            counter = state / ("curl-" + pod)
+            n = int(counter.read_text()) + 1 if counter.exists() else 1
+            counter.write_text(str(n))
+            print(f'process_start_time_seconds{{application="x"}} 1.0E9\n'
+                  f'spring_kafka_listener_seconds_count{{name="g-0",result="success"}} {10 * n}\n'
+                  f'spring_kafka_listener_seconds_sum{{name="g-0",result="success"}} {0.2 * n}')
         elif "mysql" in args:
             sql = args[-1] if "-e" in args else sys.stdin.read()
             if "status IN ('WAITING_STOCK'" in sql:
@@ -191,6 +205,23 @@ class RunnerTest(unittest.TestCase):
         # 시작 0 → 끝 1 이 되게 할 수는 없으니, 대역이 같은 값을 내도 실패하도록 읽지 못하는 값을 준다(읽지 못하면 무효로 친다).
         code, out = self.h.run(STUB_STUB_RESTARTS="?")
         self.assertEqual(code, 8, out)
+
+    def test_listener_time_and_partition_lag_are_recorded(self):
+        code, out = self.h.run()
+        self.assertEqual(code, 0, out)
+        rows = [line.split("\t") for line in self.h.produced("-listener.tsv").read_text().splitlines()]
+        self.assertEqual(rows[0][:3], ["service", "pod", "listener"])
+        self.assertIn(["payment-service", "payment-service-pod", "g-0", "success", "10", "0.2", "20.00"], rows)
+        self.assertIn(["payment-service", "*", "g-0", "success", "10", "0.2", "20.00"], rows)
+        self.assertEqual(self.h.produced("-lag-partitions.tsv").read_text().splitlines()[0],
+                         "epoch\tgroup\ttopic\tpartition\tcurrent\tlog_end\tlag")
+
+    def test_uncommitted_partition_counts_log_end_as_lag(self):
+        # 커밋 전 파티션(CURRENT '-')은 LOG-END 전체가 밀린 양이다. 0 으로 읽으면 배수 완료로 오판한다.
+        code, out = self.h.run(STUB_LAG="g1 order.created 0 5 5 0\ng2 order.created 1 - 7 -", DRAIN_LIMIT="0")
+        self.assertEqual(code, 3, out)
+        drain = [line.split("\t") for line in self.h.produced("-drain.tsv").read_text().splitlines()]
+        self.assertEqual(drain[1][2], "7")
 
     def test_dry_run_touches_nothing(self):
         code, out = self.h.run(DRY_RUN="1")

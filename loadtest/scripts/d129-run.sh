@@ -60,11 +60,31 @@ STUB_HEALTH='import urllib.request as u; print(u.urlopen("http://localhost:8080/
 pod_field() { kubectl -n "$NS" get pod -l "app=$1" -o "jsonpath={.items[0].status.containerStatuses[0].$2}" 2>/dev/null; }
 
 lag_total() {
+    lag_rows | awk -F'\t' '{n++; s += $6} END {print (n ? s : "?")}'
+}
+
+# 파티션별 lag 행: group topic partition current log_end lag (D-128 P2). CURRENT 가 '-' 면 아직 커밋이 없어 LOG-END 전체가 밀린
+# 양이다. 명령이 실패하거나 파티션 줄이 0개면 아무 줄도 내지 않는다 — 부르는 쪽이 0 이 아니라 모름('?')으로 읽는다.
+lag_rows() {
     local out
     out="$(limited kubectl -n "$NS" exec deploy/kafka -- /opt/kafka/bin/kafka-consumer-groups.sh \
-        --bootstrap-server localhost:29092 --describe --all-groups 2>/dev/null)" || { echo '?'; return; }
-    # CURRENT 가 '-' 면 아직 커밋이 없다 — LOG-END 전체가 밀린 양이다. 파티션 줄이 0개면 모른다('?').
-    echo "$out" | awk '$3 ~ /^[0-9]+$/ && $5 ~ /^[0-9]+$/ {n++; s += ($4 == "-" ? $5 : $5 - $4)} END {print (n ? s : "?")}'
+        --bootstrap-server localhost:29092 --describe --all-groups 2>/dev/null)" || return 0
+    echo "$out" | awk 'BEGIN {OFS = "\t"} $3 ~ /^[0-9]+$/ && $5 ~ /^[0-9]+$/ {print $1, $2, $3, $4, $5, ($4 == "-" ? $5 : $5 - $4)}'
+}
+
+# run 앞뒤 Pod 지표 원값(D-128 P2). 한 줄은 서비스 · Pod · UID · prometheus 줄이다. 리스너 타이머와 Pod 기동 시각만 남기고,
+# 리스너별 레코드당 시간은 d128-listener.py 가 차분으로 낸다.
+listener_snapshot() {
+    local svc pod uid
+    : > "$1"
+    for svc in order-service product-service payment-service; do
+        for pod in $(kubectl -n "$NS" get pod -l "app=$svc" --field-selector=status.phase=Running -o jsonpath='{.items[*].metadata.name}' 2>/dev/null); do
+            uid="$(kubectl -n "$NS" get pod "$pod" -o jsonpath='{.metadata.uid}' 2>/dev/null)"
+            limited kubectl -n "$NS" exec "$pod" -- curl -s localhost:8080/actuator/prometheus 2>/dev/null \
+                | grep -E '^(spring_kafka_listener_seconds_count|spring_kafka_listener_seconds_sum|process_start_time_seconds)\{' \
+                | awk -v s="$svc" -v p="$pod" -v u="$uid" '{print s "\t" p "\t" u "\t" $0}' >> "$1"
+        done
+    done
 }
 
 disk_record() {
@@ -112,8 +132,16 @@ echo "guard ok: TOSS_BASE_URL=$effective image=$image_id stub_restarts=$stub_res
 
 # --- 부하 ------------------------------------------------------------------------------------------------
 t0="$(date +%s)"
+listener_snapshot "$P-listener-before.tsv"
 printf 'epoch\tlag_total\n' > "$P-lag.tsv"
-( while :; do printf '%s\t%s\n' "$(date +%s)" "$(lag_total)" >> "$P-lag.tsv"; sleep 5; done ) &
+printf 'epoch\tgroup\ttopic\tpartition\tcurrent\tlog_end\tlag\n' > "$P-lag-partitions.tsv"
+# 한 번의 describe 로 합계와 파티션별 행을 함께 남긴다(D-128 P2).
+( while :; do
+      now="$(date +%s)"; rows="$(lag_rows)"
+      printf '%s\t%s\n' "$now" "$(printf '%s' "$rows" | awk -F'\t' 'NF == 6 {n++; s += $6} END {print (n ? s : "?")}')" >> "$P-lag.tsv"
+      [ -n "$rows" ] && printf '%s\n' "$rows" | sed "s/^/${now}\t/" >> "$P-lag-partitions.tsv"
+      sleep 5
+  done ) &
 lag_pid=$!
 kill_pid=""
 if [ -n "${POD_KILL_AT:-}" ]; then
@@ -140,6 +168,9 @@ while :; do
     if [ $((now - t1)) -gt "$DRAIN_LIMIT" ]; then aborted=1; break; fi
     sleep 2
 done
+listener_snapshot "$P-listener-after.tsv"
+python3 -B loadtest/scripts/d128-listener.py "$P-listener-before.tsv" "$P-listener-after.tsv" > "$P-listener.tsv" 2>&1 \
+    || echo "[$RUN] 경고: 리스너 집계 실패" >&2
 printf 't0\tt1\tt_zero\tt_full\tk6_exit\taborted\n%s\t%s\t%s\t%s\t%s\t%s\n' "$t0" "$t1" "${t_zero:-}" "${t_full:-}" "$k6_rc" "$aborted" > "$P-times.tsv"
 
 # --- 수집 -------------------------------------------------------------------------------------------------
