@@ -151,7 +151,8 @@ if [ -n "${POD_KILL_AT:-}" ]; then
     kill_pid=$!
 fi
 ssh_lg "$K6_CMD" > "$P.k6.log" 2>&1; k6_rc=$?
-limited gcloud compute scp "$LOADGEN:$REMOTE_SUMMARY" "$P.json" --zone "$ZONE" --tunnel-through-iap --quiet >/dev/null 2>&1
+limited gcloud compute scp "$LOADGEN:$REMOTE_SUMMARY" "$P.json" --zone "$ZONE" --tunnel-through-iap --quiet >/dev/null 2>&1 \
+    && python3 loadtest/scripts/k6-summary-strip.py "$P.json"
 t1="$(date +%s)"
 [ -n "$kill_pid" ] && wait "$kill_pid" 2>/dev/null
 kill "$lag_pid" 2>/dev/null; wait "$lag_pid" 2>/dev/null

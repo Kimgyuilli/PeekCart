@@ -342,7 +342,8 @@ if [ -n "$j4_pid" ]; then
   j4_pid=$!
 fi
 gcloud compute scp "$LOADGEN:${REMOTE_SUMMARY}" "$P.json" --zone "$ZONE" --tunnel-through-iap --quiet >/dev/null 2>&1 \
-  || echo "  !! 요약 JSON 회수 실패"
+  && python3 loadtest/scripts/k6-summary-strip.py "$P.json" \
+  || echo "  !! 요약 JSON 회수 · 토큰 제거 실패"
 verdict=$(grep -m1 -E '부하 판정' "$P.k6.log" | sed -E 's/^[[:space:]]+//')
 echo "  k6 exit=$rc  ${verdict:-부하 판정 줄 없음}"
 if [ -n "${PREV_RUN:-}" ]; then
