@@ -175,7 +175,7 @@ class WebhookAdmissionIntegrationTest extends AbstractIntegrationTest {
         knownPayment();
         service.beginApproval(1L, ORDER, KEY, AMOUNT, payments.findByOrderId(ORDER).orElseThrow().getPgOrderId());
         service.applyStockApprovalResult(ORDER, true);
-        return service.claimForDispatch(ORDER).orElseThrow();
+        return service.claimNextReady().claimed().orElseThrow();
     }
     private void unresolved() {
         var dispatched = dispatched();

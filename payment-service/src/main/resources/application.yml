@@ -91,7 +91,10 @@ app:
       claim-lease: 2m           # PG 호출 최악(pg-timeout 10s × connect+read = 20s) 보다 넉넉히 길게
       batch-size: 20
       max-batches-per-run: 5
-      dispatch-interval-ms: 1000
+      # 승인 dispatch 작업자 수(ADR-0050). 인스턴스당 동시 PG 승인 호출 상한이다. Hikari 기본 10 을 Kafka 리스너 ·
+      # outbox poller · 스케줄 잡(풀 4)과 나눠 쓰며, 작업자는 PG 호출 중 커넥션을 잡지 않는다. D-129 S0 실측으로 재확인한다.
+      dispatch-concurrency: 4
+      dispatch-interval-ms: 1000   # 후보가 없을 때만 쉰다
       reconcile-interval-ms: 60000
       lock-at-most-for: 10m
       unresolved-limit: 24h     # 초과 시 운영 알림·인수. 조회 계속, 보호 건 수동 처리는 감사만 기록(ADR-0035)

@@ -372,3 +372,16 @@ D-109 ⑤ 와 D-119 J4 를 한 과금 세션에서 재려고 판정 규칙을 �
 미충족과 범위 밖:
 - 하네스는 클러스터에서 한 번도 끝까지 돌지 않았다. GKE 세션의 P8 에서 처음 관통한다.
 - PR-B(P9~P11), PR-C(P12~P13), 세션(P14~P15)이 남았다. 세션은 D-128 해결이 선행 조건이다.
+
+## 2026-12-15 — 결제 승인 dispatch 를 행 claim 작업 큐로 전환 (D-129 PR-B)
+
+[PR282](https://github.com/Kimgyuilli/PeekCart/pull/282) · 계획 `D-129` · ADR-0050 Accepted.
+ShedLock 실행 하나 안에서 승인 후보를 순차 처리하던 dispatcher 를 작업자 N 개(기본 4)가 `FOR UPDATE SKIP LOCKED` 로 1건씩 claim 하는 작업 큐로 바꿨다. 느린 PG 호출 하나는 작업자 하나만 붙잡는다.
+
+- 착수 전 실측(MySQL 8.0.46): REPEATABLE READ 의 `SKIP LOCKED` claim 은 gap lock 으로 회신 전이와 신규 접수를 막았다. claim 트랜잭션을 READ COMMITTED 로 두고, 기한 지난 대기는 V18 `(status, dispatch_deadline)` 인덱스로 찾는다.
+- 작업자는 SmartLifecycle 이고 `app.scheduling.enabled` 를 따른다. 멈춤 신호에 새 claim 을 멈추고, 끝나지 못한 건은 CLAIMED 로 남아 reconcile 이 닫는다.
+- 검증: 실제 MySQL 통합 테스트 5개(막힘 해소 · 건너뛰기 · 회신 경합 · 주문당 1회 · 종료)와 계획서의 주입 3개(N=1, SKIP LOCKED 제거, READ COMMITTED 제거)가 각각 실패하는 것을 확인했다. 전체 1550 테스트 0 실패, flyway 계약 lab 통과.
+
+미충족과 범위 밖:
+- N 기본값 4 는 GKE 세션의 S0 실측으로 다시 확인한다. 실제 Toss 의 동시 호출 한도는 확인하지 않았다.
+- 환불 dispatcher 와 승인 reconciliation 잠금 시간은 PR-C 다.

@@ -25,7 +25,14 @@ public interface PaymentApprovalRepository {
      */
     int insertWaitingIfAbsent(Long orderId, String paymentKey, String pgOrderId, Long userId, long amount, LocalDateTime now, LocalDateTime deadline);
 
-    List<Long> findDispatchCandidates(LocalDateTime now, int limit);
+    /**
+     * dispatch 작업자가 다음 READY 1건을 잠근다 (ADR-0050). 다른 트랜잭션이 잠근 행은 건너뛴다.
+     * 호출자의 트랜잭션 안에서만 의미가 있고, 잠금은 그 트랜잭션이 끝날 때 풀린다.
+     */
+    Optional<PaymentApproval> lockNextReady();
+
+    /** dispatch 작업자가 기한이 지난 WAITING_STOCK 1건을 잠근다 (ADR-0050). 다른 트랜잭션이 잠근 행은 건너뛴다. */
+    Optional<PaymentApproval> lockNextExpiredWaiting(LocalDateTime now);
 
     /** 확정 대상 claim (lease 만료 CLAIMED · UNRESOLVED, generation 증가). @return 1 = 획득 */
     int claimForReconcile(Long orderId, LocalDateTime staleBefore, LocalDateTime now);

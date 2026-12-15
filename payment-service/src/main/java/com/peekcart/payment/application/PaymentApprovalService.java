@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -94,29 +95,46 @@ public class PaymentApprovalService {
         }
     }
 
-    public List<Long> findDispatchCandidates() {
-        return approvalRepository.findDispatchCandidates(LocalDateTime.now(), properties.getApproval().getBatchSize());
+    /**
+     * 기한이 지난 WAITING_STOCK 1건을 PG 호출 없이 실패로 닫는다 (ADR-0034 · ADR-0050).
+     *
+     * <p>claim 트랜잭션은 READ COMMITTED 다. REPEATABLE READ 의 범위 잠금 조회는 gap lock 으로 회신 consumer 의
+     * WAITING_STOCK 전이와 신규 접수 INSERT 를 막는다(D-129 실측). READ COMMITTED 는 잡은 행만 잠근다.
+     *
+     * @return 닫은 건이 있으면 true
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
+    public boolean closeNextExpiredWaiting() {
+        Optional<PaymentApproval> expired = approvalRepository.lockNextExpiredWaiting(LocalDateTime.now());
+        expired.ifPresent(approval -> failWithoutPg(approval,
+                paymentRepository.findByOrderId(approval.getOrderId()).orElseThrow()));
+        return expired.isPresent();
     }
 
-    /** READY의 최초 실행만 claim한다. 만료 WAITING_STOCK은 PG 없이 실패 회신으로 닫는다. */
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public Optional<PaymentApproval> claimForDispatch(Long orderId) {
-        PaymentApproval approval = approvalRepository.findByOrderIdForUpdate(orderId).orElseThrow();
-        if (approval.getStatus() != ApprovalStatus.READY && approval.getStatus() != ApprovalStatus.WAITING_STOCK) {
-            return Optional.empty();
+    /**
+     * 다음 READY 1건을 claim 한다 (ADR-0050). 다른 작업자나 회신 consumer 가 잠근 행은 건너뛴다.
+     * 주문이 취소됐거나 기한이 지났으면 PG 없이 실패로 닫는다. 격리 수준은 {@link #closeNextExpiredWaiting()} 과 같은 이유다.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
+    public DispatchClaim claimNextReady() {
+        Optional<PaymentApproval> next = approvalRepository.lockNextReady();
+        if (next.isEmpty()) {
+            return DispatchClaim.none();
         }
-        Payment payment = paymentRepository.findByOrderId(orderId).orElseThrow();
+        PaymentApproval approval = next.get();
+        Payment payment = paymentRepository.findByOrderId(approval.getOrderId()).orElseThrow();
         LocalDateTime now = LocalDateTime.now();
         if (payment.getStatus() != PaymentStatus.PENDING || approval.dispatchExpired(now)) {
-            fail(approval, payment, ApprovalOutcome.failed("APPROVAL_NOT_DISPATCHABLE",
-                    "주문 취소 또는 승인 시작 기한 초과 — PG 호출 없음"));
-            return Optional.empty();
-        }
-        if (approval.getStatus() != ApprovalStatus.READY) {
-            return Optional.empty();
+            failWithoutPg(approval, payment);
+            return DispatchClaim.closedWithoutPg();
         }
         approval.claimForDispatch(now);
-        return Optional.of(approval);
+        return DispatchClaim.claimed(approval);
+    }
+
+    private void failWithoutPg(PaymentApproval approval, Payment payment) {
+        fail(approval, payment, ApprovalOutcome.failed("APPROVAL_NOT_DISPATCHABLE",
+                "주문 취소 또는 승인 시작 기한 초과 — PG 호출 없음"));
     }
 
     /**

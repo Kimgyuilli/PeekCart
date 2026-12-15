@@ -195,7 +195,7 @@ class ApprovalLedgerIntegrationTest extends AbstractIntegrationTest {
                 PaymentFixture.DEFAULT_PAYMENT_KEY, PaymentFixture.DEFAULT_AMOUNT,
                 paymentRepository.findByOrderId(PaymentFixture.DEFAULT_ORDER_ID).orElseThrow().getPgOrderId());
         approvalService.applyStockApprovalResult(PaymentFixture.DEFAULT_ORDER_ID, true);
-        return approvalService.claimForDispatch(PaymentFixture.DEFAULT_ORDER_ID).orElseThrow();
+        return approvalService.claimNextReady().claimed().orElseThrow();
     }
 
     private void cancelPayment() {
