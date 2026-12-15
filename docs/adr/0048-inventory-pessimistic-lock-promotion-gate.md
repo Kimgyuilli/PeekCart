@@ -50,7 +50,8 @@ PUBLISHED 건수다. 충돌은 `kafka_listener_delivery_failed_total{cause="opti
 - **(D1) 지표와 산식**: DLQ/주문 = `kafka_listener_recovered_total{topic="order.created"}` 차분 ÷ `order.created`
   PUBLISHED 건수다. 차분은 product 전 Pod 의 원값 전후로 낸다. 측정 하네스(`d078-s3-run.sh`)의 `prom-delta.tsv`·`counts.txt`
   가 이미 두 값을 남긴다.
-- **(D2) 측정 조건**: contend 시나리오는 상품 10개, 초당 170건, 60초, `gke-d078-contention` overlay(product replicas 3)다.
+- **(D2) 측정 조건**: contend 시나리오는 주문 전부가 상품 1개에 몰리고(`d002bc-contention.js` `MODE=contend`, 시드 상품 1,000개 중
+  첫 값), 초당 170건, 60초, `gke-d078-contention` overlay(product replicas 3)다.
   유효 판정은 그 세션 계획서의 드롭 규칙을 따른다.
 - **(D3) 표본 규칙**: 유효 run 2개 이상의 중앙값으로 판정한다. run 1개가 넘은 것은 재측정 사유일 뿐 승격 사유가 아니다.
 - **(D4) 허용 범위 0.15%**: 기준선 0.059% 의 약 2.5배다. 기준선이 그대로일 때 잡음만으로 넘을 확률은 run 1개 기준
@@ -114,3 +115,10 @@ PUBLISHED 건수다. 충돌은 `kafka_listener_delivery_failed_total{cause="opti
 - 이전 측정: `docs/progress/evidence/d078-gke-20261024.md` · `docs/progress/evidence/d002bc-gke-20260917.md`
 - DB 쪽 병목: `docs/plans/done/D-110.md` §결과 · `docs/evidence/D-110/README.md`
 - 계획서: `docs/plans/D-111.md`
+
+## Update Log
+
+- 2026-12-16(정정 기준 main `5cd3d587`): D2 의 "contend 시나리오는 상품 10개" 를 "주문 전부가 상품 1개(시드 상품 1,000개 중 첫 값)"
+  로 고쳤다. 기준선을 낸 2026-10-26 세션은 상품 1,000개를 시드했고(`loadtest/reports/2026-10-26/session-timeline.md` S3-2),
+  `d002bc-contention.js` 의 contend 는 그때도 지금도 `PRODUCT_IDS` 첫 값 하나에 주문을 몬다. 출처는 `docs/plans/done/D-111.md` 의 같은
+  서술이다. 수치와 결정은 바뀌지 않는다.
