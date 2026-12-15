@@ -49,6 +49,17 @@ public class PaymentApprovalProperties {
         @NotNull
         private Duration claimLease;
 
+        /**
+         * 인스턴스당 승인 dispatch 작업자 수 (ADR-0050). 인스턴스의 동시 PG 승인 호출 상한이기도 하다.
+         * 작업자는 claim 과 확정의 짧은 트랜잭션에만 DB 커넥션을 쓴다.
+         */
+        @Min(1)
+        private int dispatchConcurrency;
+
+        /** 후보가 없을 때 작업자가 쉬는 시간(ms). 후보가 있는 동안에는 쉬지 않는다 (ADR-0050). */
+        @Min(1)
+        private long dispatchIntervalMs;
+
         /** reconciliation 1회 실행당 조회 건수(배치 크기). */
         @Min(1)
         private int batchSize;

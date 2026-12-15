@@ -22,8 +22,13 @@ public class PaymentApprovalRepositoryImpl implements PaymentApprovalRepository 
     }
 
     @Override
-    public List<Long> findDispatchCandidates(LocalDateTime now, int limit) {
-        return jpaRepository.findDispatchCandidates(now, limit);
+    public Optional<PaymentApproval> lockNextReady() {
+        return jpaRepository.lockNextReady();
+    }
+
+    @Override
+    public Optional<PaymentApproval> lockNextExpiredWaiting(LocalDateTime now) {
+        return jpaRepository.lockNextExpiredWaiting(now);
     }
 
     @Override

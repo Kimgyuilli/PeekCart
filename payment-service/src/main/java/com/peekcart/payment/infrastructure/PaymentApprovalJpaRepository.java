@@ -88,10 +88,21 @@ public interface PaymentApprovalJpaRepository extends JpaRepository<PaymentAppro
             """, nativeQuery = true)
     int nudgeUnresolvedByPaymentKey(@Param("paymentKey") String paymentKey);
 
-    @Query(value = "SELECT order_id FROM payment_approvals WHERE status = 'READY' "
-            + "OR (status = 'WAITING_STOCK' AND dispatch_deadline <= :now) "
-            + "ORDER BY requested_at LIMIT :limit", nativeQuery = true)
-    List<Long> findDispatchCandidates(@Param("now") LocalDateTime now, @Param("limit") int limit);
+    /**
+     * 다음 READY 1건을 잠근다 (ADR-0050). 다른 작업자나 회신 consumer 가 잠근 행은 기다리지 않고 건너뛴다.
+     * {@code (status, requested_at)} 범위를 앞에서부터 읽는다.
+     */
+    @Query(value = "SELECT * FROM payment_approvals WHERE status = 'READY' "
+            + "ORDER BY requested_at LIMIT 1 FOR UPDATE SKIP LOCKED", nativeQuery = true)
+    Optional<PaymentApproval> lockNextReady();
+
+    /**
+     * 기한이 지난 WAITING_STOCK 1건을 잠근다 (ADR-0050). {@code (status, dispatch_deadline)} 범위라 기한이 남은 대기 행은
+     * 읽지 않는다.
+     */
+    @Query(value = "SELECT * FROM payment_approvals WHERE status = 'WAITING_STOCK' AND dispatch_deadline <= :now "
+            + "ORDER BY dispatch_deadline LIMIT 1 FOR UPDATE SKIP LOCKED", nativeQuery = true)
+    Optional<PaymentApproval> lockNextExpiredWaiting(@Param("now") LocalDateTime now);
 
     Optional<PaymentApproval> findByOrderId(Long orderId);
 
