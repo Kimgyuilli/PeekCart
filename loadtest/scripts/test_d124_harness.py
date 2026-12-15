@@ -70,7 +70,13 @@ STUB = textwrap.dedent(r'''
         sys.exit(0)
     if "rollout" in args:
         sys.exit(1 if "deploy/redis" in args and os.environ.get("STUB_REDIS_ROLLOUT_FAIL") else 0)
+    if args[2] == "apply" and "kafka-lag-probe.yml" in joined:
+        log("lag-probe-apply")
+        sys.exit(0)
     if args[2] == "wait":
+        if "pod/kafka-lag-probe" in args:
+            log("lag-probe-wait")
+            sys.exit(1 if os.environ.get("STUB_LAG_PROBE_FAIL") else 0)
         sys.exit(0)
     if "exec" in args:
         target = args[args.index("exec") + 1:]
@@ -91,6 +97,8 @@ STUB = textwrap.dedent(r'''
         elif "df" in args:
             print(f"Filesystem 1048576-blocks Used Available Capacity Mounted\n/dev/x 10000 100 9000 2% {args[-1]}")
         elif "kafka-consumer-groups.sh" in joined:
+            (state / "lag-target").write_text(target[0] + " " + args[args.index("--bootstrap-server") + 1])
+            time.sleep(float(os.environ.get("STUB_LAG_SECONDS", "0")))
             # k6 뒤 STUB_DRAIN_LAG_CALLS 번은 g1 에 lag 3 을 남겨 배수가 이어지게 한다.
             lagging = 0
             if (state / "k6.done").exists():
@@ -128,7 +136,12 @@ STUB = textwrap.dedent(r'''
                 print("0")
         sys.exit(0)
     if args[2] == "get":
-        if "custom-columns" in joined:
+        if "nodeSelector" in joined:
+            # 역할 배치 검사(D-128 §4.3). 기본은 모두 맞다.
+            print(read("placement-pods.txt", "pod\torder-1\tsync\tn-sync\npod\tproduct-1\tconsumer\tn-consumer\n"), end="")
+        elif "peekcart\\.io/role" in joined and "node" in args:
+            print("node\tn-sync\tsync\nnode\tn-consumer\tconsumer\nnode\tn-mon\tmonitoring\n", end="")
+        elif "custom-columns" in joined:
             print("NAME UID RESTARTS LAST_REASON\norder-1 uid-order-1 0 <none>")
         elif "deploy" in args:
             print("true", end="")
@@ -509,6 +522,34 @@ class S3RunTest(unittest.TestCase):
             self.assertEqual(rc, 1, (value, output))
             self.assertIn("STOCK 은 양의 정수여야 한다", output)
         self.assertEqual(self.h.calls(), [])
+
+    def test_lag_probe_pod_outside_broker_and_five_second_cadence(self):
+        # 조회에 2초가 걸려도 표본 시작은 5초마다다. 조회 뒤 5초를 쉬면 약 7초 간격이 된다(2026-12-15 세션 w1 은 13~25초).
+        rc, output = self.s3(J4="0", STUB_K6_SECONDS="14", STUB_LAG_SECONDS="2")
+        self.assertEqual(rc, 0, output)
+        calls = self.h.calls()
+        self.assertLess(calls.index("lag-probe-apply"), calls.index("lag-probe-wait"))
+        self.assertLess(calls.index("lag-probe-wait"), calls.index("k6"))
+        self.assertEqual((self.h.state / "lag-target").read_text(), "pod/kafka-lag-probe kafka:29092")
+        epochs = sorted({int(line.split("\t")[0]) for line in
+                         (self.h.out / "s3/c0/c1-lag-partitions.tsv").read_text().splitlines()[1:]})
+        self.assertGreaterEqual(len(epochs), 3, epochs)
+        self.assertTrue(all(4 <= b - a <= 6 for a, b in zip(epochs, epochs[1:])), epochs)
+
+    def test_lag_probe_not_ready_aborts_before_load(self):
+        rc, output = self.s3(J4="0", STUB_LAG_PROBE_FAIL="1")
+        self.assertEqual(rc, 6, output)
+        self.assertNotIn("k6", self.h.calls())
+        self.assertIn("lag 표본용 도구 Pod(pod/kafka-lag-probe)가 준비되지 않았다", output)
+
+    def test_role_placement_mismatch_aborts_before_load(self):
+        self.h.put("placement-pods.txt", "pod\torder-1\tsync\tn-sync\npod\tproduct-1\t\tn-sync\n"
+                                         "pod\tpayment-1\tconsumer\tn-sync\npod\tuser-1\tsync\t\n")
+        rc, output = self.s3(J4="0")
+        self.assertEqual(rc, 7, output)
+        self.assertNotIn("k6", self.h.calls())
+        self.assertIn("역할 배치가 맞지 않는다: product-1(선택자 없음, 노드 n-sync=sync) "
+                      "payment-1(선택자 consumer, 노드 n-sync=sync) user-1(선택자 sync, 노드 미배치)", output)
 
     def test_dry_run_prints_stockout(self):
         rc, output = self.s3(DRY_RUN="1", RUN="x1", STOCK="1000")
