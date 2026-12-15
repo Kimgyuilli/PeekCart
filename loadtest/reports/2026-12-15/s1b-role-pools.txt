@@ -1,0 +1,12 @@
+start 2026-12-15T15:11:04Z
+$ gcloud container node-pools create sync-pool --cluster peekcart-d078 --zone asia-northeast3-a --machine-type e2-standard-4 --num-nodes 1 --disk-type pd-balanced --disk-size 50 --node-labels=peekcart.io/role=sync
+Created [https://container.googleapis.com/v1/projects/peekcart-d078/zones/asia-northeast3-a/clusters/peekcart-d078/nodePools/sync-pool].
+NAME       MACHINE_TYPE   DISK_SIZE_GB  NODE_VERSION
+sync-pool  e2-standard-4  50            1.35.9-gke.1673001
+exit=0 end 2026-12-15T15:12:30Z
+start 2026-12-15T15:12:30Z
+$ gcloud container node-pools create consumer-pool --cluster peekcart-d078 --zone asia-northeast3-a --machine-type e2-standard-4 --num-nodes 1 --disk-type pd-balanced --disk-size 50 --node-labels=peekcart.io/role=consumer
+Created [https://container.googleapis.com/v1/projects/peekcart-d078/zones/asia-northeast3-a/clusters/peekcart-d078/nodePools/consumer-pool].
+NAME           MACHINE_TYPE   DISK_SIZE_GB  NODE_VERSION
+consumer-pool  e2-standard-4  50            1.35.9-gke.1673001
+exit=0 end 2026-12-15T15:13:24Z

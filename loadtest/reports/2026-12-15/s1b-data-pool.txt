@@ -1,0 +1,28 @@
+start 2026-12-15T15:13:51Z
+$ kubectl delete ns peekcart
+namespace "peekcart" deleted
+exit=0 2026-12-15T15:15:33Z
+$ gcloud container node-pools update default-pool --cluster peekcart-d078 --zone asia-northeast3-a --node-labels=peekcart.io/role=data
+
+Do you want to continue (Y/n)?  
+ERROR: (gcloud.container.node-pools.update) This prompt could not be answered because you are not in an interactive session.  You can re-run the command with the --quiet flag to accept default answers for all prompts.
+exit=1 2026-12-15T15:15:35Z
+$ gcloud container clusters resize peekcart-d078 --node-pool default-pool --num-nodes 1 --zone asia-northeast3-a --quiet
+Resizing peekcart-d078...
+...........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................done.
+Updated [https://container.googleapis.com/v1/projects/peekcart-d078/zones/asia-northeast3-a/clusters/peekcart-d078].
+exit=0 end 2026-12-15T15:21:38Z
+gke-peekcart-d078-consumer-pool-8da21b6f-kmxr Ready consumer
+gke-peekcart-d078-default-pool-43692010-7wwf Ready v1.35.9-gke.1673001
+gke-peekcart-d078-monitoring-pool-66e1d366-hjbl Ready monitoring
+gke-peekcart-d078-sync-pool-646a95a7-0h2t Ready sync
+start 2026-12-15T15:22:05Z
+$ gcloud container node-pools update default-pool --cluster peekcart-d078 --zone asia-northeast3-a --node-labels=peekcart.io/role=data --quiet
+Updating node pool default-pool...
+.........................................................................................................................................................................................................................................................done.
+Updated [https://container.googleapis.com/v1/projects/peekcart-d078/zones/asia-northeast3-a/clusters/peekcart-d078/nodePools/default-pool].
+exit=0 end 2026-12-15T15:22:58Z
+gke-peekcart-d078-consumer-pool-8da21b6f-kmxr Ready consumer
+gke-peekcart-d078-default-pool-43692010-7wwf Ready data
+gke-peekcart-d078-monitoring-pool-66e1d366-hjbl Ready monitoring
+gke-peekcart-d078-sync-pool-646a95a7-0h2t Ready sync

@@ -1,0 +1,30 @@
+start 2026-12-15T14:01:36Z
+
+
+product-ids: 1000 개
+
+running (10.0s), 20/20 VUs, 5231 complete and 0 interrupted iterations
+default   [  63% ] 20 VUs  09.4s/15s
+
+running (11.0s), 20/20 VUs, 5941 complete and 0 interrupted iterations
+default   [  70% ] 20 VUs  10.4s/15s
+
+running (12.0s), 20/20 VUs, 6701 complete and 0 interrupted iterations
+default   [  76% ] 20 VUs  11.4s/15s
+
+running (13.0s), 20/20 VUs, 7429 complete and 0 interrupted iterations
+default   [  83% ] 20 VUs  12.4s/15s
+
+running (14.0s), 20/20 VUs, 8216 complete and 0 interrupted iterations
+default   [  90% ] 20 VUs  13.4s/15s
+
+running (15.0s), 20/20 VUs, 8999 complete and 0 interrupted iterations
+default   [  96% ] 20 VUs  14.4s/15s
+
+=== RateLimiter 프로브 ===
+PASS — 429 8935건. 한도 배선 살아 있음. 측정 진행 가능.
+
+
+running (15.6s), 00/20 VUs, 9549 complete and 0 interrupted iterations
+default ✓ [ 100% ] 20 VUs  15s
+exit=0 end 2026-12-15T14:01:56Z

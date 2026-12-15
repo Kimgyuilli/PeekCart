@@ -1,0 +1,32 @@
+start 2026-12-15T13:49:00Z
+namespace/monitoring created
+$ helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack --version 91.4.0 -n monitoring -f k8s/monitoring/gke/values-prometheus.yml -f k8s/monitoring/gke/values-measurement-isolation.yml --wait --timeout 10m
+Release "kube-prometheus-stack" does not exist. Installing it now.
+NAME: kube-prometheus-stack
+LAST DEPLOYED: Tue Dec 15 22:49:07 2026
+NAMESPACE: monitoring
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+kube-prometheus-stack has been installed. Check its status by running:
+  kubectl --namespace monitoring get pods -l "release=kube-prometheus-stack"
+
+helm exit=0 end 2026-12-15T13:50:27Z
+$ kubectl apply -k k8s/monitoring/shared/
+configmap/grafana-alerting-rules created
+configmap/grafana-dashboard-api-jvm created
+configmap/grafana-dashboard-kafka-lag created
+configmap/grafana-dashboard-pod-resources created
+configmap/grafana-dashboard-saga-messaging created
+configmap/grafana-notification-routing created
+apply exit=0
+NAME READY STATUS NODE
+kube-prometheus-stack-grafana-745d9b4d47-nhhpv 4/4 Running gke-peekcart-d078-monitoring-pool-66e1d366-hjbl
+kube-prometheus-stack-kube-state-metrics-7db44d6ffb-cgx2l 1/1 Running gke-peekcart-d078-monitoring-pool-66e1d366-hjbl
+kube-prometheus-stack-operator-6d67cd59c5-qxbsz 1/1 Running gke-peekcart-d078-monitoring-pool-66e1d366-hjbl
+kube-prometheus-stack-prometheus-node-exporter-8sbr8 1/1 Running gke-peekcart-d078-default-pool-43692010-vkrn
+kube-prometheus-stack-prometheus-node-exporter-b29dc 1/1 Running gke-peekcart-d078-default-pool-43692010-7wwf
+kube-prometheus-stack-prometheus-node-exporter-drchq 1/1 Running gke-peekcart-d078-monitoring-pool-66e1d366-hjbl
+prometheus-kube-prometheus-stack-prometheus-0 2/2 Running gke-peekcart-d078-monitoring-pool-66e1d366-hjbl

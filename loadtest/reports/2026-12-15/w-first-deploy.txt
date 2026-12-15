@@ -1,0 +1,68 @@
+## 2026-12-15T13:57:59Z Pod 재시작과 마지막 종료
+NAME                               NODE                                           RESTARTS   LAST_REASON   EXIT
+gateway-cbf468fdf-g5fdf            gke-peekcart-d078-default-pool-43692010-vkrn   0          <none>        <none>
+gateway-cbf468fdf-lx6vs            gke-peekcart-d078-default-pool-43692010-7wwf   0          <none>        <none>
+kafka-5bc4b767f9-bfcgg             gke-peekcart-d078-default-pool-43692010-7wwf   0          <none>        <none>
+mysql-74f6f4cb4f-2j9z4             gke-peekcart-d078-default-pool-43692010-7wwf   0          <none>        <none>
+order-service-9d856b5ff-8gdmg      gke-peekcart-d078-default-pool-43692010-7wwf   2          Error         1
+payment-service-85fd4cf687-zfv98   gke-peekcart-d078-default-pool-43692010-7wwf   2          Error         1
+product-service-8d985bd89-d2v96    gke-peekcart-d078-default-pool-43692010-7wwf   2          Error         1
+product-service-8d985bd89-jvwh8    gke-peekcart-d078-default-pool-43692010-7wwf   2          Error         1
+product-service-8d985bd89-vgrdn    gke-peekcart-d078-default-pool-43692010-vkrn   2          Error         1
+redis-7456fd985-vrk4r              gke-peekcart-d078-default-pool-43692010-vkrn   0          <none>        <none>
+user-service-7b4d7d46c9-4bphx      gke-peekcart-d078-default-pool-43692010-vkrn   2          Error         1
+## startupProbe / Killing 이벤트
+OBJ                       COUNT   MSG
+gateway-cbf468fdf-g5fdf   4       Startup probe failed: Get "http://10.108.0.21:8081/actuator/health/liveness": dial tcp 10.108.0.21:8081: connect: connection refused
+gateway-cbf468fdf-lx6vs   6       Startup probe failed: Get "http://10.108.1.13:8081/actuator/health/liveness": dial tcp 10.108.1.13:8081: connect: connection refused
+mysql-74f6f4cb4f-2j9z4    1       Readiness probe failed: mysqladmin: connect to server at 'localhost' failed
+error: 'Can't connect to local MySQL server through socket '/var/run/mysqld/mysqld.sock' (2)'
+Check that mysqld is running and that the socket: '/var/run/mysqld/mysqld.sock' exists!
+
+order-service-9d856b5ff-8gdmg      22      Startup probe failed: Get "http://10.108.1.10:8080/actuator/health/liveness": dial tcp 10.108.1.10:8080: connect: connection refused
+payment-service-6f986cf567-pqb7l   18      Startup probe failed: Get "http://10.108.0.18:8080/actuator/health/liveness": dial tcp 10.108.0.18:8080: connect: connection refused
+payment-service-85fd4cf687-zfv98   22      Startup probe failed: Get "http://10.108.1.14:8080/actuator/health/liveness": dial tcp 10.108.1.14:8080: connect: connection refused
+product-service-8d985bd89-d2v96    23      Startup probe failed: Get "http://10.108.1.12:8080/actuator/health/liveness": dial tcp 10.108.1.12:8080: connect: connection refused
+product-service-8d985bd89-jvwh8    22      Startup probe failed: Get "http://10.108.1.11:8080/actuator/health/liveness": dial tcp 10.108.1.11:8080: connect: connection refused
+product-service-8d985bd89-vgrdn    18      Startup probe failed: Get "http://10.108.0.19:8080/actuator/health/liveness": dial tcp 10.108.0.19:8080: connect: connection refused
+user-service-7b4d7d46c9-4bphx      15      Startup probe failed: Get "http://10.108.0.20:8080/actuator/health/liveness": dial tcp 10.108.0.20:8080: connect: connection refused
+Killing:
+OBJ                                MSG
+payment-service-6f986cf567-pqb7l   Stopping container payment-service
+## 재시작 Pod 의 이전 로그 원인
+-- order-service-9d856b5ff-8gdmg
+{"@timestamp":"2026-12-15T13:56:19.968983932Z","@version":"1","message":"Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error cr
+{"@timestamp":"2026-12-15T13:56:20.183143904Z","@version":"1","message":"Application run failed","logger_name":"org.springframework.boot.SpringApplication","thread_name":"main","level":"ERROR","level_value":40000,"stack_
+-- payment-service-85fd4cf687-zfv98
+{"@timestamp":"2026-12-15T13:56:21.974447989Z","@version":"1","message":"Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error cr
+{"@timestamp":"2026-12-15T13:56:22.048265986Z","@version":"1","message":"Application run failed","logger_name":"org.springframework.boot.SpringApplication","thread_name":"main","level":"ERROR","level_value":40000,"stack_
+-- product-service-8d985bd89-d2v96
+{"@timestamp":"2026-12-15T13:56:21.10745128Z","@version":"1","message":"Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error cre
+{"@timestamp":"2026-12-15T13:56:21.379977161Z","@version":"1","message":"Application run failed","logger_name":"org.springframework.boot.SpringApplication","thread_name":"main","level":"ERROR","level_value":40000,"stack_
+-- product-service-8d985bd89-jvwh8
+{"@timestamp":"2026-12-15T13:56:22.387107364Z","@version":"1","message":"Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error cr
+{"@timestamp":"2026-12-15T13:56:22.441247632Z","@version":"1","message":"Application run failed","logger_name":"org.springframework.boot.SpringApplication","thread_name":"main","level":"ERROR","level_value":40000,"stack_
+-- product-service-8d985bd89-vgrdn
+{"@timestamp":"2026-12-15T13:55:57.285669381Z","@version":"1","message":"Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error cr
+{"@timestamp":"2026-12-15T13:55:57.350805906Z","@version":"1","message":"Application run failed","logger_name":"org.springframework.boot.SpringApplication","thread_name":"main","level":"ERROR","level_value":40000,"stack_
+-- user-service-7b4d7d46c9-4bphx
+{"@timestamp":"2026-12-15T13:55:56.402205987Z","@version":"1","message":"Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error cr
+{"@timestamp":"2026-12-15T13:55:56.477605229Z","@version":"1","message":"Application run failed","logger_name":"org.springframework.boot.SpringApplication","thread_name":"main","level":"ERROR","level_value":40000,"stack_
+## D-114
+drwxrwsr-x   4 root    appuser 4096 Dec 15 13:51 /var/lib/kafka/data
+drwxr-sr-x 113 appuser appuser 4096 Dec 15 13:57 /var/lib/kafka/data/logs
+## D-122
+NAME        CAP
+kafka-pvc   10Gi
+mysql-pvc   10Gi
+Filesystem     1K-blocks  Used Available Use% Mounted on
+/dev/sdb        10218772  1588  10200800   1% /var/lib/kafka/data
+## performance_schema
+1
+## 재시작 원인 (이전 컨테이너 로그의 마지막 Caused by)
+-- order-service-9d856b5ff-8gdmg: java.net.ConnectException: Connection refused
+-- payment-service-85fd4cf687-zfv98: java.net.ConnectException: Connection refused
+-- product-service-8d985bd89-d2v96: java.net.ConnectException: Connection refused
+-- product-service-8d985bd89-jvwh8: java.net.ConnectException: Connection refused
+-- product-service-8d985bd89-vgrdn: java.net.ConnectException: Connection refused
+-- user-service-7b4d7d46c9-4bphx: java.net.ConnectException: Connection refused

@@ -1,0 +1,7 @@
+$ gcloud iam service-accounts add-iam-policy-binding peekcart-gateway-signer@peekcart-d078.iam.gserviceaccount.com --role roles/iam.workloadIdentityUser --member serviceAccount:peekcart-d078.svc.id.goog[peekcart/gateway]
+exit=0
+$ gcloud iam service-accounts add-iam-policy-binding peekcart-user-signer@peekcart-d078.iam.gserviceaccount.com --role roles/iam.workloadIdentityUser --member serviceAccount:peekcart-d078.svc.id.goog[peekcart/user-service]
+exit=0
+--- verify
+peekcart-gateway-signer: ['serviceAccount:peekcart-d078.svc.id.goog[peekcart/gateway]']
+peekcart-user-signer: ['serviceAccount:peekcart-d078.svc.id.goog[peekcart/user-service]']
