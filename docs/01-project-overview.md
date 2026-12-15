@@ -77,7 +77,7 @@ Redis 를 실제로 읽고 쓰는 곳은 gateway(rate limit, 토큰 deny 조회)
 | Message Queue | Apache Kafka | RabbitMQ | 이벤트 리플레이, 파티션 기반 순서 보장, 높은 처리량 | RabbitMQ는 라우팅 유연성이 장점이나 이벤트 소싱/리플레이 불가 |
 | 캐시 | Redis 7.x | Caffeine (로컬 캐시) | 분산 환경 캐시 일관성, 토큰 블랙리스트·rate limit 등 다목적 활용 | Caffeine은 단일 인스턴스에서만 유효, MSA 전환 시 캐시 불일치 |
 | Outbox 발행 | Polling 스케줄러 | Debezium CDC | 추가 인프라 없이 Spring Scheduler로 구현 가능, 포트폴리오 범위에서 적정 | CDC는 지연 최소화에 유리하나 Kafka Connect 클러스터 운영 복잡도 증가 |
-| 재고 동시성 | `@Version` 낙관적 락 + jitter 재시도 | Redis 분산 락 (Redisson) | 버전 검사가 충돌한 쓰기를 롤백하고 트랜잭션 원자성이 재고를 지킨다 | 분산 락은 트랜잭션 커밋 전에 풀려 충돌을 직렬화하지 못했다 (see ADR-0025) |
+| 재고 동시성 | 조건부 원자 UPDATE (`stock >= :q` 일 때만 차감) | Redis 분산 락 (Redisson), `@Version` 낙관적 락, 비관적 락 | 판정과 차감이 한 문장이라 충돌 · 재시도가 없고, 같은 행의 쓰기는 DB 행 잠금이 줄을 세운다 (see ADR-0051) | 분산 락은 트랜잭션 커밋 전에 풀려 충돌을 직렬화하지 못했다 (see ADR-0025). 낙관적 락은 같은 상품 경합에서 재시도 대기가 소비 스레드를 멈췄고, 비관적 락은 잠금 구간이 더 길다 (see ADR-0051) |
 
 ---
 
