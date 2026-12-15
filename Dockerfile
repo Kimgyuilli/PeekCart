@@ -18,7 +18,7 @@ ARG SERVICE
 RUN test -n "$SERVICE" || (echo "ERROR: --build-arg SERVICE=<service> 필요" >&2 && exit 1)
 
 # 의존 해석/설정 단계용 — 전 모듈 build.gradle (settings.gradle include 정합)
-COPY gradlew settings.gradle build.gradle ./
+COPY gradlew settings.gradle build.gradle gradle.properties ./
 COPY gradle/ gradle/
 COPY common/build.gradle common/build.gradle
 COPY internal-token-contract/build.gradle internal-token-contract/build.gradle
@@ -31,7 +31,10 @@ COPY product-service/build.gradle product-service/build.gradle
 COPY order-service/build.gradle order-service/build.gradle
 COPY payment-service/build.gradle payment-service/build.gradle
 COPY gateway/build.gradle gateway/build.gradle
-RUN chmod +x gradlew && ./gradlew :${SERVICE}:dependencies --no-daemon >/dev/null 2>&1 || true
+# 외부 의존 jar 를 이 레이어에 받는다(D-130). build.gradle 만 바뀌지 않으면 레이어 캐시로 재사용되어 소스가 바뀐 빌드도
+# Maven Central 에서 다시 받지 않는다. `dependencies` 리포트는 pom 만 받아 이 레이어가 비어 있었다. 실패는 숨기지 않는다 —
+# 숨기면 불완전한 레이어가 캐시되고 bootJar 단계에서 같은 다운로드가 다시 실패한다.
+RUN chmod +x gradlew && ./gradlew :${SERVICE}:resolveDependencies --no-daemon --console=plain
 
 # 전 모듈 소스 (settings.gradle include 정합 — 설정 단계가 전 모듈 평가)
 COPY common/ common/

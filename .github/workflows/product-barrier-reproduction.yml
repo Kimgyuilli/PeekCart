@@ -24,7 +24,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
+      # Gradle 의존성 캐시는 job 마다 키를 따로 둔다(D-130, 이유는 ci.yml test job 주석).
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /home/runner/.gradle/caches
+            /home/runner/.gradle/wrapper
+          key: gradle-${{ runner.os }}-product-barrier-reproduction-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-product-barrier-reproduction-
+            setup-java-${{ runner.os }}-x64-gradle-
       - name: Original product seed with CI profile
         env:
           SPRING_PROFILES_ACTIVE: test

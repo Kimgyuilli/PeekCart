@@ -294,7 +294,21 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-          cache: gradle
+
+      # Gradle 의존성 캐시는 job(shard)마다 키를 따로 둔다(D-130). setup-java 의 `cache: gradle` 은 키가 gradle 파일
+      # 해시 하나라 모든 job 이 같은 항목을 쓰고, 키가 맞으면 다시 저장하지 않는다. 그래서 먼저 끝난 job 의 의존성만
+      # 남아 나머지 shard 가 run 마다 Maven Central 에서 받다가 429 로 실패했다(main 6회 연속). 마지막 restore-key 는
+      # 전환 전 공유 항목이라 새 키의 첫 run 이 받을 양을 줄인다. 경로는 setup-java 가 저장한 그대로 절대 경로로 둔다:
+      # actions/cache 는 경로 문자열을 캐시 버전에 넣어, `~` 로 적으면 그 항목을 찾지 못한다.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /home/runner/.gradle/caches
+            /home/runner/.gradle/wrapper
+          key: gradle-${{ runner.os }}-ci-test-${{ matrix.shard }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-ci-test-${{ matrix.shard }}-
+            setup-java-${{ runner.os }}-x64-gradle-
 
       - run: chmod +x gradlew
 
@@ -355,7 +369,17 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-          cache: gradle
+
+      # Gradle 의존성 캐시는 job 마다 키를 따로 둔다(D-130, 이유는 ci.yml test job 주석).
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /home/runner/.gradle/caches
+            /home/runner/.gradle/wrapper
+          key: gradle-${{ runner.os }}-ci-guards-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-ci-guards-
+            setup-java-${{ runner.os }}-x64-gradle-
 
       - run: chmod +x gradlew
 

@@ -81,7 +81,7 @@ dependencies {
 def paymentTestSeed = (project.findProperty('testSeed') ?: System.getenv('TEST_SEED'))?.toString()
 
 tasks.named('test') {
-    useJUnitPlatform { excludeTags 'flyway-contract-lab' }
+    useJUnitPlatform { excludeTags 'flyway-contract-lab', 'cost-probe' }
     finalizedBy jacocoTestReport
     systemProperty 'app.scheduling.enabled', 'false'
     systemProperty 'app.kafka.listener.enabled', 'false'
@@ -130,5 +130,20 @@ tasks.register('flywayContractTest', Test) {
     systemProperty 'flyway.lab.classpath', sourceSets.test.runtimeClasspath.asPath
     systemProperty 'flyway.lab.root', rootProject.projectDir.absolutePath
     systemProperty 'flyway.lab.evidence', layout.buildDirectory.dir('flyway-contract').get().asFile.absolutePath
+    outputs.upToDateWhen { false }
+}
+
+// 측정용 probe(D-128 P3)는 정규 test 목록에 넣지 않고 이 태스크로만 돈다. 환경 변수로 건너뛰게 두면 skip 으로 남아
+// fail-closed 증적(flyway-contract-evidence: 정규 시험에 skip 이 없어야 한다)이 실패로 읽는다(D-130).
+//   ./gradlew :payment-service:costProbeTest -i | grep D128-PROBE
+tasks.register('costProbeTest', Test) {
+    dependsOn testClasses
+    description = '소비 비용 측정 probe (D-128 P3, 판정에 쓰지 않는다)'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'cost-probe' }
+    systemProperty 'app.scheduling.enabled', 'false'
+    systemProperty 'app.kafka.listener.enabled', 'false'
     outputs.upToDateWhen { false }
 }

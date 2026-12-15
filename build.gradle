@@ -45,6 +45,26 @@ subprojects {
 		tasks.withType(Test).configureEach {
 			useJUnitPlatform()
 		}
+
+		// 외부 모듈 jar 를 미리 받는다(D-130). Dockerfile 의존성 레이어가 `:<서비스>:resolveDependencies` 를 부른다.
+		// `dependencies` 리포트 태스크는 메타데이터(pom)만 받아 그 레이어에 jar 가 없었고, 소스가 바뀐 이미지 빌드마다
+		// jar 를 Maven Central 에서 다시 받았다. 프로젝트 의존은 빌드 산출물이라 받을 대상이 아니므로 외부 모듈만 고르고,
+		// 그 프로젝트의 같은 태스크에 의존해 bootJar 가 컴파일하는 모듈 전체의 classpath 를 채운다.
+		tasks.register('resolveDependencies') {
+			def classpaths = ['compileClasspath', 'runtimeClasspath', 'annotationProcessor'].collect { configurations.named(it) }
+			dependsOn(provider {
+				classpaths.collectMany { cp ->
+					cp.get().allDependencies.withType(ProjectDependency).collect { "${it.path}:resolveDependencies" }
+				}.unique()
+			})
+			doLast {
+				classpaths.each { cp ->
+					cp.get().incoming.artifactView {
+						componentFilter { it instanceof ModuleComponentIdentifier }
+					}.files.files
+				}
+			}
+		}
 	}
 
 	dependencyManagement {

@@ -14,8 +14,8 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -44,10 +44,11 @@ import static org.awaitility.Awaitility.await;
 
 /**
  * D-128 P3 — product 예약 소비의 레코드당 비용 구성을 로컬에서 잰다. <b>측정용 probe 이고 계약 시험이 아니다.</b>
- * 평소 테스트에서는 건너뛰고 {@code D128_PROBE=1} 일 때만 돈다. 수치는 GKE 로 옮기지 않는다 — 레코드당 문장 수와
+ * 정규 {@code test} 목록에 넣지 않고 전용 태스크 {@code costProbeTest} 로만 돈다(skip 으로 남기면 flyway-contract 증적이
+ * 실패로 읽는다, D-130). 수치는 GKE 로 옮기지 않는다 — 레코드당 문장 수와
  * 시간의 비율만 쓴다(docs/plans/D-128.md P3).
  *
- * <pre>D128_PROBE=1 ./gradlew :product-service:test --tests '*D128ReservationCostProbe' -i | grep D128-PROBE</pre>
+ * <pre>./gradlew :product-service:costProbeTest -i | grep D128-PROBE</pre>
  */
 @SpringBootTest
 @TestPropertySource(properties = {
@@ -57,7 +58,7 @@ import static org.awaitility.Awaitility.await;
 })
 @Import({IntegrationTestConfig.class, SharedContainers.class})
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-@EnabledIfEnvironmentVariable(named = "D128_PROBE", matches = "1")
+@Tag("cost-probe")
 class D128ReservationCostProbe extends AbstractIntegrationTest {
 
     private static final String TOPIC = "order.created";

@@ -422,3 +422,16 @@ D-124 에서 `order.created` 소비가 유입의 3분의 1 이하였던 원인�
 
 미충족과 범위 밖:
 - P4 는 과금이라 사용자 승인 뒤에 한다. 확인 신호(계획서 §4.4 표)는 판정 출력과 export 를 사람이 대조한다.
+
+## 2026-12-15 — CI Gradle 의존성 캐시를 job 별로 분리 (D-130)
+
+[PR286](https://github.com/Kimgyuilli/PeekCart/pull/286) · 계획 `D-130`.
+main CI 가 Maven Central 429 로 6회 연속 실패해 GHCR 이미지가 나오지 않았다. D-128 P4 세션의 선행 조건이다.
+
+- 원인: test shard 7개와 guards 가 `setup-java` 의 gradle 캐시 키 하나를 함께 썼고, 키가 맞으면 다시 저장하지 않아 먼저 끝난 job 의 의존성만 남았다. `actions/cache` 로 job 별 키를 두고, 경로를 `setup-java` 와 같은 절대 경로로 맞춰 전환 전 항목을 이어받게 했다.
+- Dockerfile 의존성 레이어는 `dependencies` 리포트라 jar 를 받지 않았다. `resolveDependencies` 로 jar 까지 받고 실패를 숨기지 않는다. 의존성 해석의 429 재시도는 6회 · 약 62초로 늘렸다(실측 확인).
+- 이 PR 에서 처음 돈 flyway-contract 가 선행 결함 2건을 드러냈다. D-128 probe 의 skip(태그와 전용 태스크로 정규 test 에서 뺌), #283 이 옮긴 시험 2건의 기준선 이름(교체, 334건 유지).
+
+미충족과 범위 밖:
+- 캐시가 빈 이미지 빌드는 제한에 걸린 runner IP 에서 여전히 429 로 실패한다. CI 환경 문제라 실패 job 재실행으로 운영하고 D-130 을 부채로 열어 둔다(사용자 결정).
+
