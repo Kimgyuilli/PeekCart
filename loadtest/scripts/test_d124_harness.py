@@ -312,6 +312,20 @@ class S3RunTest(unittest.TestCase):
         header = lines[0].split("\t")
         return [dict(zip(header, line.split("\t"))) for line in lines[1:]]
 
+    def test_listener_and_partition_lag_files_are_written(self):
+        rc, output = self.s3()
+        self.assertEqual(rc, 0, output)
+        listener = (self.h.out / "s3/c0/c1-listener.tsv").read_text().splitlines()
+        self.assertEqual(listener[0], "service\tpod\tlistener\tresult\trecords\tseconds\tmean_ms")
+        lag = (self.h.out / "s3/c0/c1-lag-partitions.tsv").read_text().splitlines()
+        self.assertEqual(lag[0], "epoch\tgroup\ttopic\tpartition\tcurrent\tlog_end\tlag")
+        cpu = [line.split("\t") for line in (self.h.out / "s3/c0/c1-cpu.tsv").read_text().splitlines()]
+        self.assertEqual(cpu[0][6:], ["usage_usec", "throttled_usec", "nr_periods", "nr_throttled"])
+        product = [row for row in cpu[1:] if row[2] == "product-service"]
+        self.assertEqual([row[0] for row in product], ["before", "after"])
+        # 대역은 노드를 주지 않고 cpu.stat 에 두 키만 있다. 없는 값은 0 이 아니라 '?' 다.
+        self.assertEqual(product[0][3:], ["product-1", "uid-product-1", "?", "1000", "10", "?", "?"])
+
     def test_dry_run_prints_four_points(self):
         rc, output = self.s3(DRY_RUN="1")
         self.assertEqual(rc, 0)

@@ -21,7 +21,7 @@ public class ApprovalRecoveryConsumer {
     private final KafkaMessageParser parser;
     private final ObjectMapper mapper;
 
-    @KafkaListener(topics = "stock.approval-recovery.snapshot", groupId = SNAPSHOT_GROUP)
+    @KafkaListener(id = SNAPSHOT_GROUP, topics = "stock.approval-recovery.snapshot", groupId = SNAPSHOT_GROUP)
     @Transactional
     public void snapshot(String message) {
         var root = parser.parse(message);
@@ -29,7 +29,7 @@ public class ApprovalRecoveryConsumer {
         idempotencyChecker.executeIfNew(root.get("eventId").asText(), SNAPSHOT_GROUP,
                 () -> service.snapshot(payload));
     }
-    @KafkaListener(topics = "stock.approval-recovery.result", groupId = RESULT_GROUP)
+    @KafkaListener(id = RESULT_GROUP, topics = "stock.approval-recovery.result", groupId = RESULT_GROUP)
     @Transactional
     public void result(String message) {
         var root = parser.parse(message);

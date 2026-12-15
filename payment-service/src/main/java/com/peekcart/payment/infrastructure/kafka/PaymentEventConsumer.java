@@ -47,7 +47,7 @@ public class PaymentEventConsumer {
     private final PaymentRefundService paymentRefundService;
     private final SlackPort slackPort;
 
-    @KafkaListener(topics = "stock.approval.result", groupId = GROUP_STOCK_APPROVAL)
+    @KafkaListener(id = GROUP_STOCK_APPROVAL, topics = "stock.approval.result", groupId = GROUP_STOCK_APPROVAL)
     @Transactional
     public void handleStockApprovalResult(String message) {
         JsonNode root = kafkaMessageParser.parse(message);
@@ -61,7 +61,7 @@ public class PaymentEventConsumer {
     }
 
     /** 주문 생성 시 {@code PENDING} 상태의 Payment를 생성한다 (소유자 검증용 userId 포함). */
-    @KafkaListener(topics = "order.created", groupId = GROUP_ORDER_CREATED)
+    @KafkaListener(id = GROUP_ORDER_CREATED, topics = "order.created", groupId = GROUP_ORDER_CREATED)
     @Transactional
     public void handleOrderCreated(String message) {
         JsonNode root = kafkaMessageParser.parse(message);
@@ -98,7 +98,7 @@ public class PaymentEventConsumer {
      * 재고 예약 결과를 소비해 reserve→pay 게이트(ADR-0012 §D3)를 payment-로컬로 복원한다.
      * {@code reserved=true} 면 결제 진행 가능 상태로 표시한다.
      */
-    @KafkaListener(topics = "stock.reservation.result", groupId = GROUP_STOCK_RESULT)
+    @KafkaListener(id = GROUP_STOCK_RESULT, topics = "stock.reservation.result", groupId = GROUP_STOCK_RESULT)
     @Transactional
     public void handleStockReservationResult(String message) {
         JsonNode root = kafkaMessageParser.parse(message);
@@ -131,7 +131,7 @@ public class PaymentEventConsumer {
      * 결제 시작 전 주문 취소를 소비해 취소 게이트를 payment-로컬로 복원한다.
      * APPROVED 인데 취소가 도착하면(과금-후-취소) 덮어쓰지 않고 보상 경로로 알린다 (ADR-0012 D3 ④).
      */
-    @KafkaListener(topics = "order.cancelled", groupId = GROUP_ORDER_CANCELLED)
+    @KafkaListener(id = GROUP_ORDER_CANCELLED, topics = "order.cancelled", groupId = GROUP_ORDER_CANCELLED)
     @Transactional
     public void handleOrderCancelled(String message) {
         JsonNode root = kafkaMessageParser.parse(message);

@@ -26,7 +26,7 @@ public class StockConfirmConsumer {
     private final IdempotencyChecker idempotencyChecker;
     private final KafkaMessageParser kafkaMessageParser;
 
-    @KafkaListener(topics = "payment.completed", groupId = GROUP_PAYMENT_COMPLETED)
+    @KafkaListener(id = GROUP_PAYMENT_COMPLETED, topics = "payment.completed", groupId = GROUP_PAYMENT_COMPLETED)
     @Transactional
     public void handlePaymentCompleted(String message) {
         JsonNode root = kafkaMessageParser.parse(message);

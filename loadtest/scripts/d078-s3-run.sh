@@ -13,8 +13,8 @@
 #       MIN_FREE_MIB(run 을 시작할 MySQL·Kafka 데이터 볼륨 최소 여유 MiB, 기본 1024),
 #       J4=1(docs/plans/D-124.md §3.2 의 J4 원자료를 $P-j4.tsv 에 남긴다), J4_DELAY(k6 setup 길이 초, 기본 125 = USERS 450)
 #
-# 순서: 디스크 여유 확인 -> product·order Pod 원값(전) -> k6 (loadgen) -> 배수(outbox PENDING 0 그리고 전 group lag 0, 2초 간격)
-#       -> 원값(후)·차분 -> 지연 원자료 TSV -> 건수·정합성 -> 초기화 -> 디스크 기록 -> annotate.
+# 순서: 디스크 여유 확인 -> product·order·payment Pod 원값(전, 리스너 타이머 포함) -> k6 (loadgen, 파티션별 lag 5초 표본) -> 배수(outbox PENDING 0 그리고 전 group lag 0, 2초 간격)
+#       -> 원값(후)·차분 · 리스너별 레코드당 시간($P-listener.tsv) -> 지연 원자료 TSV -> 건수·정합성 -> 초기화 -> 디스크 기록 -> annotate.
 # RUN 이 w 로 시작하면(워밍업) 같은 절차를 돌되 산출물을 warmup/ 에 두고 분석에 쓰지 않는다.
 # 파일 이름과 형식은 2026-10-24·10-25 S3 원자료와 같다(drain.tsv 는 머리줄을 더했다).
 # exit: 0 정상, 3 배수 제한 초과, 4 초기화 실패 또는 시간 초과(다음 run 전에 DB 상태를 확인한다),
@@ -60,11 +60,11 @@ sql_file() { local db="$1" f="$2" flags="${3:-}"; limited kubectl -n "$NS" exec 
 
 prom_snapshot() {
   : > "$1"
-  for svc in product-service order-service; do
+  for svc in product-service order-service payment-service; do
     for pod in $(kubectl -n "$NS" get pod -l "app=$svc" --field-selector=status.phase=Running -o jsonpath='{.items[*].metadata.name}'); do
       uid=$(kubectl -n "$NS" get pod "$pod" -o jsonpath='{.metadata.uid}')
       kubectl -n "$NS" exec "$pod" -- curl -s localhost:8080/actuator/prometheus 2>/dev/null \
-        | grep -E '^(kafka_listener_delivery_failed_total|kafka_listener_recovered_total|saga_reservation_result_total|executor_active_threads|executor_queued_tasks|executor_pool_size_threads)\{' \
+        | grep -E '^(kafka_listener_delivery_failed_total|kafka_listener_recovered_total|saga_reservation_result_total|executor_active_threads|executor_queued_tasks|executor_pool_size_threads|spring_kafka_listener_seconds_count|spring_kafka_listener_seconds_sum|process_start_time_seconds)\{' \
         | awk -v s="$svc" -v p="$pod" -v u="$uid" '{print s "\t" p "\t" u "\t" $0}' >> "$1"
     done
   done
@@ -73,13 +73,19 @@ prom_snapshot() {
 # 명령이 실패하거나 파티션 줄이 하나도 없으면 0 이 아니라 '?'(모름)다. 빈 출력을 0 으로 읽어 배수 완료로
 # 오판한 일이 있다(2026-10-26 session-issues 3). 배수 루프는 0 일 때만 끝나므로 '?' 이면 계속 기다린다.
 lag_total() {
+  lag_rows | awk -F'\t' '{n++; l += $6} END { if (n) print l + 0; else print "?" }'
+}
+
+# 파티션별 lag 행: group topic partition current log_end lag (D-128 P2). current 가 '-' 면 아직 커밋이 없어 log_end 전체가
+# 밀린 양이다. 명령이 실패하면 아무 줄도 내지 않는다 — 부르는 쪽이 0 이 아니라 모름으로 읽는다.
+lag_rows() {
   local out
   out=$(limited kubectl -n "$NS" exec deploy/kafka -- /opt/kafka/bin/kafka-consumer-groups.sh \
-      --bootstrap-server localhost:29092 --describe --all-groups 2>/dev/null) || { echo '?'; return; }
+      --bootstrap-server localhost:29092 --describe --all-groups 2>/dev/null) || return 0
   printf '%s\n' "$out" \
-    | awk '$1 != "GROUP" && NF >= 6 && $3 ~ /^[0-9]+$/ {
-             n++; if ($5 ~ /^[0-9]+$/) { if ($4 ~ /^[0-9]+$/) l += $5 - $4; else l += $5 }
-           } END { if (n) print l + 0; else print "?" }'
+    | awk 'BEGIN { OFS = "\t" } $1 != "GROUP" && NF >= 6 && $3 ~ /^[0-9]+$/ && $5 ~ /^[0-9]+$/ {
+             print $1, $2, $3, $4, $5, ($4 ~ /^[0-9]+$/ ? $5 - $4 : $5)
+           }'
 }
 
 # 데이터 볼륨의 사용·여유(MiB)를 disk.tsv 에 한 줄씩 남긴다. 읽지 못하면 '?' 다.
@@ -97,8 +103,28 @@ disk_record() {
 # 부하 중 재시작(docs/plans/D-124.md §3.2): Pod 별 restartCount 와 마지막 종료 사유. 읽지 못하면 '?'.
 pods_record() {
   local out
-  out=$(limited kubectl -n "$NS" get pod -o custom-columns='NAME:.metadata.name,UID:.metadata.uid,RESTARTS:.status.containerStatuses[*].restartCount,LAST_REASON:.status.containerStatuses[*].lastState.terminated.reason' 2>/dev/null) || out="?"
+  out=$(limited kubectl -n "$NS" get pod -o custom-columns='NAME:.metadata.name,UID:.metadata.uid,NODE:.spec.nodeName,RESTARTS:.status.containerStatuses[*].restartCount,LAST_REASON:.status.containerStatuses[*].lastState.terminated.reason' 2>/dev/null) || out="?"
   printf '## %s %s\n%s\n' "$1" "$(date +%s)" "$out" >> "$P-pods.txt"
+}
+
+# product · order · payment Pod 의 cgroup CPU 원값(D-128 P4). 같은 run 에서 Pod 마다 처리 속도가 다른 이유가 CPU 제한
+# (throttled)인지, 노드 배치인지 가른다. 읽지 못한 값은 '?' 다. 차분은 run 앞뒤 같은 UID 끼리만 의미가 있다.
+cpu_snapshot() {
+  local stage="$1" svc pod uid node stat
+  [ -f "$P-cpu.tsv" ] || printf 'stage\tepoch\tservice\tpod\tuid\tnode\tusage_usec\tthrottled_usec\tnr_periods\tnr_throttled\n' > "$P-cpu.tsv"
+  for svc in product-service order-service payment-service; do
+    for pod in $(kubectl -n "$NS" get pod -l "app=$svc" --field-selector=status.phase=Running -o jsonpath='{.items[*].metadata.name}' 2>/dev/null); do
+      uid=$(kubectl -n "$NS" get pod "$pod" -o jsonpath='{.metadata.uid}' 2>/dev/null)
+      node=$(kubectl -n "$NS" get pod "$pod" -o jsonpath='{.spec.nodeName}' 2>/dev/null)
+      stat=$(limited kubectl -n "$NS" exec "$pod" -- cat /sys/fs/cgroup/cpu.stat 2>/dev/null \
+        | awk '{v[$1] = $2} END {
+                 n = split("usage_usec throttled_usec nr_periods nr_throttled", k, " ")
+                 for (i = 1; i <= n; i++) printf "%s%s", (i > 1 ? "\t" : ""), ((k[i] in v) ? v[k[i]] : "?")
+               }')
+      printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$1" "$(date +%s)" "$svc" "$pod" "${uid:-?}" "${node:-?}" \
+        "${stat:-?	?	?	?}" >> "$P-cpu.tsv"
+    done
+  done
 }
 
 # J4 원자료 한 시점(docs/plans/D-124.md §3.2). order Pod 마다 한 줄이다: Hikari 점유 타이머의 합(초)과 수, 발행 성공 수.
@@ -168,8 +194,13 @@ fi
 : > "$P-pods.txt"
 pods_record before
 prom_snapshot "$P-prom-before.tsv"
+cpu_snapshot before
 
 t0=$(date +%s)
+# k6 동안 5초마다 파티션별 lag 원자료를 남긴다(D-128 P2). 어느 group · 파티션이 밀리는지 run 원자료로 가른다.
+printf 'epoch\tgroup\ttopic\tpartition\tcurrent\tlog_end\tlag\n' > "$P-lag-partitions.tsv"
+( while :; do now=$(date +%s); lag_rows | sed "s/^/${now}\t/" >> "$P-lag-partitions.tsv"; sleep 5; done ) &
+lag_pid=$!
 j4_pid=""
 if [ "$J4" = 1 ]; then
   printf 'stage\tepoch\tmode\tpod\tuid\thikari_usage_sum_s\thikari_usage_count\tpublish_success\torders\tps_statements\tps_timer_ps\n' > "$P-j4.tsv"
@@ -179,6 +210,7 @@ fi
 ssh_lg "$K6_CMD" > "$P.k6.log" 2>&1
 rc=$?
 t1=$(date +%s)
+kill "$lag_pid" 2>/dev/null; wait "$lag_pid" 2>/dev/null
 if [ -n "$j4_pid" ]; then
   # k6 가 setup 안에 끝났으면 부하 구간이 없다. load_start 를 재지 않는다(d124-j4.py 가 구간 누락으로 미판정한다).
   [ "$t1" -lt $((t0 + J4_DELAY)) ] && kill "$j4_pid" 2>/dev/null
@@ -218,7 +250,11 @@ if [ -n "$j4_pid" ]; then
 fi
 
 prom_snapshot "$P-prom-after.tsv"
+cpu_snapshot after
 pods_record after
+# 리스너별 레코드 수와 레코드당 평균 처리 시간(D-128 P2). Pod 가 바뀌었으면 '?' 로 남는다.
+python3 -B loadtest/scripts/d128-listener.py "$P-prom-before.tsv" "$P-prom-after.tsv" > "$P-listener.tsv" \
+  || echo "  !! 리스너 집계 실패"
 python3 -I - "$P-prom-before.tsv" "$P-prom-after.tsv" > "$P-prom-delta.tsv" <<'PY'
 import collections
 import sys

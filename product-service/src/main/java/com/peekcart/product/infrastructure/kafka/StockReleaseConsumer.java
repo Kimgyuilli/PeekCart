@@ -27,13 +27,13 @@ public class StockReleaseConsumer {
     private final IdempotencyChecker idempotencyChecker;
     private final KafkaMessageParser kafkaMessageParser;
 
-    @KafkaListener(topics = "order.cancelled", groupId = GROUP_ORDER_CANCELLED)
+    @KafkaListener(id = GROUP_ORDER_CANCELLED, topics = "order.cancelled", groupId = GROUP_ORDER_CANCELLED)
     @Transactional
     public void handleOrderCancelled(String message) {
         release(message, GROUP_ORDER_CANCELLED);
     }
 
-    @KafkaListener(topics = "payment.failed", groupId = GROUP_PAYMENT_FAILED)
+    @KafkaListener(id = GROUP_PAYMENT_FAILED, topics = "payment.failed", groupId = GROUP_PAYMENT_FAILED)
     @Transactional
     public void handlePaymentFailed(String message) {
         release(message, GROUP_PAYMENT_FAILED);

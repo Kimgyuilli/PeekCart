@@ -30,7 +30,7 @@ public class RefundResultConsumer {
     private final IdempotencyChecker idempotencyChecker;
     private final KafkaMessageParser kafkaMessageParser;
 
-    @KafkaListener(topics = "payment.refunded", groupId = GROUP_PAYMENT_REFUNDED)
+    @KafkaListener(id = GROUP_PAYMENT_REFUNDED, topics = "payment.refunded", groupId = GROUP_PAYMENT_REFUNDED)
     @Transactional
     public void handlePaymentRefunded(String message) {
         JsonNode root = kafkaMessageParser.parse(message);

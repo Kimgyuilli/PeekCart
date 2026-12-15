@@ -32,7 +32,7 @@ public class ProductPriceCacheConsumer {
     private final IdempotencyChecker idempotencyChecker;
     private final KafkaMessageParser kafkaMessageParser;
 
-    @KafkaListener(topics = "product.updated", groupId = GROUP_PRODUCT_UPDATED)
+    @KafkaListener(id = GROUP_PRODUCT_UPDATED, topics = "product.updated", groupId = GROUP_PRODUCT_UPDATED)
     @Transactional
     public void handleProductUpdated(String message) {
         JsonNode root = kafkaMessageParser.parse(message);
