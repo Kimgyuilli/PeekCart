@@ -21,7 +21,7 @@
 > Status 컬럼 값: `Proposed` · `Accepted` · `Deprecated` · `Superseded` · `Partially Superseded`
 > 제목은 각 ADR 파일의 H1 에서 `ADR-NNNN:` 을 뺀 문자열이다.
 > "관련 Layer 1 문서" 열은 `docs/01~07`(번호로 적는다)과 `CLAUDE.md` 가운데 본문에서 그 ADR 을 `ADR-NNNN` 으로 인용하는 문서다. 인용이 없으면 `—` 다. Layer 1 을 고치면 이 열도 다시 맞춘다.
-> 0038·0039 는 한 번도 쓰이지 않은 결번이다. 2026-10-17 병렬 작업에서 0040 이 두 번호를 건너뛰었다. 다음 번호는 0051 이다.
+> 0038·0039 는 한 번도 쓰이지 않은 결번이다. 2026-10-17 병렬 작업에서 0040 이 두 번호를 건너뛰었다. 다음 번호는 0053 이다.
 
 <!-- INDEX:BEGIN -->
 | # | 제목 | Status | Phase | 관련 Layer 1 문서 |
@@ -50,7 +50,7 @@
 | [0022](./0022-replay-entrypoint-rollout-and-drain.md) | replay 개시 진입점의 개방 절차 — 도달 경로 · drain/롤백 계약 · `PUBLISH_UNKNOWN` | Accepted | Phase 4 | 02, 03, 04, 06 |
 | [0023](./0023-payment-approval-reconciliation.md) | 결제 승인 경계 계약 — 승인 원장 + 멱등키 + 조회 기반 reconciliation | Partially Superseded | Phase 4 | 05 |
 | [0024](./0024-observability-canonical-with-infra.md) | 관측성 canonical 집합 = 도메인 5 + 인프라 1 — gateway 편입과 세 집합의 분리 (ADR-0015 부분 무효화) | Accepted | Phase 4 | 04 |
-| [0025](./0025-inventory-concurrency-control.md) | 재고 동시성 제어 — 분산 락 제거, `@Version` + jitter 재시도 | Accepted | Phase 4 | 01, 03, 04, 07 |
+| [0025](./0025-inventory-concurrency-control.md) | 재고 동시성 제어 — 분산 락 제거, `@Version` + jitter 재시도 | Partially Superseded | Phase 4 | 01, 03, 04, 07 |
 | [0026](./0026-product-detail-stock-cache-boundary.md) | 상품 상세 재고 조회 캐시 경계 — 재고 전용 짧은 TTL 캐시 | Accepted | Phase 4 | 04 |
 | [0027](./0027-mysql-cpu-limit-baseline.md) | base MySQL CPU 상한 = 2000m — 공통 읽기/쓰기 천장의 해제 (D-029) | Accepted | Phase 4 | 01, 02, 04 |
 | [0028](./0028-integration-test-container-lifecycle.md) | 통합 테스트 컨테이너 수명 = 모듈 싱글톤 — per-class 재부팅 폐기 | Accepted | Phase 5 | 01, 06, CLAUDE.md |
@@ -71,7 +71,9 @@
 | [0045](./0045-outbox-polling-throughput-defaults.md) | outbox poller 발행 처리율 기본값 (주기 500ms, 배치 500, 락 최소 보존 설정화) | Partially Superseded | Phase 5 | 04, 06 |
 | [0046](./0046-product-read-cache-coalescing-and-stale-serving.md) | 상품 조회 캐시의 로딩 묶기·재고 만료 전 갱신·장애 시 마지막 값 응답 (DB 진입 상한 1 유지) | Accepted | Phase 5 | 04 |
 | [0047](./0047-phase5-closure-and-phase6-operation.md) | Phase 5 마감과 Phase 6 운영 방식 (수요형 유지, 열린 행 이월, 2026-10-25 범위 결정) | Accepted | Phase 6 | 07 |
-| [0048](./0048-inventory-pessimistic-lock-promotion-gate.md) | 재고 비관적 락 승격 게이트의 허용 범위 (contend DLQ/주문 중앙값 0.15%) | Accepted | Phase 6 | 04 |
+| [0048](./0048-inventory-pessimistic-lock-promotion-gate.md) | 재고 비관적 락 승격 게이트의 허용 범위 (contend DLQ/주문 중앙값 0.15%) | Superseded | Phase 6 | 04 |
 | [0049](./0049-outbox-cycle-batched-publish-record.md) | outbox 발행 상태를 사이클 끝에 한 문장으로 기록한다 | Accepted | Phase 6 | 04 |
 | [0050](./0050-approval-dispatch-concurrency.md) | 결제 승인 dispatch 를 행 claim 으로 조정하는 작업 큐로 바꾼다 | Accepted | Phase 6 | 04 |
+| [0051](./0051-inventory-conditional-update.md) | 재고 차감 · 반환을 조건부 원자 UPDATE 로 한다 | Accepted | Phase 6 | — |
+| [0052](./0052-order-created-partitions-and-consumer-concurrency.md) | order.created 를 6파티션으로 늘리고 사가 소비 동시성을 파티션 수에 맞춘다 | Accepted | Phase 6 | — |
 <!-- INDEX:END -->

@@ -3,7 +3,10 @@
 > 2026-10-17 D-073 사실 정정은 이 문서 끝의 정정 추기를 함께 읽는다.
 
 
-- **Status**: Accepted
+- **Status**: Partially Superseded by ADR-0051
+  - 무효화 범위: D1 중 "`Inventory.@Version` 이 재고 동시성 제어의 유일한 수단" 부분. 재고 차감 · 반환은 ADR-0051 의 조건부 원자 UPDATE 로
+    한다. 승격 게이트(ADR-0048)는 미달이었으나 그 게이트가 충돌 지연을 뺀 전제가 ADR-0049 뒤 바뀌었다(D-128 P4). Redis 분산
+    락 제거, D2(jitter), D3(소진분 DLQ)은 유효하다.
 - **Date**: 2026-09-18
 - **Deciders**: Kimgyuilli
 - **관련 Phase**: Phase 4
