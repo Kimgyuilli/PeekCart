@@ -103,8 +103,28 @@ disk_record() {
 # 부하 중 재시작(docs/plans/D-124.md §3.2): Pod 별 restartCount 와 마지막 종료 사유. 읽지 못하면 '?'.
 pods_record() {
   local out
-  out=$(limited kubectl -n "$NS" get pod -o custom-columns='NAME:.metadata.name,UID:.metadata.uid,RESTARTS:.status.containerStatuses[*].restartCount,LAST_REASON:.status.containerStatuses[*].lastState.terminated.reason' 2>/dev/null) || out="?"
+  out=$(limited kubectl -n "$NS" get pod -o custom-columns='NAME:.metadata.name,UID:.metadata.uid,NODE:.spec.nodeName,RESTARTS:.status.containerStatuses[*].restartCount,LAST_REASON:.status.containerStatuses[*].lastState.terminated.reason' 2>/dev/null) || out="?"
   printf '## %s %s\n%s\n' "$1" "$(date +%s)" "$out" >> "$P-pods.txt"
+}
+
+# product · order · payment Pod 의 cgroup CPU 원값(D-128 P4). 같은 run 에서 Pod 마다 처리 속도가 다른 이유가 CPU 제한
+# (throttled)인지, 노드 배치인지 가른다. 읽지 못한 값은 '?' 다. 차분은 run 앞뒤 같은 UID 끼리만 의미가 있다.
+cpu_snapshot() {
+  local stage="$1" svc pod uid node stat
+  [ -f "$P-cpu.tsv" ] || printf 'stage\tepoch\tservice\tpod\tuid\tnode\tusage_usec\tthrottled_usec\tnr_periods\tnr_throttled\n' > "$P-cpu.tsv"
+  for svc in product-service order-service payment-service; do
+    for pod in $(kubectl -n "$NS" get pod -l "app=$svc" --field-selector=status.phase=Running -o jsonpath='{.items[*].metadata.name}' 2>/dev/null); do
+      uid=$(kubectl -n "$NS" get pod "$pod" -o jsonpath='{.metadata.uid}' 2>/dev/null)
+      node=$(kubectl -n "$NS" get pod "$pod" -o jsonpath='{.spec.nodeName}' 2>/dev/null)
+      stat=$(limited kubectl -n "$NS" exec "$pod" -- cat /sys/fs/cgroup/cpu.stat 2>/dev/null \
+        | awk '{v[$1] = $2} END {
+                 n = split("usage_usec throttled_usec nr_periods nr_throttled", k, " ")
+                 for (i = 1; i <= n; i++) printf "%s%s", (i > 1 ? "\t" : ""), ((k[i] in v) ? v[k[i]] : "?")
+               }')
+      printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$1" "$(date +%s)" "$svc" "$pod" "${uid:-?}" "${node:-?}" \
+        "${stat:-?	?	?	?}" >> "$P-cpu.tsv"
+    done
+  done
 }
 
 # J4 원자료 한 시점(docs/plans/D-124.md §3.2). order Pod 마다 한 줄이다: Hikari 점유 타이머의 합(초)과 수, 발행 성공 수.
@@ -174,6 +194,7 @@ fi
 : > "$P-pods.txt"
 pods_record before
 prom_snapshot "$P-prom-before.tsv"
+cpu_snapshot before
 
 t0=$(date +%s)
 # k6 동안 5초마다 파티션별 lag 원자료를 남긴다(D-128 P2). 어느 group · 파티션이 밀리는지 run 원자료로 가른다.
@@ -229,6 +250,7 @@ if [ -n "$j4_pid" ]; then
 fi
 
 prom_snapshot "$P-prom-after.tsv"
+cpu_snapshot after
 pods_record after
 # 리스너별 레코드 수와 레코드당 평균 처리 시간(D-128 P2). Pod 가 바뀌었으면 '?' 로 남는다.
 python3 -B loadtest/scripts/d128-listener.py "$P-prom-before.tsv" "$P-prom-after.tsv" > "$P-listener.tsv" \
