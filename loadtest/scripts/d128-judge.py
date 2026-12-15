@@ -151,14 +151,20 @@ class Run:
         return result
 
     @staticmethod
-    def deltas(table, key_fields, value_fields, uid=False):
-        """before/after 행의 차분. 한쪽이 없거나 '?' 이거나 UID 가 다르면 None."""
+    def deltas(table, key_fields, value_fields, uid=False, absent_before_zero=False):
+        """before/after 행의 차분. 한쪽이 없거나 '?' 이거나 UID 가 다르면 None.
+
+        absent_before_zero: before 행이 없으면 0 에서 시작한 것으로 본다. 수집이 0 인 행을 남기지 않는 원값(performance_schema
+        계정 요약, COUNT_STAR > 0)에만 쓴다. run 중에 처음 생긴 문장 종류(rollback 등)가 그 Pod 의 DB 값 전체를 모름으로 만들지 않게 한다.
+        """
         staged = collections.defaultdict(dict)
         for row in table:
             staged[tuple(row[k] for k in key_fields)][row["stage"]] = row
         result = {}
         for key, stages in staged.items():
             before, after = stages.get("before"), stages.get("after")
+            if not before and after and absent_before_zero:
+                before = {field: "0" for field in value_fields}
             if not before or not after or (uid and before.get("uid") != after.get("uid")):
                 result[key] = {field: None for field in value_fields}
                 continue
@@ -174,7 +180,7 @@ class Run:
         stages = {row["stage"] for row in table}
         if unknown or not {"before", "after"} <= stages:
             return None
-        return self.deltas(table, ("kind", "user", "host", "event"), ("count", "timer_ps", "lock_ps"))
+        return self.deltas(table, ("kind", "user", "host", "event"), ("count", "timer_ps", "lock_ps"), absent_before_zero=True)
 
     def load_rtt(self):
         samples = collections.defaultdict(list)

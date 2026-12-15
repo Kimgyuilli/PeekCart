@@ -14,11 +14,16 @@ kind: Kustomization
 #   속도라는 경합의 입력은 그대로이고, 재측정은 이 기본값 자체를 잰다. 덮어쓰면 base 를 다시 바꿨을 때 기본값이
 #   아닌 값을 재게 된다.
 # - MySQL 2000m: 상위 `gke-d002bc-mysql-2000m` 을 그대로 받는다.
+# - 역할별 노드 배치(components/role-placement, D-128 P4 2026-12-15 추가): data(mysql · kafka · redis) · sync(gateway ·
+#   user · order) · consumer(product · payment). 배치를 스케줄러에 맡겼다가 한 노드가 포화해 목표 부하가 들어가지 않았다.
 #
 # 렌더:
 #   kubectl kustomize k8s/overlays/gke-d078-contention
 resources:
   - ../gke-d002bc-mysql-2000m
+
+components:
+  - ../../components/role-placement
 
 patches:
   - path: patches/product-service-replicas.yml

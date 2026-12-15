@@ -1,0 +1,32 @@
+# 파티션별 lag 표본용 kafka 도구 Pod (d078-s3-run.sh, D-128 P4).
+#
+# lag 을 브로커 컨테이너 안에서 `kafka-consumer-groups.sh` 로 재면, 표본마다 새 JVM 이 브로커와 같은 CPU 한도(500m)를
+# 나눠 써서 조회가 13~25초 걸리고 브로커도 스로틀된다(2026-12-15 세션 w1, kafka 스로틀 비율 0.546). 5초 표본 간격이 나오지
+# 않아 D-128 §4.5 의 "표본 간격 15초 초과" 로 모든 run 이 무효가 된다. 도구를 브로커 밖, 측정 격리 노드(monitoring-pool)에
+# 두어 앱 노드와 브로커의 CPU 를 쓰지 않게 한다. 이미지는 브로커와 같다. namespace 를 지우면 같이 지워진다.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kafka-lag-probe
+  namespace: peekcart
+  labels:
+    app: kafka-lag-probe   # app=kafka 와 다르게 둔다. 러너의 CPU 원값(-l app=kafka)에 섞이지 않는다.
+spec:
+  nodeSelector:
+    peekcart.io/role: monitoring
+  tolerations:
+    - key: peekcart.io/role
+      operator: Equal
+      value: monitoring
+      effect: NoSchedule
+  containers:
+    - name: kafka-tools
+      image: apache/kafka:3.8.1
+      command: ["sleep", "infinity"]
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: "1"
+          memory: 512Mi

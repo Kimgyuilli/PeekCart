@@ -218,6 +218,30 @@ class JudgeTest(unittest.TestCase):
         self.assertIsNone(groups[PRODUCT]["r3"])
         self.assertEqual(groups[PAYMENT]["r2"], "리스너 시간이 상한")
 
+    def append_ps(self, prefix, stage, event, count, timer_ps):
+        path = Path(f"{prefix}-ps.tsv")
+        ips = sorted({line.split("\t")[4] for line in path.read_text().splitlines()
+                      if "\tpeekcart_product\t" in line})
+        with path.open("a") as handle:
+            for ip in ips:
+                handle.write(f"{stage}\t0\tstmt\tpeekcart_product\t{ip}\t{event}\t{count}\t{timer_ps}\t0\n")
+
+    def test_statement_first_seen_in_run_starts_from_zero(self):
+        # 2026-12-15 세션 w1: 수집이 COUNT_STAR > 0 행만 남겨 run 중에 처음 생긴 rollback 은 before 행이 없다.
+        base = self.run_of(name="base").groups()[0][PRODUCT]["pods"]["product-c"]
+        prefix = RunBuilder(self.tmp.name, name="first").build()
+        self.append_ps(prefix, "after", "statement/sql/rollback", 900, 9 * 10**12)
+        c = judge.Run(prefix, 170).groups()[0][PRODUCT]["pods"]["product-c"]
+        self.assertGreater(c["stmts"], base["stmts"])
+        self.assertGreater(c["server"], base["server"])
+        self.assertAlmostEqual(c["commit"], base["commit"])
+
+    def test_row_missing_after_stays_unknown(self):
+        prefix = RunBuilder(self.tmp.name, name="gone").build()
+        self.append_ps(prefix, "before", "statement/sql/rollback", 900, 9 * 10**12)
+        c = judge.Run(prefix, 170).groups()[0][PRODUCT]["pods"]["product-c"]
+        self.assertNotIn("server", c)
+
     def test_unknown_db_or_rtt_is_not_zero(self):
         c = self.run_of(ps_unknown=True).groups()[0][PRODUCT]["pods"]["product-c"]
         self.assertNotIn("server", c)
