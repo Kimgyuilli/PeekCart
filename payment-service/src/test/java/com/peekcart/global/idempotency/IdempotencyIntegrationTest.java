@@ -7,6 +7,8 @@ import com.peekcart.payment.domain.repository.PaymentRepository;
 import com.peekcart.support.AbstractIntegrationTest;
 import com.peekcart.support.IntegrationTestConfig;
 import com.peekcart.support.SharedContainers;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -50,6 +52,7 @@ class IdempotencyIntegrationTest extends AbstractIntegrationTest {
     @Autowired ProcessedEventJpaRepository processedEventJpaRepository;
     @Autowired KafkaTemplate<String, String> kafkaTemplate;
     @Autowired ObjectMapper objectMapper;
+    @Autowired MeterRegistry meterRegistry;
 
     // DB-per-service: payment 스키마엔 users/orders 테이블이 없고 교차 FK 도 제거됨 →
     // 실제 행을 시드하지 않고 임의 ID 참조만 쓴다(payments.user_id·order_id 는 plain ID).
@@ -103,6 +106,21 @@ class IdempotencyIntegrationTest extends AbstractIntegrationTest {
         assertThat(processedEvents)
                 .extracting(ProcessedEvent::getConsumerGroup)
                 .contains("payment-svc-order-created-group");
+    }
+
+    @Test
+    @DisplayName("리스너 처리 시간이 group 이름의 타이머로 남는다 — 하네스가 group 별 레코드당 시간을 읽는다 (D-128)")
+    void listenerTimerIsNamedAfterGroup() {
+        Long orderId = seedOrder();
+        kafkaTemplate.send("order.created", orderId.toString(), orderCreatedEnvelope(UUID.randomUUID().toString(), orderId))
+                .orTimeout(10, TimeUnit.SECONDS).join();
+
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {
+            Timer timer = meterRegistry.find("spring.kafka.listener")
+                    .tag("name", "payment-svc-order-created-group-0").tag("result", "success").timer();
+            assertThat(timer).as("group 이름(id)의 리스너 타이머").isNotNull();
+            assertThat(timer.count()).isPositive();
+        });
     }
 
     // ── 헬퍼 메서드 ──
