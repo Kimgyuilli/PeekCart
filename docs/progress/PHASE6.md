@@ -398,3 +398,15 @@ PR-B 와 같은 결함이 남은 두 곳을 고쳤다. 환불 dispatcher 는 승
 
 미충족과 범위 밖:
 - 환불 작업자 수 2 는 실측하지 않았다. GKE 세션(P8 · P14 · P15)은 D-128 해결 뒤다.
+
+## 2026-12-15 — 사가 소비 계측과 로컬 소비 비용 실측 (D-128 PR-A)
+
+[PR284](https://github.com/Kimgyuilli/PeekCart/pull/284) · 계획 `D-128`.
+D-124 에서 `order.created` 소비가 유입의 3분의 1 이하였던 원인을 가르기 위한 무료 단계다. 수정은 GKE 실측 뒤 고른다.
+
+- 업무 리스너 22개에 groupId 와 같은 `id` 를 달아 리스너 타이머를 group 이름으로 읽게 했다. 두 러너(`d078-s3-run.sh` · `d129-run.sh`)가 리스너별 레코드당 시간과 파티션별 lag 원자료를 남긴다.
+- D-124 lag export 재분석: 경합 run 은 product 예약 소비, 분산 run 은 order · payment 의 결과 소비도 밀렸다. payment 의 `order.created` 소비는 Pod 1개 · 스레드 1개라 모든 run 에서 밀렸다.
+- 로컬 probe(단일 스레드): product 예약 레코드당 11.6ms(문장 11개, DB 서버 3.6ms), payment Payment 생성 7.9ms(문장 8개, 2.4ms). GKE 역산은 payment 약 13ms, product 약 50~60ms 라 product 만 크게 느리다.
+
+미충족과 범위 밖:
+- GKE 실측(P4)은 과금이라 사용자 승인 뒤에 한다. 수정(P5)과 재측정(P6)은 그 결과로 정한다. D-129 GKE 세션은 D-128 해결 뒤다.
