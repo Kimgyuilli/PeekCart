@@ -7,10 +7,10 @@
 -- (d002bc-seed-products.sh), order 의 product_price_cache 가 새 productId 를 모르게 된다.
 -- 재고만 초기값으로 되돌린다.
 --
--- STOCK 초기값을 바꾸려면 아래 @stock 을 고친다. P10(오버셀링 정합성)의 "재고 부족 run" 은
--- 이 값을 일부러 낮춰서(예: 50) 만든다 — 계획서 §4 P10.
+-- 초기 재고는 호출자가 같은 세션에서 먼저 `SET @stock = <값>;` 을 보내 정한다. 보내지 않으면 100,000 이다.
+-- 재고 소진 run(D-131)은 d078-s3-run.sh 의 STOCK 이 이 변수로 낮춘다. 검증 SQL 의 @initial_stock 에도 같은 값을 넘긴다.
 
-SET @stock = 100000;
+SET @stock = COALESCE(@stock, 100000);
 
 DELETE FROM stock_reservations;
 DELETE FROM outbox_events;
