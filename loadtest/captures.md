@@ -66,7 +66,9 @@ A 사가 왕복 지연과 B outbox 발행 대기는 그래프가 아니라 DB �
 - 지연 TSV 는 측정 run 것만 남긴다. 워밍업·무효 run 은 `d078-latency.py` 집계를 날짜 폴더의 `latency-summary.txt` 에
   run 마다 실행 명령과 함께 남기고 TSV 는 커밋하지 않는다.
 - k6 `--summary-export` 의 `setup_data.tokens` 는 커밋 전에 걷어내고 개수만 `tokens_removed` 로 남긴다. 사용자 수만큼
-  JWT 가 들어 있어 파일 용량의 대부분을 차지하고, 만료됐어도 자격증명 모양이다.
+  JWT 가 들어 있어 파일 용량의 대부분을 차지하고, 만료됐어도 자격증명 모양이다. `d078-s3-run.sh` · `d129-run.sh` 는 요약을
+  회수할 때 `loadtest/scripts/k6-summary-strip.py` 로 걷어낸다. 다른 경로로 받은 요약은 같은 스크립트를 돌린다. 손 절차로
+  두었을 때 D-124 기록에서 빠졌다(`loadtest/reports/2026-12-08/pruned.tsv`).
 - 무효 관찰 블록의 jpg 캡처는 남기지 않는다. run 별 export json 은 남긴다. 파티션별 lag export 처럼 큰 것은
   series 별 최댓값·시각을 요약해 남긴다. 판정 입력(k6 요약, `-counts`·`-times`·`-prom-delta`, 워밍업 판정)은 run 이
   무효여도 남긴다.
