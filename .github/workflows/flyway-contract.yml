@@ -38,8 +38,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
+            /home/runner/.gradle/caches
+            /home/runner/.gradle/wrapper
           key: gradle-${{ runner.os }}-flyway-contract-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: |
             gradle-${{ runner.os }}-flyway-contract-
