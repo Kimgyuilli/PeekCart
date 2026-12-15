@@ -1,0 +1,17 @@
+## orders by status
+PENDING	7493
+## order outbox
+order.created	PUBLISHED	7493
+## product outbox
+product.updated	PUBLISHED	1000
+stock.reservation.result	PUBLISHED	7490
+## dlq order
+0
+## dlq product
+3
+## dlq order by exception_type
+## dlq product by exception_type
+org.springframework.kafka.listener.ListenerExecutionFailedException	3
+## dlq order by exception_message
+## dlq product by exception_message
+Listener method 'public void com.peekcart.product.infrastructure.kafka.StockReservationConsumer.handleOrderCreated(java.lang.String)' threw exception; Row was updated or deleted by another transaction (or unsaved-value mapping was incorrect): [com.peekcart.product.domain.model.Inventory##]	3
