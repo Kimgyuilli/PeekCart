@@ -73,5 +73,5 @@
 | [0047](./0047-phase5-closure-and-phase6-operation.md) | Phase 5 마감과 Phase 6 운영 방식 (수요형 유지, 열린 행 이월, 2026-10-25 범위 결정) | Accepted | Phase 6 | 07 |
 | [0048](./0048-inventory-pessimistic-lock-promotion-gate.md) | 재고 비관적 락 승격 게이트의 허용 범위 (contend DLQ/주문 중앙값 0.15%) | Accepted | Phase 6 | 04 |
 | [0049](./0049-outbox-cycle-batched-publish-record.md) | outbox 발행 상태를 사이클 끝에 한 문장으로 기록한다 | Accepted | Phase 6 | 04 |
-| [0050](./0050-approval-dispatch-concurrency.md) | 결제 승인 dispatch 를 행 claim 으로 조정하는 작업 큐로 바꾼다 | Proposed | Phase 6 | 04 |
+| [0050](./0050-approval-dispatch-concurrency.md) | 결제 승인 dispatch 를 행 claim 으로 조정하는 작업 큐로 바꾼다 | Accepted | Phase 6 | 04 |
 <!-- INDEX:END -->

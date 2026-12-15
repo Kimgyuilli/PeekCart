@@ -1,6 +1,6 @@
 # ADR-0050: 결제 승인 dispatch 를 행 claim 으로 조정하는 작업 큐로 바꾼다
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-15
 - **Deciders**: 프로젝트 오너 (2026-12-15 D-129 범위 결정)
 - **관련 Phase**: Phase 6
@@ -35,11 +35,12 @@ PG 가 느려지는 것은 외부 장애로 실제로 일어나는 일이다. �
 
 ## Decision
 
-> Proposed. D-129 PR-B 구현과 테스트로 Accepted 를 정한다. N 기본값은 그때 확정한다.
+> D-129 PR-B 에서 구현과 통합 테스트로 Accepted. N 기본값은 4 이고 D-129 S0 실측으로 다시 확인한다.
 
 1. 승인 dispatch 를 **행 claim 으로 조정하는 작업 큐**로 바꾼다. 인스턴스마다 작업자 N 개가 각자 다음을 반복한다.
    - claim 트랜잭션: 다음 후보 1건을 `FOR UPDATE SKIP LOCKED` 로 잠근다 → 취소 · 기한을 검사한다 → CLAIMED 를 커밋한다.
-     다른 작업자나 회신 consumer 가 잠근 행은 기다리지 않고 건너뛴다
+     다른 작업자나 회신 consumer 가 잠근 행은 기다리지 않고 건너뛴다. claim 트랜잭션의 격리 수준은 READ COMMITTED 다.
+     REPEATABLE READ 의 범위 잠금 조회는 gap lock 으로 회신 consumer 의 전이와 신규 접수 INSERT 를 막는다(아래 확인 결과)
    - 트랜잭션 밖에서 PG 승인을 1회 호출한다
    - 확정 트랜잭션: generation 을 확인하고 전이와 회신 Outbox 를 커밋한다
    - 후보가 없으면 `dispatch-interval-ms` 만큼 쉬고 다시 본다. 후보가 있는 동안에는 쉬지 않는다
@@ -48,12 +49,14 @@ PG 가 느려지는 것은 외부 장애로 실제로 일어나는 일이다. �
 3. 행 단위 절차는 ADR-0034 D3 그대로다. 바뀌는 것은 claim 의 대상 선택뿐이다. "조회한 주문을 잠근다" 에서 "잠기지 않은 다음
    후보를 잠근다" 로 바뀐다.
 4. 기한이 지난 WAITING_STOCK(PG 없이 실패로 닫는 후보)도 같은 작업자가 처리한다. READY 와 같은 쿼리의 OR 조건으로 두지 않고
-   상태별 범위로 나눠 조회한다. `idx_payment_approvals_status_requested (status, requested_at)` 의 범위 스캔으로 앞에서부터 읽게
-   하기 위해서다.
-5. N 은 `app.payment.approval.dispatch-concurrency` 다. 동작 정책이라 base `application.yml` 이 소유한다(ADR-0007). 후보값은
-   4~6 이다.
-6. 종료: 종료 신호를 받으면 새 claim 을 멈추고, 진행 중 호출은 종료 유예 안에서 마무리한다. 마치지 못한 건은 CLAIMED 로 남아
-   기존 lease 회수와 조회 확정 경로로 닫힌다.
+   상태별 범위로 나눠 조회한다. READY 는 `idx_payment_approvals_status_requested (status, requested_at)` 를 앞에서부터 읽는다.
+   기한 지난 WAITING_STOCK 은 새 인덱스 `idx_payment_approvals_status_deadline (status, dispatch_deadline)`(V18)의 범위로 읽는다.
+   `(status, requested_at)` 로 찾으면 기한이 남은 대기 행을 매 조회마다 모두 훑는다. 작업자는 한 단계에서 두 종류를 하나씩 처리해
+   어느 쪽도 굶지 않는다.
+5. N 은 `app.payment.approval.dispatch-concurrency`(`@Min(1)`, 기본 4)다. 동작 정책이라 base `application.yml` 이 소유한다
+   (ADR-0007). 후보가 없을 때 쉬는 시간은 기존 `dispatch-interval-ms` 를 쓴다.
+6. 종료: 종료 신호를 받으면 새 claim 을 멈추고, 진행 중 호출은 종료 유예(`spring.lifecycle.timeout-per-shutdown-phase`) 안에서
+   마무리한다. 마치지 못한 건은 CLAIMED 로 남아 기존 lease 회수와 조회 확정 경로로 닫힌다. 작업자 스레드는 daemon 이다.
 7. 바꾸지 않는 것: 원장당 PG 승인 호출 1회, 결과 불명은 조회로만 닫음(ADR-0023 D5, ADR-0034 D3), 안정 멱등키, generation
    으로 늦은 확정 무효화, 같은 주문의 회신 · 만료 · dispatcher 경쟁을 행 잠금으로 직렬화.
 
@@ -68,11 +71,16 @@ PG 가 느려지는 것은 외부 장애로 실제로 일어나는 일이다. �
   주문은 UNRESOLVED 로 남아 조회 확정 경로로만 닫힌다. 동시 호출 수는 인스턴스 합계 N × replicas 다.
 - 처리량: 위 식에 D-129 S0 에서 잰 t_ok 를 넣어 필요한 유입을 넘는 가장 작은 N 을 고른다.
 
-### 확인할 것 (PR-B 통합 테스트)
+### 확인 결과 (D-129 PR-B)
 
-- REPEATABLE READ 에서 `FOR UPDATE` 범위 스캔은 gap lock 을 걸 수 있다. 회신 consumer 의 WAITING_STOCK → READY 전이(보조
-  인덱스에서 다른 범위로 옮겨 가는 갱신)가 claim 트랜잭션에 얼마나 막히는지, 작업자 N 개가 서로를 막지 않는지 실제 MySQL 로 본다.
-- `SKIP LOCKED` 는 이 저장소에서 처음 쓴다. MySQL 8.0 기능이고 운영과 테스트 모두 8.0 이다.
+- 실측(MySQL 8.0.46, 2026-12-15, `docs/plans/D-129.audit.md`): REPEATABLE READ 에서 READY claim 은 gap lock 으로 더 오래된
+  대기 행의 WAITING_STOCK → READY 전이를 막았다. 기한 지난 대기를 `(status, requested_at)` 로 찾는 claim 은 대기 행 전이 전부와
+  신규 접수 INSERT 까지 막았다. READ COMMITTED 에서는 모든 조합에서 막힌 작업이 없었고, 작업자끼리는 격리 수준과 무관하게 서로
+  막지 않았다. 그래서 Decision 1 · 4 를 위처럼 정했다.
+- 통합 테스트(`ApprovalDispatchWorkersIntegrationTest`)가 실제 claim 트랜잭션을 연 채 회신 전이(더 오래된 대기 포함) · 신규 접수
+  · 주문 취소가 5초 안에 끝나는지 본다. READ COMMITTED 를 빼면 실패하고, `SKIP LOCKED` 를 빼면 건너뛰기 시험이 실패한다.
+- `SKIP LOCKED` 는 이 저장소에서 처음 쓴다. MySQL 8.0 기능이고 운영과 테스트 모두 8.0 이다. READ COMMITTED 쓰기는 binlog 가
+  ROW 형식이어야 하며, MySQL 8.0 기본값이 ROW 이고 이 저장소는 그 값을 바꾸지 않는다.
 
 ## Alternatives Considered
 
@@ -119,7 +127,9 @@ PG 가 느려지는 것은 외부 장애로 실제로 일어나는 일이다. �
 - Pod 가 죽으면 진행 중 호출만큼(최대 N) CLAIMED 가 남는다. 지금은 최대 1건이다. 기존 lease 회수와 조회 확정 경로로 닫히므로
   새 복구 경로는 필요 없다.
 - 동시 PG 호출이 늘어 PG 쪽 429 위험이 커진다(N 을 고르는 근거 참고).
-- claim 쿼리가 바뀌므로 잠금 경합을 새로 검증해야 한다(확인할 것 참고).
+- claim 트랜잭션만 격리 수준이 READ COMMITTED 로 다르다. 이 트랜잭션 안의 결제 조회는 매 문장 최신 커밋을 본다. claim 판단은
+  잠근 원장 행과 그 시점의 결제 상태만 쓰므로 반복 읽기 일관성에 기대지 않는다(확인 결과 참고).
+- 승인 원장에 보조 인덱스가 하나 늘어 상태 전이마다 갱신할 인덱스가 하나 늘었다(V18).
 
 ### 후속 결정에 미치는 영향
 
@@ -131,9 +141,10 @@ PG 가 느려지는 것은 외부 장애로 실제로 일어나는 일이다. �
 ## References
 
 - 계획: `docs/plans/D-129.md`
-- 코드: `payment-service/src/main/java/com/peekcart/payment/infrastructure/scheduler/ApprovalDispatchScheduler.java` ·
-  `payment-service/src/main/java/com/peekcart/payment/application/PaymentApprovalService.java` (`claimForDispatch` ·
-  `finalizeApproval`) · `payment-service/src/main/java/com/peekcart/payment/infrastructure/toss/TossClientConfig.java` ·
+- 코드(결정 전): `ApprovalDispatchScheduler.java`(PR-B 에서 삭제) · 코드(결정 후): `payment-service/src/main/java/com/peekcart/payment/infrastructure/scheduler/ApprovalDispatcher.java` ·
+  `ApprovalDispatchWorkers.java` · `V18__approval_dispatch_deadline_index.sql` ·
+  `payment-service/src/main/java/com/peekcart/payment/application/PaymentApprovalService.java` (`claimNextReady` ·
+  `closeNextExpiredWaiting` · `finalizeApproval`) · `payment-service/src/main/java/com/peekcart/payment/infrastructure/toss/TossClientConfig.java` ·
   `payment-service/src/main/java/com/peekcart/payment/application/RefundProperties.java` (`isLockLongerThanWorstCaseRun`) ·
   `payment-service/src/main/resources/db/migration/V11__payment_approval_ledger.sql` (인덱스)
 - ADR-0007 (설정 소유) · ADR-0023 (승인 reconciliation) · ADR-0029 (테스트의 자율 writer) · ADR-0034 (비동기 승인과 예약 fence) ·
