@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""Local checks only — d129-run.sh 를 가짜 kubectl · gcloud · curl 로 끝까지 돌린다(docs/plans/D-129.md §검증 방법 P7).
+
+    python3 -B loadtest/scripts/test_d129_harness.py -v
+
+대역 방식은 test_d124_harness.py 와 같다. PATH 앞에 대역을 두고, 대역은 STUB_STATE 의 파일과 환경 변수로 응답하며
+calls.log 에 호출을 남긴다. 실제 d129-verify.py 가 대역이 내준 덤프를 판정한다.
+"""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import textwrap
+import unittest
+
+SCRIPTS = Path(__file__).resolve().parent
+ROOT = SCRIPTS.parents[1]
+
+STUB = textwrap.dedent(r'''
+    import os, sys, time
+    from pathlib import Path
+
+    state = Path(os.environ["STUB_STATE"])
+    name, args = STUB_NAME, sys.argv[1:]
+    joined = " ".join(args)
+
+    def log(entry):
+        with open(state / "calls.log", "a") as handle:
+            handle.write(entry + "\n")
+
+    def read(file):
+        return (state / file).read_text()
+
+    if name == "sleep":
+        time.sleep(0.02)
+        sys.exit(0)
+    if name == "curl":
+        print('{"status":"success","data":{"resultType":"matrix","result":[]}}')
+        sys.exit(0)
+    if name == "gcloud":
+        if "scp" in args:
+            Path(args[args.index("scp") + 2]).write_text("{}")
+        else:
+            log("k6")
+            print("부하 판정: 유효. (대역)")
+        sys.exit(0)
+
+    # kubectl
+    if "delete" in args:
+        log("delete-pod")
+        sys.exit(0)
+    if "get" in args:
+        if "imageID" in joined:
+            print("img@sha256:before", end="")
+        elif "restartCount" in joined:
+            print(os.environ.get("STUB_STUB_RESTARTS", "0"), end="")
+        else:
+            print("NAME READY")
+        sys.exit(0)
+    if "exec" in args:
+        if "printenv" in args:
+            print(os.environ["STUB_TOSS_URL"])
+        elif "deploy/pg-stub" in args:
+            code = args[-1]
+            if "__health" in code:
+                print(200)
+            elif "DELETE" in code:
+                log("stub-clear")
+                print("cleared")
+            else:
+                print(read("ledger.json"))
+        elif "df" in args:
+            print("Filesystem 1048576-blocks Used Available Capacity Mounted\n/dev/x 10000 100 9000 2% /data")
+        elif "kafka-consumer-groups.sh" in joined:
+            print("GROUP TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG\ng1 order.created 0 5 5 0")
+        elif "mysql" in args:
+            sql = args[-1] if "-e" in args else sys.stdin.read()
+            if "status IN ('WAITING_STOCK'" in sql:
+                print(os.environ.get("STUB_OPEN", "0"))
+            elif "status='PENDING'" in sql:
+                print("0")
+            elif "negative_stock_rows" in sql:
+                print("negative_stock_rows\n0")
+            elif "DELETE FROM" in sql:
+                log("reset " + sql.split("DELETE FROM", 1)[1].split(";")[0].strip())
+            elif "FROM payment_approvals" in sql:
+                print(read("approvals.tsv"), end="")
+            elif "FROM order_compensations" in sql:
+                print("order_id\treason\tstatus")
+            elif "FROM orders" in sql:
+                print(read("orders.tsv"), end="")
+            elif "FROM payments" in sql:
+                print(read("payments.tsv"), end="")
+            elif "FROM payment_refunds" in sql:
+                print("order_id\tstatus")
+            elif "FROM stock_reservations" in sql:
+                print(read("reservations.tsv"), end="")
+        sys.exit(0)
+    sys.exit(0)
+''')
+
+# 주문 2건: ok(과금 성립) · cfail(확정 거절). d129-verify 가 통과로 판정하는 정상 run 이다.
+FIXTURE = {
+    "ledger.json": json.dumps({"calls": [
+        {"method": "POST", "path": "/v1/payments/confirm", "paymentKey": "e2e-ok-1"},
+        {"method": "POST", "path": "/v1/payments/confirm", "paymentKey": "e2e-cfail-2"}]}),
+    "orders.tsv": "order_id\tstatus\n1\tPAYMENT_COMPLETED\n2\tCANCELLED\n",
+    "payments.tsv": "order_id\tstatus\n1\tAPPROVED\n2\tFAILED\n",
+    "approvals.tsv": "order_id\tpayment_key\tstatus\tgeneration\tfailure_code\trequested_at\tresolved_at\n"
+                     "1\te2e-ok-1\tSUCCEEDED\t1\tNULL\t2026-12-15 10:00:00.000000\t2026-12-15 10:00:01.000000\n"
+                     "2\te2e-cfail-2\tFAILED\t1\tREJECT_CARD_COMPANY\t2026-12-15 10:00:00.000000\t2026-12-15 10:00:02.000000\n",
+    "reservations.tsv": "order_id\tstatus\n1\tCONFIRMED\n2\tRELEASED\n",
+}
+STUB_URL = "http://pg-stub:8080/v1"
+
+
+class Harness:
+    def __init__(self):
+        self.directory = tempfile.TemporaryDirectory(prefix="d129-harness-")
+        self.path = Path(self.directory.name)
+        self.state, self.bin, self.out = self.path / "state", self.path / "bin", self.path / "out"
+        for d in (self.state, self.bin, self.out):
+            d.mkdir()
+        for file, text in FIXTURE.items():
+            (self.state / file).write_text(text)
+        stub = self.bin / "stub.py"
+        stub.write_text(f"#!{sys.executable}\n" + STUB)
+        for name in ("kubectl", "gcloud", "curl", "sleep"):
+            target = self.bin / name
+            target.write_text(f"#!{sys.executable}\nimport runpy\n"
+                              f"runpy.run_path({str(stub)!r}, init_globals={{'STUB_NAME': {name!r}}}, run_name='__main__')\n")
+            target.chmod(0o755)
+
+    def calls(self):
+        log = self.state / "calls.log"
+        return log.read_text().splitlines() if log.exists() else []
+
+    def run(self, **env):
+        base = {"SESSION_DIR": str(self.out), "RUN": "r1", "IMAGE": "before", "MIX": "basic", "GW_IP": "10.0.0.9",
+                "STUB_TOSS_URL": STUB_URL, "DRAIN_LIMIT": "30"}
+        environment = dict(os.environ, PATH=f"{self.bin}:{os.environ['PATH']}", STUB_STATE=str(self.state), **{**base, **env})
+        with open(self.path / "stdout.txt", "w") as stdout:
+            result = subprocess.run(["bash", str(SCRIPTS / "d129-run.sh")], cwd=ROOT, env=environment,
+                                    stdout=stdout, stderr=subprocess.STDOUT, timeout=120)
+        return result.returncode, (self.path / "stdout.txt").read_text()
+
+    def produced(self, suffix):
+        return self.out / "d129" / "before" / ("r1" + suffix)
+
+
+class RunnerTest(unittest.TestCase):
+    def setUp(self):
+        self.h = Harness()
+        self.addCleanup(self.h.directory.cleanup)
+
+    def test_guard_stops_before_load_when_payment_points_at_real_pg(self):
+        code, out = self.h.run(STUB_TOSS_URL="https://api.tosspayments.com/v1")
+        self.assertEqual(code, 6, out)
+        self.assertNotIn("k6", self.h.calls(), "가드 실패인데 부하를 걸었다")
+        self.assertIn("실제 Toss", self.h.produced("-guard.txt").read_text())
+
+    def test_normal_run_collects_verifies_and_resets(self):
+        code, out = self.h.run()
+        self.assertEqual(code, 0, out)
+        calls = self.h.calls()
+        self.assertEqual(calls.count("k6"), 1)
+        self.assertLess(calls.index("stub-clear"), calls.index("k6"), "부하 전에 stub 기록을 비워야 한다")
+        resets = [c for c in calls if c.startswith("reset ")]
+        self.assertEqual(len(resets), 3, calls)   # order · product · payment
+        verdict = json.loads(self.h.produced("-verify.json").read_text())
+        self.assertEqual(verdict["classes"], {"CHARGED": 1, "DECLINED": 1})
+        meta = json.loads(self.h.produced("-meta.json").read_text())
+        self.assertEqual(meta["stub_restart_count"], 0)
+        self.assertIsNotNone(meta["backlog_zero_epoch"])
+        self.assertNotIn("delete-pod", calls)
+
+    def test_pod_kill_is_issued_when_requested(self):
+        code, out = self.h.run(POD_KILL_AT="0")
+        self.assertEqual(code, 0, out)
+        self.assertIn("delete-pod", self.h.calls())
+        self.assertTrue(json.loads(self.h.produced("-meta.json").read_text())["pod_kill"])
+
+    def test_drain_limit_exits_3_after_verifying(self):
+        code, out = self.h.run(STUB_OPEN="1", DRAIN_LIMIT="0")
+        self.assertEqual(code, 3, out)
+        self.assertTrue(self.h.produced("-verify.json").exists(), "배수 제한을 넘겨도 판정은 남겨야 한다")
+
+    def test_stub_restart_makes_run_invalid(self):
+        # 시작 0 → 끝 1 이 되게 할 수는 없으니, 대역이 같은 값을 내도 실패하도록 읽지 못하는 값을 준다(읽지 못하면 무효로 친다).
+        code, out = self.h.run(STUB_STUB_RESTARTS="?")
+        self.assertEqual(code, 8, out)
+
+    def test_dry_run_touches_nothing(self):
+        code, out = self.h.run(DRY_RUN="1")
+        self.assertEqual(code, 0, out)
+        self.assertIn("d129-payment-flow.js", out)
+        self.assertEqual(self.h.calls(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
