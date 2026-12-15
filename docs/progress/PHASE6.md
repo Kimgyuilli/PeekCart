@@ -450,3 +450,20 @@ main CI 가 Maven Central 429 로 6회 연속 실패해 GHCR 이미지가 나오
 
 미충족과 범위 밖:
 - P5(세션 run x1)는 과금이라 D-128 P4 세션에서 한다. 다품목 all-or-nothing 과 spread 재고 소진은 부하로 재지 않는다.
+
+## 2026-12-15 — 측정 Pod 역할별 노드 배치와 lag 표본 수집 (D-128 P4 세션 중)
+
+[PR288](https://github.com/Kimgyuilli/PeekCart/pull/288) · 계획 `D-128` §4.3 · §4.5 · §4.6 · §4.7.
+P4 세션의 워밍업 3회가 모두 k6 부하 판정 무효였다. 측정 overlay 가 배치를 스케줄러에 맡겨 노드 하나에 mysql · kafka · order ·
+payment · gateway · product 2개가 몰렸고 그 노드 CPU 가 3.83/4코어였다. 사용자 결정으로 세션을 유지한 채 배치를 저장소에 고정하고
+그 SHA 로 다시 배포했다.
+
+- `k8s/components/role-placement`: data(mysql · kafka · redis) · sync(gateway · user · order) · consumer(product · payment) 역할
+  노드에 Deployment 를 고정한다. `gke-d078-contention` 이 쓰고 `gke-d129-payment` 는 물려받는다. 러너는 부하 전에 Pod 선택자와 노드
+  라벨을 대조해 다르면 멈춘다(exit 7).
+- lag 표본을 브로커 컨테이너 안에서 떠 표본 간격이 13~25초였다. 측정 격리 노드의 도구 Pod 에서 5초 고정 주기로 잰다(exit 6).
+- 판정이 run 중에 처음 생긴 performance_schema 문장 종류를 모름으로 읽던 것을 0 에서 시작한 것으로 읽게 했다.
+
+미충족과 범위 밖:
+- D-129 의 pg-stub 역할은 그 세션 전에 D-129 §5 에서 정한다. `d129-run.sh` 의 lag 조회는 아직 브로커 안에서 돌아 D-129 세션 전에
+  같은 방식으로 고친다.
