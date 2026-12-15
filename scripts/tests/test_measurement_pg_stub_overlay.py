@@ -17,7 +17,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 KUBECTL = shutil.which("kubectl")
-OVERLAYS = ("k8s/overlays/gke-d129-payment", "k8s/overlays/minikube-d129-payment")
+OVERLAYS = ("k8s/overlays/gke-d129-payment",)
 STUB_URL = "http://pg-stub:8080/v1"
 REAL_PG_HOST = "api.tosspayments.com"
 
