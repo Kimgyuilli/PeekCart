@@ -182,6 +182,8 @@ jobs:
           # D-129 측정 overlay 가 payment 의 PG 호출을 클러스터 안 stub 으로 돌리는지. 빠지면 실제 Toss 가 e2e-* 키를
           # 4xx 로 거절해 모든 승인이 FAILED 로 깔끔하게 닫힌다 — 측정이 실패처럼 보이지 않는다.
           python3 -B scripts/tests/test_measurement_pg_stub_overlay.py
+          # 측정 overlay 가 Pod 를 역할별 노드에 고정하는지. 빠지면 스케줄러가 한 노드에 몰아 목표 부하가 들어가지 않는다(D-128 P4).
+          python3 -B scripts/tests/test_measurement_role_placement.py
           bash scripts/servicemonitor-selector-lint.sh
           # PR4: 이 lint 는 음성 대조군이 없어 canonical 집합(6)을 넓히는 변경이 vacuous-green 이
           # 될 수 있었다 — SM 삭제/추가·selector 오타·endpoint port 오타·과대매칭 6종.
