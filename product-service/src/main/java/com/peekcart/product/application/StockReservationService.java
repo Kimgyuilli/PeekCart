@@ -19,6 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,6 +35,9 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class StockReservationService {
 
+    private static final Comparator<ReservedItemPayload> BY_PRODUCT_ID =
+            Comparator.comparing(ReservedItemPayload::productId);
+
     private final StockReservationRepository reservationRepository;
     private final InventoryService inventoryService;
     private final ProductOutboxEventPublisher publisher;
@@ -45,13 +50,15 @@ public class StockReservationService {
      * order.created 수신 시 재고를 예약(차감)한다. all-or-nothing.
      * <ul>
      *   <li>tombstone(취소 선도착) 있으면 차감하지 않고 {@code reserved=false} 로 수렴</li>
-     *   <li>전 품목 선검사 통과 시에만 일괄 차감 (부분 차감 금지) — race 로 차감 중 부족 시
-     *       PRD-002 가 전파되어 트랜잭션 전체 롤백, 재시도 시 선검사가 막는다</li>
+     *   <li>품목을 productId 오름차순으로 조건부 차감한다 (ADR-0051 D3). 순서가 같으므로 다품목 주문끼리 행 잠금을
+     *       엇갈려 잡지 않는다(교착 회피)</li>
+     *   <li>어느 품목이 부족하면 그때까지 차감한 품목을 같은 트랜잭션에서 되돌리고 실패 원장과 {@code OUT_OF_STOCK} 을
+     *       남긴다. 예외로 롤백해 재시도에 맡기지 않으므로 결과는 첫 전달에서 정해진다</li>
      * </ul>
      */
     public void reserve(Long orderId, String sourceEventId, List<ReservedItemPayload> items) {
         if (items == null || items.isEmpty()) {
-            // malformed/빈 order.created — 빈 items 가 allMatch 로 예약 성공처럼 수렴하는 것을 막는다
+            // malformed/빈 order.created — 빈 items 가 차감 0건의 예약 성공으로 수렴하는 것을 막는다
             reservationRepository.save(StockReservation.failed(orderId, "[]", sourceEventId));
             publisher.publishStockReservationResult(orderId, false, List.of(), "INVALID_ITEMS", null);
             sagaMetrics.reservationFailed();
@@ -69,22 +76,19 @@ public class StockReservationService {
             return;
         }
 
-        boolean allAvailable = items.stream()
-                .allMatch(i -> inventoryService.hasSufficientStock(i.productId(), i.quantity()));
-        if (!allAvailable) {
-            reservationRepository.save(StockReservation.failed(orderId, toJson(items), sourceEventId));
-            publisher.publishStockReservationResult(orderId, false, items, "OUT_OF_STOCK", null);
-            sagaMetrics.reservationFailed();
-            log.debug("재고 부족으로 예약 실패 — orderId={}", orderId);
-            return;
-        }
-
-        // 선검사(위)와 차감(아래) 사이의 창을 닫는 것은 락이 아니라 <b>트랜잭션</b>이다 (ADR-0025 D1).
-        // 그 사이에 남이 재고를 가져가면 여기서 PRD-002 가 전파돼 예약·원장·발행이 통째로 롤백되고,
-        // 재시도 때는 선검사가 막는다. 부분 차감이 커밋되는 경우는 없다.
-        // 동시 차감끼리의 경합은 @Version 이 잡아 충돌 → 롤백 → 재시도(jitter, ADR-0025 D2)로 수렴한다.
-        for (ReservedItemPayload item : items) {
-            inventoryService.decreaseStock(item.productId(), item.quantity());
+        List<ReservedItemPayload> decreased = new ArrayList<>();
+        for (ReservedItemPayload item : items.stream().sorted(BY_PRODUCT_ID).toList()) {
+            if (!inventoryService.decreaseStockIfSufficient(item.productId(), item.quantity())) {
+                for (ReservedItemPayload done : decreased) {
+                    inventoryService.restoreStock(done.productId(), done.quantity());
+                }
+                reservationRepository.save(StockReservation.failed(orderId, toJson(items), sourceEventId));
+                publisher.publishStockReservationResult(orderId, false, items, "OUT_OF_STOCK", null);
+                sagaMetrics.reservationFailed();
+                log.debug("재고 부족으로 예약 실패 — orderId={}, productId={}", orderId, item.productId());
+                return;
+            }
+            decreased.add(item);
         }
         StockReservation reservation =
                 StockReservation.reserved(orderId, toJson(items), sourceEventId, leaseProperties.getTtl());

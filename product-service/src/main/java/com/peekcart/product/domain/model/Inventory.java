@@ -1,7 +1,5 @@
 package com.peekcart.product.domain.model;
 
-import com.peekcart.global.exception.ErrorCode;
-import com.peekcart.product.domain.exception.ProductException;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -11,7 +9,10 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDateTime;
 
 /**
- * 재고 엔티티. 낙관적 락({@code @Version})으로 동시성을 제어한다.
+ * 재고 엔티티. 생성과 조회에 쓴다 (ADR-0051 D5).
+ *
+ * <p>재고 수량은 {@code InventoryRepository} 의 조건부 UPDATE 로만 바꾸고, 음수 재고 불가는 그 조건과 DB 가 지킨다.
+ * {@code @Version} 열은 두고 UPDATE 가 올린다 — 엔티티 변경으로 재고를 쓰는 경로가 다시 생겨도 충돌로 드러난다.
  */
 @Entity
 @Table(name = "inventories")
@@ -44,23 +45,5 @@ public class Inventory {
 
     public static Inventory create(Product product, int stock) {
         return new Inventory(product, stock);
-    }
-
-    /**
-     * 재고를 차감한다. 재고 부족 시 {@link ProductException}(PRD-002)을 던진다.
-     */
-    public void decrease(int quantity) {
-        if (this.stock < quantity) {
-            throw new ProductException(ErrorCode.PRD_002);
-        }
-        this.stock -= quantity;
-    }
-
-    /**
-     * 재고를 복구한다.
-     */
-    public void restore(int quantity) {
-        if (quantity <= 0) throw new IllegalArgumentException("복구 수량은 1 이상이어야 합니다.");
-        this.stock += quantity;
     }
 }

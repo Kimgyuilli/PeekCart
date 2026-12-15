@@ -54,8 +54,8 @@ public class ProductCacheService {
      * 재고를 짧은 TTL 캐시에서 조회하거나, 미스 시 DB에서 조회 후 캐싱한다 (ADR-0026 D2).
      *
      * <p><b>이 값은 예약을 보증하지 않는다</b> — 상세 조회의 재고는 <b>표시용 힌트</b>이고,
-     * 주문 가능 여부의 진실은 예약 Saga({@code stock.reservation.result})와 {@code PRD-002} 가
-     * 정한다 (ADR-0026 D1). 캐시 이전에도 응답 직후 값이 변할 수 있었으므로, TTL 은 새로운
+     * 주문 가능 여부의 진실은 예약 Saga({@code stock.reservation.result})의 조건부 차감이
+     * 정한다 (ADR-0026 D1, ADR-0051 D1). 캐시 이전에도 응답 직후 값이 변할 수 있었으므로, TTL 은 새로운
      * 부정확성을 만드는 것이 아니라 이미 있던 창을 <b>유계로</b> 넓힌다.
      *
      * <p><b>쓰기 경로는 이 캐시를 무효화하지 않는다</b>(ADR-0026 D3). 예약/복구는

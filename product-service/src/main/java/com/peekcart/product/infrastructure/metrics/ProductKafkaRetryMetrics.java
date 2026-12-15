@@ -9,11 +9,14 @@ import org.springframework.kafka.listener.RetryListener;
 import org.springframework.stereotype.Component;
 
 /**
- * product-service 소비 재시도 메트릭 (D-078 ⑤ — ADR-0025 비관적 락 승격 게이트의 입력).
+ * product-service 소비 재시도 메트릭 (D-078 ⑤).
  *
  * <p>낙관락 충돌은 <b>실패한 뒤에만</b> 드러난다(ADR-0025 Consequences). 그래서 충돌률은 재시도
  * 경로에서만 셀 수 있다. 이 계측이 없을 때는 Pod 로그를 모아 세어야 했고, replicas 가 늘면
  * Pod 하나만 놓쳐도 수치가 틀린다.
+ *
+ * <p>재고 차감 · 반환은 조건부 UPDATE 라 낙관락 충돌을 내지 않는다(ADR-0051). 그래서 재고 경로의
+ * {@code cause="optimistic_lock"} 은 0 이어야 하고, 남는 값은 예약 원장 같은 엔티티 경로의 버전 충돌이다.
  *
  * <ul>
  *   <li>{@code kafka.listener.delivery.failed} — 실패한 전달 1회마다. 마지막 시도도 포함한다.

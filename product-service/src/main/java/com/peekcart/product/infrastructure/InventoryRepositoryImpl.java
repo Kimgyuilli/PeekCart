@@ -5,6 +5,7 @@ import com.peekcart.product.domain.repository.InventoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 /**
@@ -24,5 +25,15 @@ public class InventoryRepositoryImpl implements InventoryRepository {
     @Override
     public Optional<Inventory> findByProductId(Long productId) {
         return inventoryJpaRepository.findByProductId(productId);
+    }
+
+    @Override
+    public int decreaseStockIfSufficient(Long productId, int quantity) {
+        return inventoryJpaRepository.decreaseStockIfSufficient(productId, quantity, LocalDateTime.now());
+    }
+
+    @Override
+    public int increaseStock(Long productId, int quantity) {
+        return inventoryJpaRepository.increaseStock(productId, quantity, LocalDateTime.now());
     }
 }
