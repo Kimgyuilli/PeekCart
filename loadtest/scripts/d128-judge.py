@@ -8,6 +8,11 @@ d078-s3-run.sh 의 run 원자료로 네 가지를 낸다.
   R3 Pod 간 차이                   느린 Pod(가장 빠른 Pod 의 1.5배 이상)와 빠른 Pod 가 노드 · 스로틀 · PSI · 실패 · DB 시간으로 갈리나
   R4 레코드당 주기 분해             주기 = 리스너 밖 + DB 서버(커밋 · 잠금 · 그 밖) + 네트워크(문장 수 × 왕복) + 나머지
 
+커밋(fsync) 확인 신호는 커밋 1회 기준이다. redo · binlog sync 평균의 합을 그 Pod 의 커밋 1회 서버 시간(커밋 시간 ÷ 커밋 수)과
+견준다. 레코드당 커밋 시간과 견주면 레코드당 커밋 수(outbox 발행 사이클이 섞여 1보다 크다)만큼 신호가 작아진다(D-128 §5.1 결정 3).
+경합 몫은 contend 와 spread 의 주기 차가 contend 초과에서 차지하는 비율이다. ADR-0051 전에는 재시도 대기, 뒤에는 같은 상품의 행
+잠금 대기다.
+
     python3 -B loadtest/scripts/d128-judge.py [--rps 170] <run 접두사>...   (예: loadtest/reports/<날짜>/s3/c0/c1)
 
 run 이름이 c 로 시작하면 contend, s 로 시작하면 spread 로 묶어 마지막에 모드별 요약을 낸다.
@@ -25,6 +30,8 @@ SLOW_RATIO = 1.5             # R3: 가장 빠른 Pod 의 이 배수 이상이면
 MAX_SAMPLE_GAP_S = 15        # 무효: 유입 구간 안의 lag 표본 간격이 이보다 길다
 MIN_SATURATED_S = 20         # R4: 밀린 상태로 이만큼은 관찰해야 주기를 낸다
 MAIN_SHARE, SUB_SHARE = 0.5, 0.2
+FSYNC_SHARE = 0.5           # 확인 신호: redo · binlog sync 평균의 합 ≥ 커밋 1회 서버 시간의 50%
+SYNC_FILES = ("innodb_log_file", "binlog")
 PRODUCT = "product-svc-order-created-group"
 # 로컬 P3 실측(docs/plans/D-128.audit.md, 단일 스레드 1,500건). 주기는 초당 85.6건의 역수다.
 LOCAL = {PRODUCT: {"cycle": 1000 / 85.6, "listener": 11.57, "db": 3.64, "commit": 1.31}}
@@ -263,6 +270,7 @@ class Run:
         return {"count": sum(v["count"] for _, v in found),
                 "server": sum(v["timer_ps"] for _, v in found) / 1e9,
                 "commit": sum(v["timer_ps"] for e, v in found if e == "statement/sql/commit") / 1e9,
+                "commits": sum(v["count"] for e, v in found if e == "statement/sql/commit"),
                 "lock": sum(v["lock_ps"] for _, v in found) / 1e9}
 
     def pod_records(self, pod):
@@ -342,6 +350,7 @@ class Run:
         if db and records:
             out.update({k: db[k] / records for k in ("server", "commit", "lock")})
             out["stmts"] = db["count"] / records
+            out["commit_once"] = db["commit"] / db["commits"] if db["commits"] else None
             out["net"] = out["stmts"] * rtt if rtt is not None else None
         out["rtt"] = rtt
         return out
@@ -383,6 +392,16 @@ def excess(group, pod):
             "rest": (m - d - net) - (ref["listener"] - ref["db"]), "total": k - ref["cycle"]}
 
 
+def commit_signal(syncs, commit_once):
+    """커밋(fsync) 확인 신호: (redo · binlog sync 평균의 합, 그 합 ÷ 커밋 1회 서버 시간, 판정). 읽지 못하면 판정은 '?'."""
+    averages = [syncs.get(name, (None, None))[1] for name in SYNC_FILES]
+    if None in averages or not commit_once:
+        return None, None, "?"
+    total = sum(averages)
+    share = total / commit_once
+    return total, share, "fsync 확인" if share >= FSYNC_SHARE else "신호 없음"
+
+
 def causes(parts):
     if not parts or parts["total"] <= 0:
         return "초과 없음"
@@ -412,14 +431,15 @@ def report(run, out):
         threads = sum(len(info["threads"]) for info in g["pods"].values()) or "?"
         print(f"R2\t{group}\t{g['inflow']:.1f}\t{threads}\t{fmt(g['capacity'], 1)}\t{fmt(g['projected'], 1)}\t{g['r2']}",
               file=out)
-    print("R4\tgroup\tpod\tnode\t주기\t리스너\t리스너 밖\t정지 비율\t실패\tDB 서버\t커밋\t잠금\t문장\t왕복\t네트워크\t"
-          "스로틀\tPSI", file=out)
+    print("R4\tgroup\tpod\tnode\t주기\t리스너\t리스너 밖\t정지 비율\t실패\tDB 서버\t커밋\t커밋 1회\t잠금\t문장\t왕복\t"
+          "네트워크\t스로틀\tPSI", file=out)
     for group, g in groups.items():
         for pod, p in sorted(g["pods"].items()):
             cycle, m = p["cycle"], p["m"]
             print(f"R4\t{group}\t{pod}{' (다른 리스너 섞임)' if p['mixed'] else ''}\t{p['node']}\t{fmt(cycle)}\t{fmt(m)}\t"
                   f"{fmt(None if cycle is None else cycle - m)}\t{fmt(p['stall'])}\t{p['failures']:g}\t"
-                  f"{fmt(p.get('server'))}\t{fmt(p.get('commit'))}\t{fmt(p.get('lock'))}\t{fmt(p.get('stmts'), 1)}\t"
+                  f"{fmt(p.get('server'))}\t{fmt(p.get('commit'))}\t{fmt(p.get('commit_once'))}\t{fmt(p.get('lock'))}\t"
+                  f"{fmt(p.get('stmts'), 1)}\t"
                   f"{fmt(p['rtt'], 3)}\t{fmt(p.get('net'))}\t{fmt(p['throttle'], 3)}\t{fmt(p['psi'], 3)}", file=out)
     for pod, service in sorted(run.services.items()):
         if service in ("mysql", "kafka"):
@@ -428,6 +448,11 @@ def report(run, out):
     syncs = run.syncs()
     print("파일 sync\t" + ("\t".join(f"{name} {count:g}회 평균 {fmt(avg, 3)}ms" for name, (count, avg) in sorted(syncs.items()))
                           or "?"), file=out)
+    for group, g in groups.items():
+        for pod, p in sorted(g["pods"].items()):
+            total, share, verdict = commit_signal(syncs, p.get("commit_once"))
+            print(f"커밋 확인\t{group}\t{pod}\tsync 합 {fmt(total, 3)}ms ÷ 커밋 1회 {fmt(p.get('commit_once'), 3)}ms = "
+                  f"{'?' if share is None else f'{share:.0%}'}\t{verdict}", file=out)
     for group, g in groups.items():
         r3 = g["r3"]
         if r3 is None:
@@ -477,10 +502,10 @@ def summary(results, out):
     contend, spread = cycles.get("contend"), cycles.get("spread")
     if contend is not None and spread is not None and contend > LOCAL[PRODUCT]["cycle"]:
         share = (contend - spread) / (contend - LOCAL[PRODUCT]["cycle"])
-        print(f"재시도 몫\t{PRODUCT}\tcontend {contend:.2f} - spread {spread:.2f} = {contend - spread:.2f}ms, "
+        print(f"경합 몫\t{PRODUCT}\tcontend {contend:.2f} - spread {spread:.2f} = {contend - spread:.2f}ms, "
               f"contend 초과의 {share:.0%}", file=out)
     else:
-        print(f"재시도 몫\t{PRODUCT}\t미판정(contend · spread 주기 중 하나가 없음)", file=out)
+        print(f"경합 몫\t{PRODUCT}\t미판정(contend · spread 주기 중 하나가 없음)", file=out)
 
 
 def main(argv=None):
