@@ -20,6 +20,16 @@ spec:
         app.kubernetes.io/part-of: peekcart
         app.kubernetes.io/component: measurement
     spec:
+      # 측정 격리 노드(monitoring)에 둔다(D-128 PR-D). stub 은 클러스터 밖 PG 를 대신하는 측정 장치라 측정 대상과 CPU 를
+      # 나눠 쓰면 안 된다. consumer 노드면 payment 와, data 노드면 MySQL 과 경합하고, sync 노드면 주문 경로와 경합한다.
+      # lag 도구 Pod(loadtest/k8s/kafka-lag-probe.yml)와 같은 자리다. monitoring 노드 풀은 taint 가 있어 toleration 을 둔다.
+      nodeSelector:
+        peekcart.io/role: monitoring
+      tolerations:
+        - key: peekcart.io/role
+          operator: Equal
+          value: monitoring
+          effect: NoSchedule
       containers:
         - name: pg-stub
           image: peekcart-pg-stub
