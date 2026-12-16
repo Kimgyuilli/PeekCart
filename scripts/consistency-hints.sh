@@ -5,16 +5,19 @@
 #
 # 이 스크립트는 검증 도구가 아닙니다. 대부분의 항목은 grep/find 결과를
 # 사람이 직접 읽고 판단하도록 출력만 합니다. 자동 판정은 항목 2(ADR 파일
-# 존재 여부) 한 가지뿐이며, 그 외 항목은 PASS/FAIL 을 판정하지 않습니다.
+# 존재 여부)와 항목 4(ADR 인덱스의 관련 Layer 1 열)이며, 그 외 항목은 PASS/FAIL 을
+# 판정하지 않습니다.
 #
 # 출력 항목:
 #   1. Layer 1 문서(01~07)에서 환경 단어(minikube, GKE, GCP) 등장 위치
 #      → 해당 줄 근처에 ADR 참조가 있는지 사람이 확인
 #   2. 모든 `ADR-NNNN` 참조의 실제 파일 존재 여부 (유일한 자동 판정)
 #   3. k8s/ 디렉토리 트리 (02-architecture.md §12 와 사람이 비교)
+#   4. docs/adr/README.md 인덱스의 "관련 Layer 1 문서" 열 = 실제로 그 ADR 을 인용하는
+#      01~07 · CLAUDE.md (자동 판정. D-128 PR-B2 가 열을 고치지 않고 머지된 일이 있었다)
 #
 # 사용법: bash scripts/consistency-hints.sh
-# 종료 코드: 항목 2 만 영향. 0 = ADR 참조 깨짐 없음, 1 = 깨진 ADR 참조 발견
+# 종료 코드: 항목 2 · 4 만 영향. 0 = 둘 다 통과, 1 = 깨진 ADR 참조 또는 인덱스 열 불일치
 #            (다른 항목의 의미적 일관성은 종료 코드에 반영되지 않음)
 
 set -u
@@ -56,8 +59,31 @@ else
 fi
 echo
 
-if [ $ADR_REF_FAIL -ne 0 ]; then
-  echo "HINTS — 일부 ADR 참조가 깨졌습니다. 위 [MISS] 항목 확인 필요."
+echo "=== 4. [CHECK] ADR 인덱스의 관련 Layer 1 문서 열 ==="
+INDEX_FAIL=0
+while IFS= read -r row; do
+  num=$(sed -nE 's/^\| \[([0-9]{4})\].*/\1/p' <<<"$row")
+  [ -z "$num" ] && continue
+  listed="${row%|}"; listed="${listed##*|}"; listed="${listed# }"; listed="${listed% }"
+  actual=""
+  for doc in "${LAYER1_DOCS[@]}" CLAUDE.md; do
+    [ -f "$doc" ] || continue
+    grep -qE "ADR-${num}([^0-9]|$)" "$doc" || continue
+    name=$(basename "$doc")
+    [ "$name" = CLAUDE.md ] || name="${name:0:2}"
+    actual="${actual:+$actual, }$name"
+  done
+  [ -z "$actual" ] && actual="—"
+  if [ "$listed" != "$actual" ]; then
+    echo "  [MISS] ADR-$num — 인덱스: $listed / 실제 인용: $actual"
+    INDEX_FAIL=1
+  fi
+done < <(sed -n '/<!-- INDEX:BEGIN -->/,$p' docs/adr/README.md)
+[ $INDEX_FAIL -eq 0 ] && echo "  OK — 인덱스 열이 실제 인용과 같음"
+echo
+
+if [ $ADR_REF_FAIL -ne 0 ] || [ $INDEX_FAIL -ne 0 ]; then
+  echo "HINTS — ADR 참조가 깨졌거나 인덱스 열이 실제 인용과 다릅니다. 위 [MISS] 항목 확인 필요."
   echo "        (다른 항목 1·3 의 일관성은 사람이 직접 확인해야 합니다.)"
   exit 1
 fi
