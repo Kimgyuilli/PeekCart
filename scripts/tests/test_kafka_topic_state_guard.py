@@ -174,7 +174,8 @@ class DeclaredTopologyTest(GuardTestBase):
     def test_lint_emits_the_declared_topology(self):
         self.assertEqual(len(self.topics), 30)
         self.assertEqual({p for t, p in self.topics.items() if t.endswith(".dlq")}, {1})
-        self.assertEqual({p for t, p in self.topics.items() if not t.endswith(".dlq")}, {3})
+        # 업무 토픽은 3파티션이고 order.created 만 6이다(ADR-0052 D1).
+        self.assertEqual({t: p for t, p in self.topics.items() if not t.endswith(".dlq") and p != 3}, {"order.created": 6})
         groups = subprocess.run(["bash", str(guard.LINT), "--emit-groups"], capture_output=True, text=True,
                                 check=True).stdout.split()
         self.assertEqual(sorted(g for _, _, g in self.subs), sorted(groups))
@@ -254,7 +255,7 @@ class JudgeTest(GuardTestBase):
     def test_partition_mismatch(self):
         counts = {**self.topics, "order.created": 1}
         violations = self.judge(topics=topics_out(counts), groups=groups_out(self.subs, counts))
-        self.assertEqual(violations, ["[PARTITIONS] order.created: 1 (선언 3)"])
+        self.assertEqual(violations, [f"[PARTITIONS] order.created: 1 (선언 {self.topics['order.created']})"])
 
     def test_missing_topic(self):
         counts = {t: p for t, p in self.topics.items() if t != "product.updated.dlq"}

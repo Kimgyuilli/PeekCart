@@ -184,6 +184,9 @@ jobs:
           python3 -B scripts/tests/test_measurement_pg_stub_overlay.py
           # 측정 overlay 가 Pod 를 역할별 노드에 고정하는지. 빠지면 스케줄러가 한 노드에 몰아 목표 부하가 들어가지 않는다(D-128 P4).
           python3 -B scripts/tests/test_measurement_role_placement.py
+          # overlay 마다 서비스 풀 × 최대 Pod 수 + 롤링 몫이 MySQL max_connections 안인지(ADR-0052 D3). 풀이나 동시성을
+          # 올리고 상한을 두면 늦게 뜬 Pod 의 풀이 차지 않는다. 클러스터 없이 overlay 를 렌더한다.
+          python3 -B scripts/tests/test_connection_budget.py
           bash scripts/servicemonitor-selector-lint.sh
           # PR4: 이 lint 는 음성 대조군이 없어 canonical 집합(6)을 넓히는 변경이 vacuous-green 이
           # 될 수 있었다 — SM 삭제/추가·selector 오타·endpoint port 오타·과대매칭 6종.
