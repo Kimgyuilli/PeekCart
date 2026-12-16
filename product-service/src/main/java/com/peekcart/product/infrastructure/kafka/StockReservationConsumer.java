@@ -30,7 +30,8 @@ public class StockReservationConsumer {
     private final IdempotencyChecker idempotencyChecker;
     private final KafkaMessageParser kafkaMessageParser;
 
-    @KafkaListener(id = GROUP_ORDER_CREATED, topics = "order.created", groupId = GROUP_ORDER_CREATED)
+    // Pod 당 2. replica 3 이면 6파티션과 같다(ADR-0052 D2). 풀 예산은 base application.yml
+    @KafkaListener(id = GROUP_ORDER_CREATED, topics = "order.created", groupId = GROUP_ORDER_CREATED, concurrency = "2")
     @Transactional
     public void handleOrderCreated(String message) {
         JsonNode root = kafkaMessageParser.parse(message);

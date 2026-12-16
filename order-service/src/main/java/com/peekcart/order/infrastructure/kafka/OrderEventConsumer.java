@@ -147,7 +147,8 @@ public class OrderEventConsumer {
      *   <li>{@code reserved=true} → 예약 확정 시각 기록(타임아웃 조기취소 방지)</li>
      * </ul>
      */
-    @KafkaListener(id = GROUP_STOCK_RESULT, topics = "stock.reservation.result", groupId = GROUP_STOCK_RESULT)
+    @KafkaListener(id = GROUP_STOCK_RESULT, topics = "stock.reservation.result", groupId = GROUP_STOCK_RESULT,
+            concurrency = "3") // 토픽 파티션 수(ADR-0052 D2). 풀 예산은 base application.yml
     @Transactional
     public void handleStockReservationResult(String message) {
         JsonNode root = kafkaMessageParser.parse(message);

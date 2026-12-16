@@ -56,9 +56,14 @@ public class OrderKafkaConfig {
     }
 
     // --- 발행 토픽(producer-owns-topic) ---
+
+    /**
+     * 주문 생성. 6파티션이다(ADR-0052 D1). product(Pod 당 2 × replica 3)와 payment(6)의 소비 스레드가 파티션 수에 맞춰져 있다.
+     * 이미 있는 브로커에서는 늘리기만 한다. KafkaAdmin 은 선언보다 적은 토픽을 늘리고 많은 토픽은 줄이지 않는다.
+     */
     @Bean
     public NewTopic orderCreatedTopic() {
-        return TopicBuilder.name("order.created").partitions(3).replicas(1).configs(businessConfigs()).build();
+        return TopicBuilder.name("order.created").partitions(6).replicas(1).configs(businessConfigs()).build();
     }
 
     @Bean

@@ -61,7 +61,8 @@ public class PaymentEventConsumer {
     }
 
     /** 주문 생성 시 {@code PENDING} 상태의 Payment를 생성한다 (소유자 검증용 userId 포함). */
-    @KafkaListener(id = GROUP_ORDER_CREATED, topics = "order.created", groupId = GROUP_ORDER_CREATED)
+    @KafkaListener(id = GROUP_ORDER_CREATED, topics = "order.created", groupId = GROUP_ORDER_CREATED,
+            concurrency = "6") // 토픽 파티션 수(ADR-0052 D2). 풀 예산은 base application.yml
     @Transactional
     public void handleOrderCreated(String message) {
         JsonNode root = kafkaMessageParser.parse(message);
@@ -98,7 +99,8 @@ public class PaymentEventConsumer {
      * 재고 예약 결과를 소비해 reserve→pay 게이트(ADR-0012 §D3)를 payment-로컬로 복원한다.
      * {@code reserved=true} 면 결제 진행 가능 상태로 표시한다.
      */
-    @KafkaListener(id = GROUP_STOCK_RESULT, topics = "stock.reservation.result", groupId = GROUP_STOCK_RESULT)
+    @KafkaListener(id = GROUP_STOCK_RESULT, topics = "stock.reservation.result", groupId = GROUP_STOCK_RESULT,
+            concurrency = "3") // 토픽 파티션 수(ADR-0052 D2). 풀 예산은 base application.yml
     @Transactional
     public void handleStockReservationResult(String message) {
         JsonNode root = kafkaMessageParser.parse(message);
