@@ -163,7 +163,8 @@ class FailureTest(WrapperCase):
                        {"describe_output": "Topic: order.created PartitionCount=3\n"}):
             with self.subTest(inject=inject):
                 run = self.run_wrapper(inject=inject)
-                needle = "describe 가 실패했다" if "describe_exit" in inject else "order.created: 없음 (선언 3)"
+                needle = ("describe 가 실패했다" if "describe_exit" in inject
+                          else f"order.created: 없음 (선언 {self.declared['order.created']})")
                 self.assert_blocked(run, 1, needle, FULL[:-1])
 
     def test_kafka_not_ready(self):

@@ -100,6 +100,10 @@ JaCoCo 플러그인은 모든 모듈에 적용돼 있지만 이 목표치를 강
 
 order-service 풀은 autocommit 을 끈다(see ADR-0052). 그 풀에서 트랜잭션 없이 나간 쓰기는 오류 없이 실행되고 반납 때 롤백된다. 계약 시험(`OrderAutocommitContractIntegrationTest`)이 풀의 autocommit 꺼짐, 반납 때 롤백, 소비 트랜잭션의 `SET autocommit` 0건, 첫 문장 전 커넥션 미획득을 본다. 시험 컨텍스트의 DataSource 는 `TransactionlessWriteGuard` 가 감싸 커밋하지 않은 쓰기를 남긴 채 반납된 커넥션을 기록하고, JUnit 확장이 시험마다 실패시킨다. 시험 fixture 의 직접 쓰기는 `FixtureJdbc`(호출마다 트랜잭션)로 한다.
 
+### 13-4-b. 커넥션 풀 예산
+
+서비스 Hikari 풀은 커넥션을 동시에 잡을 수 있는 스레드의 합과 같다(see ADR-0052). 서비스마다 `ConnectionPoolBudgetIntegrationTest` 가 등록된 리스너 컨테이너의 동시성 합, 스케줄 풀, 작업자, 한 스레드가 커넥션 둘을 잡는 경로, 동기 수요를 더해 풀과 같은지 보고, 동시성이 ADR 의 값인지 함께 본다. `scripts/tests/test_connection_budget.py` 는 overlay 마다 최대 Pod 수(HPA 상한)와 롤링 배포 몫을 곱해 MySQL `max_connections` 안인지 본다. 시험용 MySQL 은 캐시된 context 마다 고정 풀이 열리므로 연결 상한을 1,200 으로 둔다(`SharedContainers`).
+
 ### 13-5. 실제 signed Gateway의 닫힌 replay 진입점
 
 별도 Actions fixture는 실제 User signup/login/JWKS, Gateway RSA 내부 서명, 네 SIGNED_ONLY 리소스를 연결한다. 각 리소스에서 ADMIN의 exact disabled 응답, USER403, 위조·만료·직접 평문·잘못된 내부 공개키 거부와 정상 경로 복구를 확인한다. 다섯 단계마다 전체 ledger/outbox 불변을 대조하며 replay는 항상 꺼져 있다. 따라서 이 검증은 lastReplayBy 영속이나 실제 replay 발행·drain, 운영 키·GKE 경로의 증거가 아니다(see ADR-0017, ADR-0022).

@@ -288,7 +288,9 @@ CANCELLED ←───────┘
   (product.updated 의 키는 productId — see ADR-0012 §D2)
 
 파티션 설정:
-  업무 토픽 15개: 파티션 3, DLQ 토픽: 파티션 1
+  업무 토픽 15개: 파티션 3(order.created 만 6), DLQ 토픽: 파티션 1 (see ADR-0052)
+  소비 동시성: product order.created Pod 당 2, payment order.created 6,
+              order · payment stock.reservation.result 3, 나머지 1
   Replication Factor: 1 (단일 브로커)
   정본: kafka-subscription-contract-lint.sh --emit-topics (토픽 30개)
   Consumer Group: 서비스별 독립 Consumer Group 운영 (네이밍 규칙: 섹션 8-4)

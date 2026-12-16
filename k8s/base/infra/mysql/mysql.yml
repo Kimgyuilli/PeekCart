@@ -46,6 +46,11 @@ spec:
       containers:
         - name: mysql
           image: mysql:8.0.46
+          # 연결 상한은 서비스 풀 예산에서 정한다(ADR-0052 D3, D-128 §5.7). 기본 151 은 리스너 동시성을 올린 뒤의
+          # gke overlay(order HPA 3)와 롤링 배포 몫을 담지 못한다. 서비스 풀은 고정 크기라 Pod 마다 풀만큼 연결이 열린다.
+          # scripts/tests/test_connection_budget.py 가 overlay 마다 평시 + 롤링 몫 + 관리 여유가 이 값 안인지 본다.
+          args:
+            - --max-connections=300
           ports:
             - containerPort: 3306
           # DB-per-service (구현 ② PR2): 단일 MYSQL_DATABASE/USER 생성 책임을 init ConfigMap(5 DB/계정)으로

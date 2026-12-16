@@ -94,3 +94,10 @@ D-128 §4.4 의 P5 선택표는 여유 기준을 초당 204건(170 × 1.2)으로
   트랜잭션을 쓰고(jar 역어셈블), 나머지 쓰기는 리포지터리 · 서비스의 `@Transactional` 안에서 나간다. order-service 시험 448건을
   DataSource 계측으로 돌려 autocommit 모드로 나간 운영 코드 쓰기가 0건임을 확인했다. 트랜잭션 밖에서 나가는 것은 운영 코드의 읽기와 시험
   fixture 의 쓰기였다(`docs/plans/D-128.md` §5.6). 결정은 바뀌지 않는다.
+- 2026-12-17(구현 PR-B4, 기준 main `b6be3375`): D3 의 "서비스 풀 합이 MySQL `max_connections`(151)의 여유 안인지" 를 대조했더니 맞지
+  않았다. D3 식으로 정한 풀(order 31 · product 17 · payment 33 · notification 11 · user 10)은 측정 overlay 에서 평시 125 로 151 안이지만,
+  gke overlay 는 order HPA 상한 3 때문에 평시 164 로 151 을 넘고, 롤링 배포 때 Deployment 마다 Pod 하나가 더 뜨는 몫(102)을 더하면 266
+  이다. 사용자 결정(2026-12-17)으로 `max_connections` 를 예산에서 정한 300 으로 명시했다(`k8s/base/infra/mysql/mysql.yml`). 풀 식과
+  동시성 결정은 바뀌지 않는다. D3 식을 적용하며 정한 해석: outbox poller 는 스케줄 풀의 잡이라 스케줄 풀 항에 들어 있고, 한 스레드가
+  커넥션 둘을 잡는 경로(트랜잭션 안의 REQUIRES_NEW, 같은 메서드의 `@Transactional` 과 `@SchedulerLock`)는 그 수만큼 더하며, 동기 요청
+  수요는 "커넥션을 잡는 작업자" 항이다. 값과 근거는 `docs/plans/D-128.md` §5.7 이다.

@@ -26,6 +26,7 @@
 - **관측성 스택**: kube-prometheus-stack Helm 차트. base/ 와 분리된 `k8s/monitoring/` 트리에서 환경별로 관리 (ADR-0006). install.sh 로 멱등 설치
 - HPA 는 GKE overlay 에 order-service(1~3)와 gateway(2~4) 두 개다(`k8s/overlays/gke/hpa.yml`)
 - 공통 MySQL 의 CPU 상한은 2000m 이다. 읽기·쓰기 공통 천장이던 500m 을 실측한 값으로 올렸다 (see ADR-0027)
+- 공통 MySQL 의 `max_connections` 는 300 이다. 서비스 Hikari 풀(order 31 · product 17 · payment 33 · notification 11 · user 10)에 overlay 의 최대 Pod 수를 곱하고 롤링 배포 몫을 더한 값보다 크게 둔다 (see ADR-0052)
 - Liveness / Readiness / Startup Probe 설정으로 비정상 Pod 자동 재시작
 
 > 환경 진화와 선택 근거의 상세: `docs/01-project-overview.md` §4 (SSOT), ADR-0004 (§Context 가 Phase 3 초기 minikube 근거 포함), ADR-0005, ADR-0006 (monitoring 스택 환경 분리).

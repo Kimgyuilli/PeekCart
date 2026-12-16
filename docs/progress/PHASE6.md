@@ -547,3 +547,19 @@ P4 결과에 §4.4 P5 표를 적용하고, 표가 멈추라는 곳을 사용자�
 미충족과 범위 밖:
 - c3 점유 증가 가운데 약 6ms 는 원인을 가르지 못했다(후보 Pod 안 CPU 대기). P6 에서 부하 구간 PSI 로 가른다. P5 판정(order Hikari pending
   최대 0)은 D-128 P6 이다.
+
+## 2026-12-17 — order.created 6파티션, 사가 소비 동시성, 커넥션 풀 예산 (D-128 PR-B4)
+
+[PR294](https://github.com/Kimgyuilli/PeekCart/pull/294) · 계획 `D-128` §5.7 · ADR-0052(Update Log).
+
+- `order.created` 를 6파티션으로 늘렸다. 배포 래퍼 · 토픽 가드 · E2E 사전 생성은 `OrderKafkaConfig` 선언을 정본으로 읽어 따라온다.
+  KafkaAdmin 은 늘리기만 한다.
+- 동시성: product `order.created` Pod 당 2, payment `order.created` 6, order · payment `stock.reservation.result` 3, 나머지 1.
+- 풀(ADR-0052 D3): 리스너 스레드 합 + 스케줄 풀 + 작업자 + 커넥션 둘을 잡는 경로 + 동기 수요. order 31 · product 17 · payment 33 ·
+  notification 11. 서비스 넷의 `ConnectionPoolBudgetIntegrationTest` 가 식과 동시성 값을 단언한다.
+- 대조 실패와 결정: 풀에 overlay 의 최대 Pod 수와 롤링 몫을 곱하면 gke overlay 가 266 으로 기본 `max_connections` 151 을 넘었다. 사용자
+  결정으로 300 을 명시했고 `test_connection_budget.py` 가 overlay 10개를 본다. 시험용 MySQL 은 연결 상한 1,200 으로 올렸다.
+
+미충족과 범위 밖:
+- 효과와 MySQL 메모리는 P6, payment 동기 수요 4 는 D-129 S0 에서 확인한다. D-129 되돌림은 문서 3개에서 충돌한다(이 PR 전 main 도 같음).
+  코드만 되돌리면 충돌이 없어, PR-D 에서 §P14 의 before 커밋 정의를 고친다.

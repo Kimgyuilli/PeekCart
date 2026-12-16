@@ -17,6 +17,16 @@ spring:
     name: payment-service
   profiles:
     active: local
+  # 커넥션 풀 크기 (ADR-0052 D3, D-128 §5.7). 동작 규약이라 base 소유(ADR-0007).
+  # 풀 = 커넥션을 동시에 잡을 수 있는 스레드의 합이다. 업무 리스너 스레드(동시성 합) + 스케줄 풀(outbox poller 포함)
+  # + 커넥션을 잡는 작업자 + 한 스레드가 커넥션 둘을 잡는 경로 + 동기 요청 수요.
+  # payment: 리스너 17(order.created 6, stock.reservation.result 3) + 스케줄 4 + dispatch 작업자 6(승인 4, 환불 2)
+  # + 중첩 2(승인 복구 결과 리스너, DLQ purge) + 동기 4(D-129 승인 API 추정, S0 에서 대기 0 으로 확인) = 33.
+  # 리스너 동시성을 바꾸면 이 값도 바꾼다. ConnectionPoolBudgetIntegrationTest 가 식과 같은지 보고,
+  # scripts/tests/test_connection_budget.py 가 overlay 마다 Pod 수를 곱한 합이 MySQL max_connections 안인지 본다.
+  datasource:
+    hikari:
+      maximum-pool-size: 33
   jpa:
     hibernate:
       ddl-auto: validate

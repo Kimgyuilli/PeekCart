@@ -156,6 +156,23 @@ class JudgeTest(unittest.TestCase):
         self.assertEqual(groups[PRODUCT]["r2"], "리스너 밖이 상한")             # 125+83+77 ≥ 170 인데 밀림
         self.assertEqual(groups[ORDER]["r2"], "상한 아님")
 
+    def test_concurrent_children_are_summed_per_pod(self):
+        """동시성 2(ADR-0052 D2)면 한 Pod 에 `<group>-0` · `<group>-1` 타이머가 따로 남는다. 상한은 자식마다 더하고 R4 는
+        Pod 로 묶는다. 같은 Pod 의 자식 둘은 IP 가 같아 재할당으로 읽지 않는다."""
+        pods = {name: (node, ip, [i, i + 3], *rest) for i, (name, (node, ip, _, *rest)) in enumerate(PODS.items())}
+        prefix = RunBuilder(self.tmp.name, pods=pods).build()
+        with (prefix.parent / f"{prefix.name}-listener.tsv").open("a") as listener:
+            for pod in pods:
+                listener.write(f"product-service\t{pod}\t{PRODUCT}-1\tsuccess\t3360\t{3360 * 20 / 1000}\t20\n")
+        groups, _ = judge.Run(prefix, 170).groups()
+        product = groups[PRODUCT]
+        self.assertEqual(len(product["partitions"]), 6)
+        self.assertFalse(product["rebalanced"])
+        self.assertAlmostEqual(product["capacity"], 1000 / 8 + 1000 / 12 + 1000 / 13 + 3 * 1000 / 20)
+        self.assertEqual(len(product["pods"]["product-b"]["threads"]), 2)
+        self.assertEqual(len(product["pods"]["product-b"]["partitions"]), 2)
+        self.assertAlmostEqual(product["pods"]["product-b"]["m"], (12 + 20) / 2)
+
     def test_r2_capacity_equal_to_rps_is_not_bound(self):
         run = self.run_of()
         capacity = run.groups()[0][PRODUCT]["capacity"]

@@ -115,11 +115,14 @@ class IdempotencyIntegrationTest extends AbstractIntegrationTest {
         kafkaTemplate.send("order.created", orderId.toString(), orderCreatedEnvelope(UUID.randomUUID().toString(), orderId))
                 .orTimeout(10, TimeUnit.SECONDS).join();
 
+        // 타이머 name 은 <group>-<동시성 자식 번호> 다. 동시성 6(ADR-0052 D2)이라 파티션을 받은 자식이 몇 번인지 정해져 있지 않다.
+        // 하네스(d128-judge.py)도 숫자 꼬리를 가진 이름을 자식마다 읽어 더한다.
         await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {
-            Timer timer = meterRegistry.find("spring.kafka.listener")
-                    .tag("name", "payment-svc-order-created-group-0").tag("result", "success").timer();
-            assertThat(timer).as("group 이름(id)의 리스너 타이머").isNotNull();
-            assertThat(timer.count()).isPositive();
+            List<Timer> timers = meterRegistry.find("spring.kafka.listener").tag("result", "success").timers().stream()
+                    .filter(timer -> timer.getId().getTag("name").matches("payment-svc-order-created-group-\\d+"))
+                    .toList();
+            assertThat(timers).as("group 이름(id)에 자식 번호를 붙인 리스너 타이머").isNotEmpty();
+            assertThat(timers.stream().mapToLong(Timer::count).sum()).isPositive();
         });
     }
 
