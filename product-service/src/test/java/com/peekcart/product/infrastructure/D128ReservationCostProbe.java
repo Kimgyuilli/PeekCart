@@ -24,6 +24,7 @@ import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.kafka.config.TopicBuilder;
 import org.springframework.kafka.core.KafkaAdmin;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.listener.ConcurrentMessageListenerContainer;
 import org.springframework.kafka.listener.MessageListenerContainer;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
@@ -101,6 +102,9 @@ class D128ReservationCostProbe extends AbstractIntegrationTest {
         // 못하므로(D-107 ②) 이 리스너만 다시 켜서 새 metadata 로 구독하게 한다.
         MessageListenerContainer listener = registry.getListenerContainer("product-svc-order-created-group");
         listener.stop();
+        // 레코드당 비용은 단일 스레드로 잰다(판정의 로컬 기준 LOCAL 이 이 값이다). 운영 동시성(ADR-0052 D2)이면 자식마다 타이머가
+        // 갈려 TIMER_NAME(-0) 하나로는 건수가 모자라고, 스레드끼리 DB 를 나눠 써 단일 스레드 값이 아니다.
+        ((ConcurrentMessageListenerContainer<?, ?>) listener).setConcurrency(1);
         listener.start();
         awaitListenerAssignment(registry);
     }
