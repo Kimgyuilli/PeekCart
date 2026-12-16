@@ -17,6 +17,15 @@ spring:
     name: product-service
   profiles:
     active: local
+  # 커넥션 풀 크기 (ADR-0052 D3, D-128 §5.7). 동작 규약이라 base 소유(ADR-0007).
+  # 풀 = 커넥션을 동시에 잡을 수 있는 스레드의 합이다. 업무 리스너 스레드(동시성 합) + 스케줄 풀(outbox poller 포함)
+  # + 커넥션을 잡는 작업자 + 한 스레드가 커넥션 둘을 잡는 경로 + 동기 요청 수요.
+  # product: 리스너 11(order.created 2) + 스케줄 4 + 중첩 1(DLQ purge) + 동기 1(읽기 bulkhead 상한) = 17.
+  # 리스너 동시성을 바꾸면 이 값도 바꾼다. ConnectionPoolBudgetIntegrationTest 가 식과 같은지 보고,
+  # scripts/tests/test_connection_budget.py 가 overlay 마다 Pod 수를 곱한 합이 MySQL max_connections 안인지 본다.
+  datasource:
+    hikari:
+      maximum-pool-size: 17
   jpa:
     hibernate:
       ddl-auto: validate

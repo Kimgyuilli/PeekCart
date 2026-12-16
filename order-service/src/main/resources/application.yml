@@ -24,9 +24,18 @@ spring:
   # TransactionlessWriteGuard 가 커밋 없이 반납된 쓰기를 실패시킨다.
   # provider_disables_autocommit 은 Hibernate 에게 풀이 이미 autocommit 을 껐다고 알린다. false 면 트랜잭션 시작 때 커넥션을
   # 먼저 잡고 SET autocommit 을 보낸다. Spring Boot 도 Hikari 설정을 보고 같은 값을 넣지만 그 감지에 기대지 않도록 적어 둔다.
+  #
+  # 커넥션 풀 크기 (ADR-0052 D3, D-128 §5.7). 동작 규약이라 base 소유(ADR-0007).
+  # 풀 = 커넥션을 동시에 잡을 수 있는 스레드의 합이다. 업무 리스너 스레드(동시성 합) + 스케줄 풀(outbox poller 포함)
+  # + 커넥션을 잡는 작업자 + 한 스레드가 커넥션 둘을 잡는 경로 + 동기 요청 수요.
+  # order: 리스너 10(stock.reservation.result 3) + 스케줄 4 + 중첩 1(DLQ purge) + 동기 16 = 31.
+  # 동기 16 은 장바구니 추가 · 주문 생성 초당 340회 × 점유 22.6ms ÷ 가동률 0.5 다(D-132 §2.1, P4 최악).
+  # 리스너 동시성을 바꾸면 이 값도 바꾼다. ConnectionPoolBudgetIntegrationTest 가 식과 같은지 보고,
+  # scripts/tests/test_connection_budget.py 가 overlay 마다 Pod 수를 곱한 합이 MySQL max_connections 안인지 본다.
   datasource:
     hikari:
       auto-commit: false
+      maximum-pool-size: 31
   jpa:
     hibernate:
       ddl-auto: validate
