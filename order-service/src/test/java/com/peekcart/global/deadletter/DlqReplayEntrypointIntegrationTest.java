@@ -1,5 +1,6 @@
 package com.peekcart.global.deadletter;
 
+import com.peekcart.support.FixtureJdbc;
 import com.peekcart.global.kafka.DlqOrigin;
 import com.peekcart.global.kafka.DlqOriginKind;
 import com.peekcart.global.kafka.PayloadDigest;
@@ -77,7 +78,14 @@ class DlqReplayEntrypointIntegrationTest extends AbstractIntegrationTest {
     @Autowired com.peekcart.order.infrastructure.OrderJpaRepository orderJpaRepository;
     @Autowired DeadLetterProperties properties;
     @Autowired KafkaTemplate<String, String> kafkaTemplate;
-    @Autowired JdbcTemplate jdbcTemplate;
+    /** fixture 쓰기는 커밋한다. 풀이 autocommit 을 꺼서 트랜잭션 밖 쓰기는 반납 때 롤백된다(D-128 PR-B3). */
+    JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    void fixtureJdbc(javax.sql.DataSource dataSource,
+                     org.springframework.transaction.support.TransactionTemplate transactions) {
+        jdbcTemplate = FixtureJdbc.committing(dataSource, transactions);
+    }
     @Autowired org.springframework.kafka.config.KafkaListenerEndpointRegistry listenerRegistry;
     @Autowired org.springframework.transaction.support.TransactionTemplate transactionTemplate;
 

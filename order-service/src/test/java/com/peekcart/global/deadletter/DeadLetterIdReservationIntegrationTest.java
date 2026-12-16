@@ -1,5 +1,6 @@
 package com.peekcart.global.deadletter;
 
+import com.peekcart.support.FixtureJdbc;
 import com.peekcart.global.kafka.DlqOrigin;
 import com.peekcart.global.kafka.DlqOriginKind;
 import com.peekcart.global.kafka.PayloadDigest;
@@ -50,7 +51,14 @@ class DeadLetterIdReservationIntegrationTest extends AbstractIntegrationTest {
     @Autowired DeadLetterRecorder recorder;
     @Autowired DeadLetterRecordJpaRepository repository;
     @MockitoSpyBean DeadLetterIdAllocator allocator;
-    @Autowired JdbcTemplate jdbc;
+    /** fixture 쓰기는 커밋한다. 풀이 autocommit 을 꺼서 트랜잭션 밖 쓰기는 반납 때 롤백된다(D-128 PR-B3). */
+    JdbcTemplate jdbc;
+
+    @Autowired
+    void fixtureJdbc(javax.sql.DataSource dataSource,
+                     org.springframework.transaction.support.TransactionTemplate transactions) {
+        jdbc = FixtureJdbc.committing(dataSource, transactions);
+    }
     @Autowired DataSource dataSource;
     @Autowired TransactionTemplate tx;
 
@@ -231,6 +239,8 @@ class DeadLetterIdReservationIntegrationTest extends AbstractIntegrationTest {
         String migration = new ClassPathResource("db/migration/V14__dead_letter_id_reservation.sql")
                 .getContentAsString(StandardCharsets.UTF_8).replace("CREATE TABLE", "CREATE TEMPORARY TABLE");
         try (var connection = dataSource.getConnection(); var statement = connection.createStatement()) {
+            // 마이그레이션 스크립트를 한 연결에서 Flyway 처럼 문장마다 커밋하며 돌린다. 풀은 autocommit 을 끈다(D-128 PR-B3).
+            connection.setAutoCommit(true);
             try {
                 statement.execute("CREATE TEMPORARY TABLE dead_letter_records (id BIGINT PRIMARY KEY, root_record_id BIGINT NULL)");
                 if (existing > 0) statement.execute("INSERT INTO dead_letter_records VALUES(" + existing + ",NULL)");
