@@ -321,6 +321,10 @@ fi
 # 부하 중 왕복 표본(D-128 P4). setup 이 끝나고 RTT_AFTER 초 뒤, 60초 부하의 가운데쯤에 잰다.
 ( sleep $((J4_DELAY + RTT_AFTER)); rtt_snapshot load ) &
 rtt_pid=$!
+# 부하 구간 cgroup CPU(D-132 P4). run 앞뒤 차분은 배수 구간까지 섞여 부하 중 CPU 압력(PSI)을 가르지 못한다. J4 와 같은 두
+# 시점(setup 이 끝난 때, k6 가 끝난 때)에 떠서 Pod 마다 부하 구간의 사용 · 스로틀 · PSI 를 낸다.
+( sleep "$J4_DELAY"; cpu_snapshot load_start ) &
+cpu_pid=$!
 # MySQL 진단 표본(D-128 P4 판정 run). 손으로 따로 띄우면 앞의 원값 수집 시간만큼 부하 구간과 어긋나므로 k6 와 같이 띄운다.
 sampler_pid=""
 if [ "$MYSQL_SAMPLE" = 1 ]; then
@@ -333,6 +337,14 @@ t1=$(date +%s)
 # k6 가 그 시점 전에 끝났으면 부하 중 표본이 아니다. 재지 않는다(판정 스크립트가 모름으로 읽는다).
 [ "$t1" -lt $((t0 + J4_DELAY + RTT_AFTER)) ] && kill "$rtt_pid" 2>/dev/null
 [ -n "$sampler_pid" ] && [ "$t1" -lt $((t0 + J4_DELAY)) ] && kill "$sampler_pid" 2>/dev/null
+# k6 가 setup 안에 끝났으면 부하 구간이 없다. load_start · load_end 를 재지 않는다. load_end 는 배수 루프와 나란히 잰다.
+if [ "$t1" -lt $((t0 + J4_DELAY)) ]; then
+  kill "$cpu_pid" 2>/dev/null; wait "$cpu_pid" 2>/dev/null; cpu_pid=""
+else
+  wait "$cpu_pid" 2>/dev/null
+  ( cpu_snapshot load_end ) &
+  cpu_pid=$!
+fi
 if [ -n "$j4_pid" ]; then
   # k6 가 setup 안에 끝났으면 부하 구간이 없다. load_start 를 재지 않는다(d124-j4.py 가 구간 누락으로 미판정한다).
   [ "$t1" -lt $((t0 + J4_DELAY)) ] && kill "$j4_pid" 2>/dev/null
@@ -373,6 +385,7 @@ if [ -n "$j4_pid" ]; then
   if [ -n "$t_full" ]; then j4_snapshot full; else j4_snapshot drain_aborted; fi
 fi
 wait "$rtt_pid" 2>/dev/null
+[ -n "$cpu_pid" ] && wait "$cpu_pid" 2>/dev/null
 [ -n "$sampler_pid" ] && wait "$sampler_pid" 2>/dev/null
 
 prom_snapshot "$P-prom-after.tsv"
