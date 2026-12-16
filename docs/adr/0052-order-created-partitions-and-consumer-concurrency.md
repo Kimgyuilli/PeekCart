@@ -76,8 +76,9 @@ D-128 §4.4 의 P5 선택표는 여유 기준을 초당 204건(170 × 1.2)으로
 - 같은 상품 경합의 상한은 파티션과 무관하다([ADR-0051](0051-inventory-conditional-update.md) 의 커밋 시간 경계).
 
 ### 후속 결정에 미치는 영향
-- `SET autocommit` 제거(order `stock.reservation.result` 비용 축소)는 트랜잭션 밖 DB 쓰기(ShedLock, outbox poller, 정리 스케줄러,
-  order 타임아웃 스케줄러 등)를 먼저 트랜잭션 안으로 옮겨야 한다. autocommit 을 끈 풀에서는 그 쓰기가 반납 때 롤백된다.
+- `SET autocommit` 제거(order `stock.reservation.result` 비용 축소)는 order 풀의 autocommit 을 끄는 것이다. 끈 풀에서는 트랜잭션
+  밖 쓰기가 반납 때 롤백되므로 DB 쓰기는 트랜잭션 안에서만 해야 한다. order 운영 코드의 쓰기는 이미 모두 트랜잭션 안에 있다(ShedLock 은
+  자체 트랜잭션, outbox poller · 정리 스케줄러 · 타임아웃 스케줄러는 `@Transactional` 경계). 트랜잭션 밖에서 쓰던 것은 시험 fixture 다.
 - D-128 P6 와 D-129 세션의 payment 이미지는 이 동시성을 포함한다. D-129 §P14 의 before/after 이미지를 다시 정의한다.
 
 ## References
@@ -85,3 +86,11 @@ D-128 §4.4 의 P5 선택표는 여유 기준을 초당 204건(170 × 1.2)으로
 - `order-service/src/main/java/com/peekcart/order/infrastructure/kafka/OrderKafkaConfig.java`(토픽 선언)
 - `scripts/deploy-overlay.sh`(토픽 사전 생성), `scripts/kafka-topic-state-guard.py`
 - [ADR-0051](0051-inventory-conditional-update.md)
+
+## Update Log
+
+- 2026-12-17(정정 기준 main `b1924e96`): 후속 결정의 "트랜잭션 밖 DB 쓰기(ShedLock, outbox poller, 정리 스케줄러, order 타임아웃 스케줄러
+  등)를 먼저 트랜잭션 안으로 옮겨야 한다" 를 고쳤다. ShedLock 6.3.1 은 문장마다 자체 `DataSourceTransactionManager` 의 `REQUIRES_NEW`
+  트랜잭션을 쓰고(jar 역어셈블), 나머지 쓰기는 리포지터리 · 서비스의 `@Transactional` 안에서 나간다. order-service 시험 448건을
+  DataSource 계측으로 돌려 autocommit 모드로 나간 운영 코드 쓰기가 0건임을 확인했다. 트랜잭션 밖에서 나가는 것은 운영 코드의 읽기와 시험
+  fixture 의 쓰기였다(`docs/plans/D-128.md` §5.6). 결정은 바뀌지 않는다.
