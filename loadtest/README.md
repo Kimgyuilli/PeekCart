@@ -198,7 +198,9 @@ SESSION_DIR=loadtest/reports/<날짜> CONFIG=c0 RUN=r1 MODE=contend GW_IP=<gatew
 할당 consumer IP(`<run>-lag-partitions.tsv`), product·order·payment·mysql·kafka Pod 의 cgroup CPU 와 PSI(`<run>-cpu.tsv`, run 앞뒤와 부하 구간 시작·끝, D-132),
 MySQL 계정(Pod IP)별 문장 수·서버·잠금 시간과 redo·binlog sync(`<run>-ps.tsv`), run 전과 부하 중 Pod 에서 MySQL·Kafka
 Service 까지 TCP 연결 시간(`<run>-rtt.tsv`)이다. 판정은 `d128-judge.py <run 접두사>...` 가 하고(`docs/plans/D-128.md` §4),
-run 구간 시계열은 `d078-s3-export.sh` 에 `D128=1` 을 주면 커밋 지연·노드·MySQL CPU 를 함께 내보낸다. export 의 종료 코드는 실패 수다.
+커밋(fsync) 확인 신호는 커밋 1회 기준으로 "커밋 확인" 줄에, contend 와 spread 의 주기 차는 "경합 몫" 줄에 낸다.
+run 구간 시계열은 `d078-s3-export.sh` 에 `D128=1` 을 주면 커밋 지연·노드·MySQL CPU·서비스별 Hikari 대기·Pod 메모리를 함께 내보낸다.
+export 의 종료 코드는 실패 수다. D-129 러너(`d129-run.sh`)도 lag 을 같은 도구 Pod 에서 재고, 준비되지 않으면 부하 전에 exit 6 으로 멈춘다.
 
 재고 소진 run(D-131)은 `STOCK=<초기 재고>` 를 준다. 부하 전에 전 상품 재고를 그 값으로 초기화하고(결과가 다르면 부하 없이 exit 4),
 정합성 검증에 같은 값을 넘기고, 초기화 전에 주문별 예약 원장과 주문 상태(`<run>-stockout-product.tsv` · `<run>-stockout-order.tsv`)를

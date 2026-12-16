@@ -6,6 +6,7 @@ d078-s3-run.sh 와 같은 형식의 run 원자료를 만들어 R1~R4 와 모드 
 import importlib.util
 import io
 import math
+import re
 import subprocess
 import sys
 import tempfile
@@ -107,6 +108,7 @@ class RunBuilder:
         listener.append(f"product-service\t*\t{PRODUCT}-0\tsuccess\t10080\t110\t10.9")
         for stage, scale in (("before", 0), ("after", 1)):
             ps.append(f"{stage}\t0\tfile\t-\t-\twait/io/file/sql/binlog\t{scale * 1000}\t{scale * 2 * 10**12}\t0")
+            ps.append(f"{stage}\t0\tfile\t-\t-\twait/io/file/innodb/innodb_log_file\t{scale * 1000}\t{scale * 6 * 10**11}\t0")
             cpu.append(f"{stage}\t{scale * 300}\tmysql\tmysql-1\tuid-m\tn1\t0\t0\t{1000 + scale * 3000}\t{scale * 300}\t0")
         if ps_unknown:
             ps.append("after\t0\t?\t?\t?\t?\t?\t?\t?")
@@ -291,6 +293,36 @@ class JudgeTest(unittest.TestCase):
         judge.report(run, out)
         self.assertIn("유입 구간 없음", out.getvalue())
 
+    def test_commit_signal_is_per_commit(self):
+        """확인 신호는 커밋 1회 기준이다(D-128 §5.1 결정 3). 레코드당 커밋이 1.3회면 레코드당 커밋 시간과 견줄 때 신호가 1.3배
+        작아진다. P4 spread 가 이 차이로 모순이 됐다(sync 합 3.82ms 는 레코드당 8.95ms 의 43%, 커밋 1회 7.3ms 의 52%)."""
+        prefix = RunBuilder(self.tmp.name).build()
+        ps = prefix.parent / f"{prefix.name}-ps.tsv"
+        text = ps.read_text()
+        text = re.sub(r"^(after\t0\tstmt\t\S+\t\S+\tstatement/sql/commit\t)3360\t", r"\g<1>4368\t", text, flags=re.M)
+        text = re.sub(r"^(after\t0\tfile\t-\t-\twait/io/file/sql/binlog\t1000\t)\d+", r"\g<1>300000000000", text, flags=re.M)
+        text = re.sub(r"^(after\t0\tfile\t-\t-\twait/io/file/innodb/innodb_log_file\t1000\t)\d+", r"\g<1>350000000000",
+                      text, flags=re.M)
+        ps.write_text(text)
+        run = judge.Run(prefix, 170)
+        pod = run.groups()[0][PRODUCT]["pods"]["product-c"]
+        self.assertAlmostEqual(pod["commit"], 1.5)                    # 레코드당
+        self.assertAlmostEqual(pod["commit_once"], 1.5 / 1.3)         # 커밋 1회
+        total, share, verdict = judge.commit_signal(run.syncs(), pod["commit_once"])
+        self.assertAlmostEqual(total, 0.65)
+        self.assertEqual(verdict, "fsync 확인")                        # 0.65 ÷ 1.154 = 56%
+        self.assertEqual(judge.commit_signal(run.syncs(), pod["commit"])[2], "신호 없음")   # 레코드당이면 43%
+        out = io.StringIO()
+        judge.report(run, out)
+        self.assertIn(f"커밋 확인\t{PRODUCT}\tproduct-c\tsync 합 0.650ms ÷ 커밋 1회 1.154ms = 56%\tfsync 확인", out.getvalue())
+
+    def test_commit_signal_boundary_and_unknown(self):
+        syncs = {"innodb_log_file": (10, 1.0), "binlog": (10, 1.0)}
+        self.assertEqual(judge.commit_signal(syncs, 4.0)[2], "fsync 확인")             # 정확히 50%
+        self.assertEqual(judge.commit_signal(syncs, math.nextafter(4.0, math.inf))[2], "신호 없음")
+        self.assertEqual(judge.commit_signal({"binlog": (10, 1.0)}, 4.0)[2], "?")      # redo 가 없으면 모름
+        self.assertEqual(judge.commit_signal(syncs, None)[2], "?")
+
     def test_mode_summary_retry_share(self):
         slow = dict(PODS, **{"product-c": PODS["product-c"][:3] + (50,) + PODS["product-c"][4:]})  # contend: 100ms
         RunBuilder(self.tmp.name, name="c1", pods=slow).build()
@@ -303,7 +335,7 @@ class JudgeTest(unittest.TestCase):
         self.assertIn(f"요약\tcontend\t{PRODUCT}\tR1 밀림 1/1\tR2 리스너 밖이 상한 1", out)
         self.assertIn(f"요약\tspread\t{PAYMENT}\tR1 밀림 1/1\tR2 리스너 시간이 상한 1", out)
         contend, spread, local = 100.0, 5 / 90 * 1000, 1000 / 85.6
-        self.assertIn(f"contend {contend:.2f} - spread {spread:.2f} = {contend - spread:.2f}ms, "
+        self.assertIn(f"경합 몫\t{PRODUCT}\tcontend {contend:.2f} - spread {spread:.2f} = {contend - spread:.2f}ms, "
                       f"contend 초과의 {(contend - spread) / (contend - local):.0%}", out)
         self.assertIn("자원\tmysql\tmysql-1\t스로틀 0.100", out)
         self.assertIn("파일 sync\tbinlog 1000회 평균 2.000ms", out)

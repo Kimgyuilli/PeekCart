@@ -48,6 +48,12 @@ STUB = textwrap.dedent(r'''
         sys.exit(0)
 
     # kubectl
+    if "apply" in args:
+        log("apply " + args[args.index("-f") + 1])
+        sys.exit(0)
+    if "wait" in args:
+        log("wait " + next(a for a in args[args.index("wait") + 1:] if not a.startswith("--")))
+        sys.exit(int(os.environ.get("STUB_PROBE_WAIT_EXIT", "0")))
     if "delete" in args:
         log("delete-pod")
         sys.exit(0)
@@ -78,6 +84,7 @@ STUB = textwrap.dedent(r'''
         elif "df" in args:
             print("Filesystem 1048576-blocks Used Available Capacity Mounted\n/dev/x 10000 100 9000 2% /data")
         elif "kafka-consumer-groups.sh" in joined:
+            log("lag " + args[args.index("exec") + 1] + " " + args[args.index("--bootstrap-server") + 1])
             print("GROUP TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG\n"
                   + os.environ.get("STUB_LAG", "g1 order.created 0 5 5 0"))
         elif "curl" in args:
@@ -228,6 +235,22 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(code, 3, out)
         drain = [line.split("\t") for line in self.h.produced("-drain.tsv").read_text().splitlines()]
         self.assertEqual(drain[1][2], "7")
+
+    def test_lag_is_sampled_from_probe_pod(self):
+        """lag 은 브로커가 아니라 측정 격리 노드의 도구 Pod 에서 잰다(D-128 PR-D). 브로커 안에서 재면 표본 간격이 늘고 브로커가 스로틀된다."""
+        code, out = self.h.run()
+        self.assertEqual(code, 0, out)
+        calls = self.h.calls()
+        self.assertLess(calls.index("apply loadtest/k8s/kafka-lag-probe.yml"), calls.index("k6"))
+        self.assertLess(calls.index("wait pod/kafka-lag-probe"), calls.index("k6"))
+        lags = {c for c in calls if c.startswith("lag ")}
+        self.assertEqual(lags, {"lag pod/kafka-lag-probe kafka:29092"})
+
+    def test_probe_not_ready_stops_before_load(self):
+        code, out = self.h.run(STUB_PROBE_WAIT_EXIT="1")
+        self.assertEqual(code, 6, out)
+        self.assertNotIn("k6", self.h.calls(), "도구 Pod 가 없는데 부하를 걸었다")
+        self.assertIn("lag 표본용 도구 Pod", self.h.produced("-guard.txt").read_text())
 
     def test_dry_run_touches_nothing(self):
         code, out = self.h.run(DRY_RUN="1")

@@ -22,8 +22,10 @@ EXPECTED = {
     "gateway": "sync", "user-service": "sync", "order-service": "sync",
     "product-service": "consumer", "payment-service": "consumer",
 }
-# D-129 의 pg-stub 배치는 D-129 세션 전에 그 계획서 §5 에서 정한다. 그때 EXPECTED 로 옮긴다.
-UNDECIDED = {"k8s/overlays/gke-d129-payment": {"pg-stub"}}
+# overlay 에만 있는 측정 장치. pg-stub 은 측정 격리 노드(monitoring)에 둔다(D-129 §5, D-128 PR-D).
+EXTRA = {"k8s/overlays/gke-d129-payment": {"pg-stub": "monitoring"}}
+# taint 가 있는 역할. 이 역할의 Pod 는 toleration 이 없으면 Pending 이다.
+TAINTED = {"monitoring"}
 OVERLAYS = ("k8s/overlays/gke-d078-contention", "k8s/overlays/gke-d129-payment")
 
 
@@ -32,8 +34,9 @@ def render_dir(path):
                           env={**os.environ, "KUBECONFIG": os.devnull}).stdout
 
 
-def problems(rendered, undecided=frozenset()):
-    """렌더 결과가 역할 배치 계약을 어기는 곳. 빈 목록이면 통과다."""
+def problems(rendered, extra=None):
+    """렌더 결과가 역할 배치 계약을 어기는 곳. 빈 목록이면 통과다. extra 는 그 overlay 에만 있는 Deployment 의 역할이다."""
+    expected = {**EXPECTED, **(extra or {})}
     found = []
     seen = set()
     for doc in yaml.safe_load_all(rendered):
@@ -41,14 +44,16 @@ def problems(rendered, undecided=frozenset()):
             continue
         name = doc["metadata"]["name"]
         seen.add(name)
-        role = (doc["spec"]["template"]["spec"].get("nodeSelector") or {}).get(ROLE)
-        if name in undecided:
-            continue
-        if name not in EXPECTED:
+        pod = doc["spec"]["template"]["spec"]
+        role = (pod.get("nodeSelector") or {}).get(ROLE)
+        if name not in expected:
             found.append("%s: 역할이 정해지지 않은 Deployment" % name)
-        elif role != EXPECTED[name]:
-            found.append("%s: 선택자 %s = %r (기대 %s)" % (name, ROLE, role, EXPECTED[name]))
-    found += ["%s: Deployment 가 렌더에 없다" % name for name in sorted(set(EXPECTED) - seen)]
+        elif role != expected[name]:
+            found.append("%s: 선택자 %s = %r (기대 %s)" % (name, ROLE, role, expected[name]))
+        elif role in TAINTED and not any(t.get("key") == ROLE and t.get("value") == role and t.get("effect") == "NoSchedule"
+                                         for t in pod.get("tolerations") or []):
+            found.append("%s: %s 노드의 taint 를 견디는 toleration 이 없다" % (name, role))
+    found += ["%s: Deployment 가 렌더에 없다" % name for name in sorted(set(expected) - seen)]
     return found
 
 
@@ -57,7 +62,7 @@ class RolePlacementTest(unittest.TestCase):
     def test_overlays_pin_every_deployment(self):
         for overlay in OVERLAYS:
             with self.subTest(overlay=overlay):
-                self.assertEqual(problems(render_dir(ROOT / overlay), UNDECIDED.get(overlay, set())), [])
+                self.assertEqual(problems(render_dir(ROOT / overlay), EXTRA.get(overlay)), [])
 
     def test_missing_or_wrong_selector_is_found(self):
         def deployment(name, role=None):
@@ -74,6 +79,18 @@ class RolePlacementTest(unittest.TestCase):
             "pg-stub: 역할이 정해지지 않은 Deployment",
             "mysql: Deployment 가 렌더에 없다",
         ])
+
+    def test_monitoring_role_needs_toleration(self):
+        stub = {"kind": "Deployment", "metadata": {"name": "pg-stub"},
+                "spec": {"template": {"spec": {"nodeSelector": {ROLE: "monitoring"}}}}}
+        others = [{"kind": "Deployment", "metadata": {"name": name},
+                   "spec": {"template": {"spec": {"nodeSelector": {ROLE: role}}}}} for name, role in EXPECTED.items()]
+        extra = {"pg-stub": "monitoring"}
+        self.assertEqual(problems(yaml.safe_dump_all(others + [stub]), extra),
+                         ["pg-stub: monitoring 노드의 taint 를 견디는 toleration 이 없다"])
+        stub["spec"]["template"]["spec"]["tolerations"] = [
+            {"key": ROLE, "operator": "Equal", "value": "monitoring", "effect": "NoSchedule"}]
+        self.assertEqual(problems(yaml.safe_dump_all(others + [stub]), extra), [])
 
 
 if __name__ == "__main__":
