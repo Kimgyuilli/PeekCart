@@ -13,7 +13,7 @@
 #
 # 순서: 디스크 여유 → 가드(부하 전) → stub 기록 비우기 → k6(+ Pod 삭제, + group lag 표본) → 배수
 #       → 수집(stub 기록, DB, 재고 불변식, Prometheus, 메타) → d129-verify.py → 초기화 → 디스크 기록.
-# exit: 0 통과 · 3 배수 제한 초과(판정은 했다) · 4 초기화 실패 · 5 디스크 여유 부족 · 6 가드 실패(부하 전)
+# exit: 0 통과 · 3 배수 제한 초과(판정은 했다) · 4 초기화 실패 · 5 디스크 여유 부족 · 6 가드 실패(부하 전, lag 도구 Pod 미준비 포함)
 #       · 7 불변식 위반 · 8 무효 · 9 대조 입력 오류. 4 > 9 > 8 > 7 > 3 순으로 고른다.
 # k6 의 rc 는 exit 에 넣지 않는다. 부하 판정은 k6 로그 첫 줄("부하 판정:")과 times.tsv 에 남는다.
 set -uo pipefail
@@ -65,10 +65,14 @@ lag_total() {
 
 # 파티션별 lag 행: group topic partition current log_end lag (D-128 P2). CURRENT 가 '-' 면 아직 커밋이 없어 LOG-END 전체가 밀린
 # 양이다. 명령이 실패하거나 파티션 줄이 0개면 아무 줄도 내지 않는다 — 부르는 쪽이 0 이 아니라 모름('?')으로 읽는다.
+# 조회는 브로커 컨테이너가 아니라 측정 격리 노드의 도구 Pod 에서 한다(loadtest/k8s/kafka-lag-probe.yml, d078-s3-run.sh 와 같다).
+# 브로커 안에서 돌리면 표본마다 뜨는 JVM 이 브로커의 CPU 한도를 나눠 써서 표본 간격이 13~25초로 늘고 브로커도 스로틀된다
+# (D-128 2026-12-15 세션 w1).
+LAG_PROBE=pod/kafka-lag-probe
 lag_rows() {
     local out
-    out="$(limited kubectl -n "$NS" exec deploy/kafka -- /opt/kafka/bin/kafka-consumer-groups.sh \
-        --bootstrap-server localhost:29092 --describe --all-groups 2>/dev/null)" || return 0
+    out="$(limited kubectl -n "$NS" exec "$LAG_PROBE" -- /opt/kafka/bin/kafka-consumer-groups.sh \
+        --bootstrap-server kafka:29092 --describe --all-groups 2>/dev/null)" || return 0
     echo "$out" | awk 'BEGIN {OFS = "\t"} $3 ~ /^[0-9]+$/ && $5 ~ /^[0-9]+$/ {print $1, $2, $3, $4, $5, ($4 == "-" ? $5 : $5 - $4)}'
 }
 
@@ -127,6 +131,10 @@ if [ -n "${EXPECT_IMAGE:-}" ]; then
     case "$image_id" in *"$EXPECT_IMAGE"*) ;; *) guard_fail "payment imageID '$image_id' 에 '$EXPECT_IMAGE' 가 없다" ;; esac
 fi
 stub_restarts_before="$(pod_field pg-stub restartCount)"
+# lag 표본용 도구 Pod. 이미 있으면 그대로 쓴다. 준비되지 않으면 lag 이 모름으로만 남아 배수가 끝나지 않는다.
+limited kubectl -n "$NS" apply -f loadtest/k8s/kafka-lag-probe.yml >/dev/null 2>&1 \
+    && limited kubectl -n "$NS" wait --for=condition=Ready "$LAG_PROBE" --timeout=180s >/dev/null 2>&1 \
+    || guard_fail "lag 표본용 도구 Pod(${LAG_PROBE})가 준비되지 않았다"
 [ "$(stub_py "$STUB_DELETE")" = "cleared" ] || guard_fail "pg-stub 기록을 비우지 못했다"
 echo "guard ok: TOSS_BASE_URL=$effective image=$image_id stub_restarts=$stub_restarts_before" > "$P-guard.txt"
 
