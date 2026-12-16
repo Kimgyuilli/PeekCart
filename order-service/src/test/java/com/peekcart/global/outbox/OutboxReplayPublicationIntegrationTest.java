@@ -1,5 +1,6 @@
 package com.peekcart.global.outbox;
 
+import com.peekcart.support.FixtureJdbc;
 import com.peekcart.global.deadletter.DeadLetterPublicationReconciler;
 import com.peekcart.global.deadletter.DeadLetterRecordJpaRepository;
 import com.peekcart.global.deadletter.DeadLetterRecord;
@@ -71,7 +72,14 @@ class OutboxReplayPublicationIntegrationTest extends AbstractIntegrationTest {
     @Autowired DeadLetterPublicationReconciler reconciler;
     @Autowired DeadLetterRecordJpaRepository ledgerRepository;
     @Autowired DeadLetterRecorder recorder;
-    @Autowired JdbcTemplate jdbcTemplate;
+    /** fixture 쓰기는 커밋한다. 풀이 autocommit 을 꺼서 트랜잭션 밖 쓰기는 반납 때 롤백된다(D-128 PR-B3). */
+    JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    void fixtureJdbc(javax.sql.DataSource dataSource,
+                     org.springframework.transaction.support.TransactionTemplate transactions) {
+        jdbcTemplate = FixtureJdbc.committing(dataSource, transactions);
+    }
 
     private static final String GROUP = "order-svc-payment-completed-group";
     private static final String ORIGIN_TOPIC = "payment.completed";

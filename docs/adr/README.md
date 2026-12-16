@@ -71,9 +71,9 @@
 | [0045](./0045-outbox-polling-throughput-defaults.md) | outbox poller 발행 처리율 기본값 (주기 500ms, 배치 500, 락 최소 보존 설정화) | Partially Superseded | Phase 5 | 04, 06 |
 | [0046](./0046-product-read-cache-coalescing-and-stale-serving.md) | 상품 조회 캐시의 로딩 묶기·재고 만료 전 갱신·장애 시 마지막 값 응답 (DB 진입 상한 1 유지) | Accepted | Phase 5 | 04 |
 | [0047](./0047-phase5-closure-and-phase6-operation.md) | Phase 5 마감과 Phase 6 운영 방식 (수요형 유지, 열린 행 이월, 2026-10-25 범위 결정) | Accepted | Phase 6 | 07 |
-| [0048](./0048-inventory-pessimistic-lock-promotion-gate.md) | 재고 비관적 락 승격 게이트의 허용 범위 (contend DLQ/주문 중앙값 0.15%) | Superseded | Phase 6 | 04 |
+| [0048](./0048-inventory-pessimistic-lock-promotion-gate.md) | 재고 비관적 락 승격 게이트의 허용 범위 (contend DLQ/주문 중앙값 0.15%) | Superseded | Phase 6 | — |
 | [0049](./0049-outbox-cycle-batched-publish-record.md) | outbox 발행 상태를 사이클 끝에 한 문장으로 기록한다 | Accepted | Phase 6 | 04 |
-| [0050](./0050-approval-dispatch-concurrency.md) | 결제 승인 dispatch 를 행 claim 으로 조정하는 작업 큐로 바꾼다 | Accepted | Phase 6 | 04 |
-| [0051](./0051-inventory-conditional-update.md) | 재고 차감 · 반환을 조건부 원자 UPDATE 로 한다 | Accepted | Phase 6 | — |
-| [0052](./0052-order-created-partitions-and-consumer-concurrency.md) | order.created 를 6파티션으로 늘리고 사가 소비 동시성을 파티션 수에 맞춘다 | Accepted | Phase 6 | — |
+| [0050](./0050-approval-dispatch-concurrency.md) | 결제 승인 dispatch 를 행 claim 으로 조정하는 작업 큐로 바꾼다 | Accepted | Phase 6 | 04, 05 |
+| [0051](./0051-inventory-conditional-update.md) | 재고 차감 · 반환을 조건부 원자 UPDATE 로 한다 | Accepted | Phase 6 | 01, 03, 04, 07 |
+| [0052](./0052-order-created-partitions-and-consumer-concurrency.md) | order.created 를 6파티션으로 늘리고 사가 소비 동시성을 파티션 수에 맞춘다 | Accepted | Phase 6 | 06 |
 <!-- INDEX:END -->

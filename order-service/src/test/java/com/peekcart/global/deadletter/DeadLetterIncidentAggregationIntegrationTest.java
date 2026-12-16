@@ -1,5 +1,6 @@
 package com.peekcart.global.deadletter;
 
+import com.peekcart.support.FixtureJdbc;
 import com.peekcart.global.kafka.DlqOrigin;
 import com.peekcart.global.kafka.DlqOriginKind;
 import com.peekcart.support.AbstractIntegrationTest;
@@ -53,7 +54,14 @@ class DeadLetterIncidentAggregationIntegrationTest extends AbstractIntegrationTe
     @Autowired DeadLetterEndpoint endpoint;
     @Autowired DeadLetterMaintenanceScheduler scheduler;
     @Autowired MeterRegistry meterRegistry;
-    @Autowired JdbcTemplate jdbcTemplate;
+    /** fixture 쓰기는 커밋한다. 풀이 autocommit 을 꺼서 트랜잭션 밖 쓰기는 반납 때 롤백된다(D-128 PR-B3). */
+    JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    void fixtureJdbc(javax.sql.DataSource dataSource,
+                     org.springframework.transaction.support.TransactionTemplate transactions) {
+        jdbcTemplate = FixtureJdbc.committing(dataSource, transactions);
+    }
     @Autowired TransactionTemplate transactionTemplate;
 
     private static final String GROUP = "order-svc-payment-completed-group";

@@ -1,5 +1,6 @@
 package com.peekcart.global.outbox;
 
+import com.peekcart.support.FixtureJdbc;
 import com.peekcart.support.AbstractIntegrationTest;
 import com.peekcart.support.IntegrationTestConfig;
 import com.peekcart.support.SharedContainers;
@@ -60,7 +61,14 @@ class OutboxAtLeastOnceIntegrationTest extends AbstractIntegrationTest {
     @MockitoSpyBean OutboxEventRepository outboxEventRepository;
     @Autowired OutboxPollingService pollingService;
     @Autowired OutboxEventJpaRepository outboxEventJpaRepository;
-    @Autowired JdbcTemplate jdbcTemplate;
+    /** fixture 쓰기는 커밋한다. 풀이 autocommit 을 꺼서 트랜잭션 밖 쓰기는 반납 때 롤백된다(D-128 PR-B3). */
+    JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    void fixtureJdbc(javax.sql.DataSource dataSource,
+                     org.springframework.transaction.support.TransactionTemplate transactions) {
+        jdbcTemplate = FixtureJdbc.committing(dataSource, transactions);
+    }
 
     private static final String TOPIC = "order.created";
 

@@ -516,3 +516,19 @@ P4 결과에 §4.4 P5 표를 적용하고, 표가 멈추라는 곳을 사용자�
 
 미충족과 범위 밖:
 - 같은 상품 상한과 DB 비용은 P6 에서 잰다(ADR-0051 D7). `d128-judge.py` 의 "재시도 몫" 이름은 PR-D 에서 고친다.
+
+## 2026-12-17 — order 커넥션 풀 autocommit 끄기와 트랜잭션 밖 쓰기 가드 (D-128 PR-B3)
+
+[PR292](https://github.com/Kimgyuilli/PeekCart/pull/292) · 계획 `D-128` §5.6 · ADR-0052(Update Log).
+
+- order-service 풀의 autocommit 을 끄고 `provider_disables_autocommit` 을 명시했다. 소비 트랜잭션 20회의 `SET autocommit` 이 40건에서
+  0건이 됐고, Hibernate 는 첫 문장에서 커넥션을 잡는다.
+- 전제 정정: "ShedLock · outbox poller · 정리 스케줄러 · 타임아웃 스케줄러의 트랜잭션 밖 쓰기" 는 없었다. ShedLock 6.3.1 은 자체
+  `REQUIRES_NEW`, 나머지는 `@Transactional` 안이다. order 시험 448건 계측에서 autocommit 모드 운영 쓰기 0건. 트랜잭션 밖에서 쓰던 것은
+  시험 fixture 8개 파일이었고 `FixtureJdbc`(호출마다 트랜잭션)로 바꿨다. 사용자에게 보고한 뒤 진행했다.
+- `TransactionlessWriteGuard` 가 order 시험에서 커밋 없이 반납된 쓰기를 실패시킨다. 판정은 반납 시점이다(커밋 주체가 Spring · JPA 리소스
+  로컬 · Flyway 로 여럿).
+- ADR 인덱스 "관련 Layer 1 문서" 열이 실제 인용과 달라(0048 · 0050 · 0051 · 0052) 고쳤고, `consistency-hints.sh` 항목 4 로 자동 판정한다.
+
+미충족과 범위 밖:
+- order `stock.reservation.result` 비용 축소 효과는 P6 에서 잰다. 남은 순서는 D-132 · PR-B4 · PR-D · P6 이다.

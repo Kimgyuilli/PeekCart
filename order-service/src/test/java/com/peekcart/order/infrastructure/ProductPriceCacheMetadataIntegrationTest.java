@@ -1,5 +1,6 @@
 package com.peekcart.order.infrastructure;
 
+import com.peekcart.support.FixtureJdbc;
 import com.peekcart.order.application.CartCommandService;
 import com.peekcart.order.application.CartQueryService;
 import com.peekcart.order.application.dto.AddCartItemCommand;
@@ -31,7 +32,14 @@ class ProductPriceCacheMetadataIntegrationTest extends AbstractIntegrationTest {
     @Autowired org.springframework.transaction.support.TransactionTemplate transactions;
     @Autowired CartCommandService cartCommand;
     @Autowired CartQueryService cartQuery;
-    @Autowired JdbcTemplate jdbc;
+    /** fixture 쓰기는 커밋한다. 풀이 autocommit 을 꺼서 트랜잭션 밖 쓰기는 반납 때 롤백된다(D-128 PR-B3). */
+    JdbcTemplate jdbc;
+
+    @Autowired
+    void fixtureJdbc(javax.sql.DataSource dataSource,
+                     org.springframework.transaction.support.TransactionTemplate transactions) {
+        jdbc = FixtureJdbc.committing(dataSource, transactions);
+    }
 
     @BeforeEach
     void clean() {
