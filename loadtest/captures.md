@@ -44,7 +44,8 @@
 | D JVM | PeekCart — API & JVM | JVM Heap Memory, JVM GC Pause | S2 측정 런 1개, 경합 런 1개 (`d078-jvm`) |
 | E HPA | PeekCart — Pod Resources & HPA | HPA Current Replicas, Pod CPU Usage | S4 주문 부하 시작 1분 전부터 안정화까지 (`d078-hpa`) |
 | D-128 소비 속도 (`d128`) | PeekCart — Kafka Consumer Lag | Consumer Commit Latency (avg / max) | 경합 런 시작부터 backlog 0 복귀까지 |
-| D-128 소비 속도 (`d128`) | PeekCart — Saga & Messaging | 노드 CPU 사용률, MySQL CPU 사용 / 한도, CPU 스로틀 | 같은 구간 |
+| D-128 소비 속도 (`d128`) | PeekCart — Saga & Messaging | 노드 CPU 사용률, MySQL CPU 사용 / 한도, CPU 스로틀, HikariCP 대기 커넥션 | 같은 구간 |
+| D-128 소비 속도 (`d128`) | PeekCart — Pod Resources & HPA | Pod Memory Usage | 같은 구간 |
 
 ③ `product` 캐시와 ⑧ base 적용은 그래프가 아니라 counter 차분과 `kubectl get` 출력으로 남긴다.
 A 사가 왕복 지연과 B outbox 발행 대기는 그래프가 아니라 DB 원자료다. 경합 런이 배수된 뒤, 초기화 SQL 전에
