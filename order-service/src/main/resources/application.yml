@@ -17,10 +17,22 @@ spring:
     name: order-service
   profiles:
     active: local
+  # autocommit 을 끄고 커밋은 트랜잭션이 맡는다 (D-128, see ADR-0052). 동작 규약이라 base 소유(ADR-0007).
+  #
+  # 풀 기본값(autocommit=true)이면 트랜잭션마다 시작과 끝에 SET autocommit 이 한 번씩 나간다(D-128 P4 실측).
+  # 끈 풀에서는 트랜잭션 밖 쓰기가 반납 때 롤백되므로 DB 쓰기는 트랜잭션 안에서만 한다. 시험은
+  # TransactionlessWriteGuard 가 커밋 없이 반납된 쓰기를 실패시킨다.
+  # provider_disables_autocommit 은 Hibernate 에게 풀이 이미 autocommit 을 껐다고 알린다. false 면 트랜잭션 시작 때 커넥션을
+  # 먼저 잡고 SET autocommit 을 보낸다. Spring Boot 도 Hikari 설정을 보고 같은 값을 넣지만 그 감지에 기대지 않도록 적어 둔다.
+  datasource:
+    hikari:
+      auto-commit: false
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+    properties:
+      hibernate.connection.provider_disables_autocommit: true
   flyway:
     # DB-per-service: 자기 스키마(peekcart_order)에 자기 모듈 마이그레이션만 적용.
     # 각 서비스가 자기 DB 를 독립 마이그레이션한다(cold-start ordering 의존 없음).
