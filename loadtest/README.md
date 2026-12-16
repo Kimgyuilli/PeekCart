@@ -195,7 +195,7 @@ SESSION_DIR=loadtest/reports/<날짜> CONFIG=c0 RUN=r1 MODE=contend GW_IP=<gatew
 `d078-s3-run.sh` 는 디스크 여유 확인, product·order Pod 원값(전), k6(loadgen), 배수(outbox PENDING 0 그리고 전 group lag 0), 원값(후)과 차분, 지연 원자료 TSV, 건수·정합성, 초기화, 디스크 기록, annotate 순서로 돈다. 기본값은 USERS 450, RPS 170, DUR 60s 이고 `DRY_RUN=1` 이면 산출 경로와 k6 명령만 찍는다. MySQL·Kafka 호출은 1회 `CALL_TIMEOUT`(기본 300초)에서 끊고, lag 조회가 비거나 실패하면 0 이 아니라 모름으로 보고 계속 기다린다. exit 3 은 배수가 `DRAIN_LIMIT`(기본 900초)를 넘은 것, exit 4 는 초기화 실패나 시간 초과다. exit 4 면 다음 run 전에 DB 상태를 확인한다. exit 5 는 MySQL·Kafka 데이터 볼륨 여유가 `MIN_FREE_MIB`(기본 1024)보다 적거나 읽지 못한 것이고, 부하를 걸기 전에 멈춘다. 두 볼륨의 사용·여유는 run 전과 초기화 뒤에 `<run>-disk.tsv` 로 남아 run 당 증가량을 잴 수 있다(D-114). exit 6 은 lag 표본용 도구 Pod(`loadtest/k8s/kafka-lag-probe.yml`, 측정 격리 노드)가 준비되지 않은 것이고, exit 7 은 Pod 의 역할 선택자와 노드 라벨이 다른 것이다(`k8s/components/role-placement`). 둘 다 부하를 걸기 전에 멈춘다. lag 은 브로커 컨테이너가 아니라 그 도구 Pod 에서 5초 고정 주기로 잰다. 브로커 안에서 재면 표본마다 뜨는 JVM 이 브로커 CPU 한도를 나눠 써서 표본 간격이 13~25초로 늘었다(2026-12-15 세션).
 
 소비 속도 원자료(D-128)도 같은 run 에서 남는다. 리스너 타이머 차분(`<run>-listener.tsv`), k6 와 배수 동안 5초 간격 파티션별 lag 과
-할당 consumer IP(`<run>-lag-partitions.tsv`), product·order·payment·mysql·kafka Pod 의 cgroup CPU 와 PSI(`<run>-cpu.tsv`),
+할당 consumer IP(`<run>-lag-partitions.tsv`), product·order·payment·mysql·kafka Pod 의 cgroup CPU 와 PSI(`<run>-cpu.tsv`, run 앞뒤와 부하 구간 시작·끝, D-132),
 MySQL 계정(Pod IP)별 문장 수·서버·잠금 시간과 redo·binlog sync(`<run>-ps.tsv`), run 전과 부하 중 Pod 에서 MySQL·Kafka
 Service 까지 TCP 연결 시간(`<run>-rtt.tsv`)이다. 판정은 `d128-judge.py <run 접두사>...` 가 하고(`docs/plans/D-128.md` §4),
 run 구간 시계열은 `d078-s3-export.sh` 에 `D128=1` 을 주면 커밋 지연·노드·MySQL CPU 를 함께 내보낸다. export 의 종료 코드는 실패 수다.

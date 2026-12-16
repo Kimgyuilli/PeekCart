@@ -381,6 +381,22 @@ class S3RunTest(unittest.TestCase):
         self.assertEqual([(row[0], row[3], row[10]) for row in cpu[1:] if row[2] in ("mysql", "kafka")],
                          [("before", "mysql-1", "?"), ("before", "kafka-1", "?"), ("after", "mysql-1", "?"), ("after", "kafka-1", "?")])
 
+    def test_cpu_is_sampled_at_load_start_and_end(self):
+        # D-132 P4: 부하 구간의 CPU 압력을 내려면 run 앞뒤 말고 J4 와 같은 두 시점에도 떠야 한다.
+        rc, output = self.s3(J4_DELAY="1", STUB_K6_SECONDS="3")
+        self.assertEqual(rc, 0, output)
+        cpu = [line.split("\t") for line in (self.h.out / "s3/c0/c1-cpu.tsv").read_text().splitlines()]
+        stages = [row[0] for row in cpu[1:] if row[2] == "order-service"]
+        self.assertEqual(stages, ["before", "load_start", "load_end", "after"])
+        epochs = {row[0]: int(row[1]) for row in cpu[1:] if row[2] == "order-service"}
+        self.assertLess(epochs["load_start"], epochs["load_end"])
+
+    def test_k6_ending_inside_setup_skips_load_cpu(self):
+        rc, output = self.s3(J4_DELAY="30", STUB_K6_SECONDS="0")
+        self.assertEqual(rc, 0, output)
+        cpu = [line.split("\t") for line in (self.h.out / "s3/c0/c1-cpu.tsv").read_text().splitlines()]
+        self.assertEqual([row[0] for row in cpu[1:] if row[2] == "order-service"], ["before", "after"])
+
     def test_summary_tokens_are_stripped_on_retrieval(self):
         # k6 setup 이 VU 에 넘긴 JWT 가 요약에 실린다. 커밋 전 손 절차로 두었더니 D-124 기록에서 빠졌다(2026-12-08 pruned.tsv).
         self.h.put("k6.json", json.dumps({"setup_data": {"startedAt": "2026-12-15T16:02:48Z",

@@ -22,6 +22,11 @@ public class CartRepositoryImpl implements CartRepository {
     }
 
     @Override
+    public Cart saveAndFlush(Cart cart) {
+        return cartJpaRepository.saveAndFlush(cart);
+    }
+
+    @Override
     public Optional<Cart> findByUserId(Long userId) {
         return cartJpaRepository.findByUserId(userId);
     }
