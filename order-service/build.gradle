@@ -72,7 +72,7 @@ dependencies {
 }
 
 tasks.named('test') {
-    useJUnitPlatform()
+    useJUnitPlatform { excludeTags 'cost-probe' }
     finalizedBy jacocoTestReport
 }
 
@@ -125,4 +125,18 @@ tasks.named('test') {
         logger.lifecycle("[D-032] test class order seed = ${seed} " +
                 "(재현: ./gradlew :order-service:test -PtestSeed=${seed})")
     }
+}
+
+// 측정용 probe(D-132)는 정규 test 목록에 넣지 않고 이 태스크로만 돈다(product · payment 의 costProbeTest 와 같은 이유, D-130).
+//   ./gradlew :order-service:costProbeTest -i | grep D132-PROBE
+tasks.register('costProbeTest', Test) {
+    dependsOn testClasses
+    description = '동기 경로 커넥션 점유 측정 probe (D-132, 판정에 쓰지 않는다)'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'cost-probe' }
+    systemProperty 'app.scheduling.enabled', 'false'
+    systemProperty 'app.kafka.listener.enabled', 'false'
+    outputs.upToDateWhen { false }
 }
