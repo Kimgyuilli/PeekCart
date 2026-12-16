@@ -56,8 +56,14 @@ import java.util.List;
 @TestConfiguration(proxyBeanMethods = false)
 public class SharedContainers {
 
+    /**
+     * 연결 상한을 올린다(D-128 §5.7). 서비스 풀은 고정 크기(최대 33)라 캐시된 Spring context 마다 풀만큼 연결이 열린다.
+     * 기본 151 이면 context 다섯 개째부터 Flyway 가 "Too many connections" 로 부팅하지 못한다. 1,200 은 context 캐시
+     * 최대(32) × 가장 큰 풀(33) = 1,056 을 담는다. 기동 메모리는 151 과 같았다(유휴 RSS 386MiB, 로컬 실측).
+     */
     public static final MySQLContainer<?> MYSQL =
-            new MySQLContainer<>("mysql:8.0.46").withDatabaseName("peekcart_test");
+            new MySQLContainer<>("mysql:8.0.46").withDatabaseName("peekcart_test")
+                    .withCommand("--max-connections=1200");
 
     public static final GenericContainer<?> REDIS =
             new GenericContainer<>("redis:7").withExposedPorts(6379);
