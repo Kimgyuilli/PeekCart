@@ -48,8 +48,16 @@ mkdir -p "$OUT"
 
 limited() { perl -e 'alarm shift; exec @ARGV' "$CALL_TIMEOUT" "$@"; }
 ssh_lg() { gcloud compute ssh "$LOADGEN" --zone "$ZONE" --tunnel-through-iap --quiet --command "$1"; }
-# 머리줄 있는 batch 출력(TSV 덤프)과 머리줄 없는 값 하나(-N)를 나눠 쓴다.
-q_tsv() { local db="$1"; shift; limited kubectl -n "$NS" exec -i deploy/mysql -- mysql -B -u"$db" -p"$db" "$db" -e "$*" 2>/dev/null; }
+# TSV 덤프(q_tsv, 머리줄은 인자)와 값 하나(q)를 나눠 쓴다. 둘 다 mysql 에서는 -N 으로 행만 받는다.
+# 머리줄은 열 이름 인자로 직접 쓴다. mysql -B 는 결과가 0행이면 머리줄도 내지 않아, 빈 표(환불 없는 run)가 열 없는 파일이 되고
+# 대조가 입력 오류로 멈췄다(2026-12-18 세션 P8). 질의가 실패하면 머리줄도 쓰지 않는다 — 실패가 0행으로 읽히지 않게 대조의 입력
+# 오류(exit 9)로 남긴다.
+q_tsv() {
+    local db="$1" header="$2" rows; shift 2
+    rows=$(limited kubectl -n "$NS" exec -i deploy/mysql -- mysql -N -B -u"$db" -p"$db" "$db" -e "$*" 2>/dev/null) || return 1
+    printf '%b\n' "$header"
+    if [ -n "$rows" ]; then printf '%s\n' "$rows"; fi
+}
 q() { local db="$1"; shift; limited kubectl -n "$NS" exec -i deploy/mysql -- mysql -N -B -u"$db" -p"$db" "$db" -e "$*" 2>/dev/null; }
 sql_file() { local db="$1" f="$2"; limited kubectl -n "$NS" exec -i deploy/mysql -- mysql -u"$db" -p"$db" "$db" < "$f" 2>/dev/null; }
 # stub 이미지에는 python 이 있다. 기록 조회 · 삭제는 Pod 안에서 localhost 로 한다(stub 은 클러스터 밖에 노출하지 않는다).
@@ -184,12 +192,12 @@ printf 't0\tt1\tt_zero\tt_full\tk6_exit\taborted\n%s\t%s\t%s\t%s\t%s\t%s\n' "$t0
 
 # --- 수집 -------------------------------------------------------------------------------------------------
 stub_py "$STUB_GET" > "$P-ledger.json"
-q_tsv peekcart_order "SELECT id AS order_id, status FROM orders" > "$P-orders.tsv"
-q_tsv peekcart_order "SELECT order_id, reason, status FROM order_compensations" > "$P-compensations.tsv"
-q_tsv peekcart_payment "SELECT order_id, status FROM payments" > "$P-payments.tsv"
-q_tsv peekcart_payment "SELECT order_id, payment_key, status, generation, failure_code, requested_at, resolved_at FROM payment_approvals" > "$P-approvals.tsv"
-q_tsv peekcart_payment "SELECT order_id, status FROM payment_refunds" > "$P-refunds.tsv"
-q_tsv peekcart_product "SELECT order_id, status FROM stock_reservations" > "$P-reservations.tsv"
+q_tsv peekcart_order "order_id\tstatus" "SELECT id AS order_id, status FROM orders" > "$P-orders.tsv"
+q_tsv peekcart_order "order_id\treason\tstatus" "SELECT order_id, reason, status FROM order_compensations" > "$P-compensations.tsv"
+q_tsv peekcart_payment "order_id\tstatus" "SELECT order_id, status FROM payments" > "$P-payments.tsv"
+q_tsv peekcart_payment "order_id\tpayment_key\tstatus\tgeneration\tfailure_code\trequested_at\tresolved_at" "SELECT order_id, payment_key, status, generation, failure_code, requested_at, resolved_at FROM payment_approvals" > "$P-approvals.tsv"
+q_tsv peekcart_payment "order_id\tstatus" "SELECT order_id, status FROM payment_refunds" > "$P-refunds.tsv"
+q_tsv peekcart_product "order_id\tstatus" "SELECT order_id, status FROM stock_reservations" > "$P-reservations.tsv"
 sql_file peekcart_product loadtest/sql/d002bc-verify.sql > "$P-stock-verify.txt"
 kubectl -n "$NS" get pods -o wide > "$P-pods.txt" 2>&1
 stub_restarts_after="$(pod_field pg-stub restartCount)"

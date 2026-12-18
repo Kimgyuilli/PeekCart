@@ -98,6 +98,15 @@ STUB = textwrap.dedent(r'''
                   f'spring_kafka_listener_seconds_sum{{name="g-0",result="success"}} {0.2 * n}')
         elif "mysql" in args:
             sql = args[-1] if "-e" in args else sys.stdin.read()
+
+            if os.environ.get("STUB_MYSQL_FAIL") and os.environ["STUB_MYSQL_FAIL"] in sql:
+                sys.exit(1)
+
+            def table(text):
+                # 실제 mysql 처럼: -N 이면 머리줄 없이 행만, 아니면 행이 있을 때만 머리줄과 행. 빈 표는 아무것도 내지 않는다.
+                header, *rows = text.splitlines()
+                if rows:
+                    print("\n".join(rows if "-N" in args else [header] + rows))
             if "status IN ('WAITING_STOCK'" in sql:
                 print(os.environ.get("STUB_OPEN", "0"))
             elif "status='PENDING'" in sql:
@@ -107,17 +116,17 @@ STUB = textwrap.dedent(r'''
             elif "DELETE FROM" in sql:
                 log("reset " + sql.split("DELETE FROM", 1)[1].split(";")[0].strip())
             elif "FROM payment_approvals" in sql:
-                print(read("approvals.tsv"), end="")
+                table(read("approvals.tsv"))
             elif "FROM order_compensations" in sql:
-                print("order_id\treason\tstatus")
+                table("order_id\treason\tstatus")
             elif "FROM orders" in sql:
-                print(read("orders.tsv"), end="")
+                table(read("orders.tsv"))
             elif "FROM payments" in sql:
-                print(read("payments.tsv"), end="")
+                table(read("payments.tsv"))
             elif "FROM payment_refunds" in sql:
-                print("order_id\tstatus")
+                table("order_id\tstatus")
             elif "FROM stock_reservations" in sql:
-                print(read("reservations.tsv"), end="")
+                table(read("reservations.tsv"))
         sys.exit(0)
     sys.exit(0)
 ''')
@@ -202,6 +211,20 @@ class RunnerTest(unittest.TestCase):
         summary = json.loads(self.h.produced(".json").read_text())
         self.assertEqual(summary["setup_data"], {"startedAt": "2026-12-15T10:00:00Z", "tokens_removed": 2})
         self.assertEqual(summary["metrics"], {"iterations": {"count": 2}})
+
+    def test_empty_tables_are_dumped_with_header(self):
+        # 환불 · 보상이 없는 run 에서 실제 mysql 은 머리줄도 내지 않는다(2026-12-18 세션 P8, exit 9). 덤프는 머리줄을 직접 쓴다.
+        code, out = self.h.run()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.h.produced("-refunds.tsv").read_text(), "order_id\tstatus\n")
+        self.assertEqual(self.h.produced("-compensations.tsv").read_text(), "order_id\treason\tstatus\n")
+        self.assertEqual(self.h.produced("-orders.tsv").read_text(), FIXTURE["orders.tsv"])
+
+    def test_failed_dump_is_input_error_not_empty_table(self):
+        # 질의 실패가 "0행" 으로 읽히면 위반을 놓친다. 머리줄 없이 남겨 대조 입력 오류(exit 9)로 멈춘다.
+        code, out = self.h.run(STUB_MYSQL_FAIL="SELECT order_id, status FROM payment_refunds")
+        self.assertEqual(code, 9, out)
+        self.assertEqual(self.h.produced("-refunds.tsv").read_text(), "")
 
     def test_pod_kill_is_issued_when_requested(self):
         code, out = self.h.run(POD_KILL_AT="0")
