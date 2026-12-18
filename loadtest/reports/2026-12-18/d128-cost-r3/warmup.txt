@@ -1,0 +1,10 @@
+first_user	524220
+load_start	1797602422.183846
+load_end	1797602433.9230852
+saga_done	1797602443.640915
+orders	500
+reserved	500
+payments	500
+order_results	500
+payment_ready	500
+outbox_pending	0
