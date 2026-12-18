@@ -1,0 +1,29 @@
+## 2026-12-18T11:14:35Z Pod 배치 · 재시작
+gateway-69fbbb5656-2zznt sync gke-peekcart-d078-sync-pool-89f2191d-lrgh 0 <none>
+gateway-69fbbb5656-lwd7l sync gke-peekcart-d078-sync-pool-89f2191d-lrgh 0 <none>
+kafka-5cdc796bd8-9szgz data gke-peekcart-d078-default-pool-9c38e71a-j5vn 0 <none>
+mysql-84c578b767-rdgjc data gke-peekcart-d078-default-pool-9c38e71a-j5vn 0 <none>
+order-service-5bcbd48646-nbd4n sync gke-peekcart-d078-sync-pool-89f2191d-lrgh 1 Error
+payment-service-756d9f64cb-6nhwq consumer gke-peekcart-d078-consumer-pool-ac04f68f-xkl4 0 <none>
+pg-stub-57c6c9cd56-8g2gf monitoring gke-peekcart-d078-monitoring-pool-5aa5e1a8-hqbb 0 <none>
+product-service-7c84f564b4-944m5 consumer gke-peekcart-d078-consumer-pool-ac04f68f-xkl4 0 <none>
+product-service-7c84f564b4-llf75 consumer gke-peekcart-d078-consumer-pool-ac04f68f-xkl4 0 <none>
+product-service-7c84f564b4-m5l4j consumer gke-peekcart-d078-consumer-pool-ac04f68f-xkl4 0 <none>
+redis-5df4c685cb-xk8p9 data gke-peekcart-d078-default-pool-9c38e71a-j5vn 0 <none>
+user-service-7d45674f48-7gbmc sync gke-peekcart-d078-sync-pool-89f2191d-lrgh 1 Error
+## 재시작 원인
+-- order-service-5bcbd48646-nbd4n: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnec
+-- user-service-7d45674f48-7gbmc: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnec
+## startupProbe / Killing 이벤트
+payment-service-7c65f68c8b-mpscp   Stopping container payment-service
+14
+## D-114 / D-122 / performance_schema
+drwxrwsr-x   4 root    appuser  4096 Dec 18 10:58 /var/lib/kafka/data
+drwxr-sr-x 116 appuser appuser 12288 Dec 18 11:14 /var/lib/kafka/data/logs
+/dev/sdb        10218772  1684  10200704   1% /var/lib/kafka/data
+kafka-pvc 10Gi
+mysql-pvc 10Gi
+redis-pvc 1Gi
+1	300

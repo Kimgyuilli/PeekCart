@@ -1,0 +1,9 @@
+# x1 times.tsv {'t0': '1797595701', 't1': '1797595885', 't_outbox0': '1797595963', 't_full': '1797596019', 'k6_exit': '0'}
+== s1 유입 구간 1797595265~1797595333 (68s)
+  pending 최대: order-service=0.00, payment-service=0.00, product-service=0.00, user-service=0.00
+  active 최대: order-service=23.00, payment-service=9.00, product-service=3.00, user-service=0.00
+  acquire 평균ms: order-service=4.16, payment-service=0.01, product-service=0.02, user-service=nan
+== c1 유입 구간 1797595517~1797595583 (66s)
+  pending 최대: order-service=0.00, payment-service=0.00, product-service=0.00, user-service=0.00
+  active 최대: order-service=12.00, payment-service=5.00, product-service=2.00, user-service=0.00
+  acquire 평균ms: order-service=0.02, payment-service=0.01, product-service=0.02, user-service=0.01

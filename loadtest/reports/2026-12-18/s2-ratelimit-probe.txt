@@ -1,0 +1,45 @@
+$ (loadgen) k6 run -e GW=http://10.178.0.27:8080 /tmp/d002bc-ratelimit-probe.js
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: d002bc-ratelimit-probe.js
+        output: -
+     scenarios: (100.00%) 1 scenario, 20 max VUs, 45s max duration (incl. graceful stop):
+              * default: 20 looping VUs for 15s (gracefulStop: 30s)
+running (01.0s), 20/20 VUs, 1 complete and 0 interrupted iterations
+default   [   2% ] 20 VUs  00.3s/15s
+running (02.0s), 20/20 VUs, 171 complete and 0 interrupted iterations
+default   [   9% ] 20 VUs  01.3s/15s
+running (03.0s), 20/20 VUs, 423 complete and 0 interrupted iterations
+default   [  15% ] 20 VUs  02.3s/15s
+running (04.0s), 20/20 VUs, 684 complete and 0 interrupted iterations
+default   [  22% ] 20 VUs  03.3s/15s
+running (05.0s), 20/20 VUs, 1011 complete and 0 interrupted iterations
+default   [  29% ] 20 VUs  04.3s/15s
+running (06.0s), 20/20 VUs, 1336 complete and 0 interrupted iterations
+default   [  35% ] 20 VUs  05.3s/15s
+running (07.0s), 20/20 VUs, 1632 complete and 0 interrupted iterations
+default   [  42% ] 20 VUs  06.3s/15s
+running (08.0s), 20/20 VUs, 1980 complete and 0 interrupted iterations
+default   [  49% ] 20 VUs  07.3s/15s
+running (09.0s), 20/20 VUs, 2211 complete and 0 interrupted iterations
+default   [  55% ] 20 VUs  08.3s/15s
+running (10.0s), 20/20 VUs, 2558 complete and 0 interrupted iterations
+default   [  62% ] 20 VUs  09.3s/15s
+running (11.0s), 20/20 VUs, 2895 complete and 0 interrupted iterations
+default   [  69% ] 20 VUs  10.3s/15s
+running (12.0s), 20/20 VUs, 3263 complete and 0 interrupted iterations
+default   [  75% ] 20 VUs  11.3s/15s
+running (13.0s), 20/20 VUs, 3582 complete and 0 interrupted iterations
+default   [  82% ] 20 VUs  12.3s/15s
+running (14.0s), 20/20 VUs, 3944 complete and 0 interrupted iterations
+default   [  89% ] 20 VUs  13.3s/15s
+running (15.0s), 20/20 VUs, 4273 complete and 0 interrupted iterations
+default   [  95% ] 20 VUs  14.3s/15s
+=== RateLimiter 프로브 ===
+PASS — 429 3890건. 한도 배선 살아 있음. 측정 진행 가능.
+running (15.7s), 00/20 VUs, 4507 complete and 0 interrupted iterations
+default ✓ [ 100% ] 20 VUs  15s

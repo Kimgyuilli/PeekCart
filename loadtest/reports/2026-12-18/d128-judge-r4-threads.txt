@@ -1,0 +1,104 @@
+## s1 (spread) 유효
+유입 구간 1797595265~1797595333 (68초)
+R1	group	topic	partition	pod	유입/s	lag(끝)	밀린 초	판정
+R1	order-svc-stock-result-group	stock.reservation.result	0	order-service-5bcbd48646-nbd4n	44.2	1731	39.2	밀림
+R1	order-svc-stock-result-group	stock.reservation.result	1	order-service-5bcbd48646-nbd4n	43.4	1626	37.5	밀림
+R1	order-svc-stock-result-group	stock.reservation.result	2	order-service-5bcbd48646-nbd4n	44.1	1715	38.9	밀림
+R1	payment-svc-order-created-group	order.created	0	payment-service-78b8c9c58d-tkpxk	25.3	109	4.3	따라감
+R1	payment-svc-order-created-group	order.created	1	payment-service-78b8c9c58d-tkpxk	25.0	0	0.0	따라감
+R1	payment-svc-order-created-group	order.created	2	payment-service-78b8c9c58d-tkpxk	25.9	153	5.9	밀림
+R1	payment-svc-order-created-group	order.created	3	payment-service-78b8c9c58d-tkpxk	24.3	0	0.0	따라감
+R1	payment-svc-order-created-group	order.created	4	payment-service-78b8c9c58d-tkpxk	24.0	11	0.5	따라감
+R1	payment-svc-order-created-group	order.created	5	payment-service-78b8c9c58d-tkpxk	25.6	42	1.6	따라감
+R1	payment-svc-stock-result-group	stock.reservation.result	0	payment-service-78b8c9c58d-tkpxk	43.5	1152	26.5	밀림
+R1	payment-svc-stock-result-group	stock.reservation.result	1	payment-service-78b8c9c58d-tkpxk	42.6	1067	25.0	밀림
+R1	payment-svc-stock-result-group	stock.reservation.result	2	payment-service-78b8c9c58d-tkpxk	43.4	1018	23.5	밀림
+R1	product-svc-order-created-group	order.created	0	product-service-7c84f564b4-m5l4j	25.3	190	7.5	밀림
+R1	product-svc-order-created-group	order.created	1	product-service-7c84f564b4-llf75	25.0	282	11.3	밀림
+R1	product-svc-order-created-group	order.created	2	product-service-7c84f564b4-944m5	25.9	190	7.3	밀림
+R1	product-svc-order-created-group	order.created	3	product-service-7c84f564b4-944m5	24.3	194	8.0	밀림
+R1	product-svc-order-created-group	order.created	4	product-service-7c84f564b4-llf75	24.0	119	5.0	따라감
+R1	product-svc-order-created-group	order.created	5	product-service-7c84f564b4-m5l4j	25.6	328	12.8	밀림
+R2	group	유입/s	스레드	상한/s	파티션 수 스레드 상한/s	판정(RPS 170)
+R2	order-svc-stock-result-group	131.6	3	106.6	106.3	리스너 시간이 상한
+R2	payment-svc-order-created-group	150.0	6	165.4	164.2	리스너 시간이 상한
+R2	payment-svc-stock-result-group	129.5	3	114.4	113.1	리스너 시간이 상한
+R2	product-svc-order-created-group	150.0	6	151.8	150.9	리스너 시간이 상한
+R4	group	pod	node	Pod 주기	스레드	스레드 주기	리스너	리스너 밖	정지 비율	실패	DB 서버	커밋	커밋 1회	잠금	문장	왕복	네트워크	스로틀	PSI
+R4	order-svc-stock-result-group	order-service-5bcbd48646-nbd4n	gke-peekcart-d078-sync-pool-89f2191d-lrgh	9.14	3	27.42	28.14	-0.72	0.00	0	59.39	47.93	15.53	0.11	16.3	0.926	15.14	0.063	0.176
+R4	payment-svc-order-created-group	payment-service-78b8c9c58d-tkpxk (다른 리스너 섞임)	gke-peekcart-d078-consumer-pool-ac04f68f-xkl4	?	6	?	36.31	?	0.00	0	18.69	15.59	14.54	0.02	7.9	0.372	2.93	0.000	0.035
+R4	payment-svc-stock-result-group	payment-service-78b8c9c58d-tkpxk (다른 리스너 섞임)	gke-peekcart-d078-consumer-pool-ac04f68f-xkl4	8.00	3	30.05	26.23	3.82	0.00	0	18.69	15.59	14.54	0.02	7.9	0.372	2.93	0.000	0.035
+R4	product-svc-order-created-group	product-service-7c84f564b4-944m5	gke-peekcart-d078-consumer-pool-ac04f68f-xkl4	20.11	2	40.23	38.73	1.49	0.00	0	22.67	17.48	14.49	0.29	9.9	0.369	3.66	0.000	0.015
+R4	product-svc-order-created-group	product-service-7c84f564b4-llf75	gke-peekcart-d078-consumer-pool-ac04f68f-xkl4	20.72	2	?	40.31	?	0.00	0	23.20	17.51	14.48	0.32	9.9	0.465	4.62	0.000	0.014
+R4	product-svc-order-created-group	product-service-7c84f564b4-m5l4j	gke-peekcart-d078-consumer-pool-ac04f68f-xkl4	21.13	2	42.27	39.61	2.65	0.00	0	22.86	17.20	14.26	0.34	9.9	0.359	3.57	0.000	0.015
+자원	kafka	kafka-5cdc796bd8-9szgz	스로틀 0.108	PSI 0.051
+자원	mysql	mysql-84c578b767-rdgjc	스로틀 0.207	PSI 0.191
+파일 sync	binlog 17290회 평균 2.887ms	innodb_log_file 37834회 평균 2.849ms
+커밋 확인	order-svc-stock-result-group	order-service-5bcbd48646-nbd4n	sync 합 5.736ms ÷ 커밋 1회 15.529ms = 37%	신호 없음
+커밋 확인	payment-svc-order-created-group	payment-service-78b8c9c58d-tkpxk	sync 합 5.736ms ÷ 커밋 1회 14.540ms = 39%	신호 없음
+커밋 확인	payment-svc-stock-result-group	payment-service-78b8c9c58d-tkpxk	sync 합 5.736ms ÷ 커밋 1회 14.540ms = 39%	신호 없음
+커밋 확인	product-svc-order-created-group	product-service-7c84f564b4-944m5	sync 합 5.736ms ÷ 커밋 1회 14.489ms = 40%	신호 없음
+커밋 확인	product-svc-order-created-group	product-service-7c84f564b4-llf75	sync 합 5.736ms ÷ 커밋 1회 14.475ms = 40%	신호 없음
+커밋 확인	product-svc-order-created-group	product-service-7c84f564b4-m5l4j	sync 합 5.736ms ÷ 커밋 1회 14.259ms = 40%	신호 없음
+R3	order-svc-stock-result-group	차이 없음(최대/최소 1.00)
+R3	payment-svc-order-created-group	차이 없음(최대/최소 1.00)
+R3	payment-svc-stock-result-group	차이 없음(최대/최소 1.00)
+R3	product-svc-order-created-group	차이 없음(최대/최소 1.04)
+## c1 (contend) 유효
+유입 구간 1797595517~1797595583 (66초)
+R1	group	topic	partition	pod	유입/s	lag(끝)	밀린 초	판정
+R1	order-svc-stock-result-group	stock.reservation.result	0	order-service-5bcbd48646-nbd4n	19.7	5	0.3	따라감
+R1	order-svc-stock-result-group	stock.reservation.result	1	order-service-5bcbd48646-nbd4n	19.6	4	0.2	따라감
+R1	order-svc-stock-result-group	stock.reservation.result	2	order-service-5bcbd48646-nbd4n	19.6	4	0.2	따라감
+R1	payment-svc-order-created-group	order.created	0	payment-service-78b8c9c58d-tkpxk	26.4	0	0.0	따라감
+R1	payment-svc-order-created-group	order.created	1	payment-service-78b8c9c58d-tkpxk	25.9	0	0.0	따라감
+R1	payment-svc-order-created-group	order.created	2	payment-service-78b8c9c58d-tkpxk	26.2	0	0.0	따라감
+R1	payment-svc-order-created-group	order.created	3	payment-service-78b8c9c58d-tkpxk	24.4	0	0.0	따라감
+R1	payment-svc-order-created-group	order.created	4	payment-service-78b8c9c58d-tkpxk	25.9	0	0.0	따라감
+R1	payment-svc-order-created-group	order.created	5	payment-service-78b8c9c58d-tkpxk	25.8	0	0.0	따라감
+R1	payment-svc-stock-result-group	stock.reservation.result	0	payment-service-78b8c9c58d-tkpxk	19.5	0	0.0	따라감
+R1	payment-svc-stock-result-group	stock.reservation.result	1	payment-service-78b8c9c58d-tkpxk	19.4	0	0.0	따라감
+R1	payment-svc-stock-result-group	stock.reservation.result	2	payment-service-78b8c9c58d-tkpxk	19.4	0	0.0	따라감
+R1	product-svc-order-created-group	order.created	0	product-service-7c84f564b4-m5l4j	26.4	1098	41.6	밀림
+R1	product-svc-order-created-group	order.created	1	product-service-7c84f564b4-llf75	25.9	1065	41.2	밀림
+R1	product-svc-order-created-group	order.created	2	product-service-7c84f564b4-944m5	26.2	1079	41.3	밀림
+R1	product-svc-order-created-group	order.created	3	product-service-7c84f564b4-944m5	24.4	961	39.3	밀림
+R1	product-svc-order-created-group	order.created	4	product-service-7c84f564b4-llf75	25.9	1061	41.0	밀림
+R1	product-svc-order-created-group	order.created	5	product-service-7c84f564b4-m5l4j	25.8	1059	41.0	밀림
+R2	group	유입/s	스레드	상한/s	파티션 수 스레드 상한/s	판정(RPS 170)
+R2	order-svc-stock-result-group	58.9	3	155.3	156.1	리스너 시간이 상한
+R2	payment-svc-order-created-group	154.6	6	247.3	248.9	상한 아님
+R2	payment-svc-stock-result-group	58.3	3	153.4	153.6	리스너 시간이 상한
+R2	product-svc-order-created-group	154.6	6	78.0	77.9	리스너 시간이 상한
+R4	group	pod	node	Pod 주기	스레드	스레드 주기	리스너	리스너 밖	정지 비율	실패	DB 서버	커밋	커밋 1회	잠금	문장	왕복	네트워크	스로틀	PSI
+R4	order-svc-stock-result-group	order-service-5bcbd48646-nbd4n	gke-peekcart-d078-sync-pool-89f2191d-lrgh	?	3	?	19.32	?	?	0	39.32	32.43	10.41	0.07	16.4	0.537	8.82	0.000	0.074
+R4	payment-svc-order-created-group	payment-service-78b8c9c58d-tkpxk (다른 리스너 섞임)	gke-peekcart-d078-consumer-pool-ac04f68f-xkl4	?	6	?	24.27	?	?	0	13.28	10.99	10.11	0.01	7.9	0.669	5.31	0.000	0.015
+R4	payment-svc-stock-result-group	payment-service-78b8c9c58d-tkpxk (다른 리스너 섞임)	gke-peekcart-d078-consumer-pool-ac04f68f-xkl4	?	3	?	19.56	?	?	0	13.28	10.99	10.11	0.01	7.9	0.669	5.31	0.000	0.015
+R4	product-svc-order-created-group	product-service-7c84f564b4-944m5	gke-peekcart-d078-consumer-pool-ac04f68f-xkl4	38.71	2	78.14	77.32	0.82	0.00	0	67.76	9.70	7.68	54.66	10.2	0.367	3.74	0.000	0.005
+R4	product-svc-order-created-group	product-service-7c84f564b4-llf75	gke-peekcart-d078-consumer-pool-ac04f68f-xkl4	38.77	2	77.54	77.04	0.50	0.00	0	67.19	9.51	7.58	54.30	10.1	0.347	3.52	0.000	0.005
+R4	product-svc-order-created-group	product-service-7c84f564b4-m5l4j	gke-peekcart-d078-consumer-pool-ac04f68f-xkl4	38.63	2	77.51	76.53	0.98	0.00	0	66.90	9.61	7.63	53.77	10.2	0.377	3.83	0.000	0.005
+자원	kafka	kafka-5cdc796bd8-9szgz	스로틀 0.088	PSI 0.039
+자원	mysql	mysql-84c578b767-rdgjc	스로틀 0.042	PSI 0.109
+파일 sync	binlog 26448회 평균 2.348ms	innodb_log_file 59546회 평균 2.324ms
+커밋 확인	order-svc-stock-result-group	order-service-5bcbd48646-nbd4n	sync 합 4.672ms ÷ 커밋 1회 10.408ms = 45%	신호 없음
+커밋 확인	payment-svc-order-created-group	payment-service-78b8c9c58d-tkpxk	sync 합 4.672ms ÷ 커밋 1회 10.113ms = 46%	신호 없음
+커밋 확인	payment-svc-stock-result-group	payment-service-78b8c9c58d-tkpxk	sync 합 4.672ms ÷ 커밋 1회 10.113ms = 46%	신호 없음
+커밋 확인	product-svc-order-created-group	product-service-7c84f564b4-944m5	sync 합 4.672ms ÷ 커밋 1회 7.677ms = 61%	fsync 확인
+커밋 확인	product-svc-order-created-group	product-service-7c84f564b4-llf75	sync 합 4.672ms ÷ 커밋 1회 7.585ms = 62%	fsync 확인
+커밋 확인	product-svc-order-created-group	product-service-7c84f564b4-m5l4j	sync 합 4.672ms ÷ 커밋 1회 7.630ms = 61%	fsync 확인
+R3	order-svc-stock-result-group	차이 없음(최대/최소 1.00)
+R3	payment-svc-order-created-group	차이 없음(최대/최소 1.00)
+R3	payment-svc-stock-result-group	차이 없음(최대/최소 1.00)
+R3	product-svc-order-created-group	차이 없음(최대/최소 1.01)
+## 모드별 요약
+요약	contend	order-svc-stock-result-group	R1 밀림 0/1	R2 리스너 시간이 상한 1
+요약	contend	payment-svc-order-created-group	R1 밀림 0/1	R2 상한 아님 1
+요약	contend	payment-svc-stock-result-group	R1 밀림 0/1	R2 리스너 시간이 상한 1
+요약	contend	product-svc-order-created-group	R1 밀림 1/1	R2 리스너 시간이 상한 1
+R4 요약	contend	product-svc-order-created-group	Pod 주기 중앙 38.77ms	스레드 주기 중앙 77.54ms (로컬 11.68)	주 원인 잠금 대기; 부 원인 없음 (out 1% · commit 12% · lock 82% · server 2% · net 5% · rest -2%)
+요약	spread	order-svc-stock-result-group	R1 밀림 1/1	R2 리스너 시간이 상한 1
+요약	spread	payment-svc-order-created-group	R1 밀림 1/1	R2 리스너 시간이 상한 1
+요약	spread	payment-svc-stock-result-group	R1 밀림 1/1	R2 리스너 시간이 상한 1
+요약	spread	product-svc-order-created-group	R1 밀림 1/1	R2 리스너 시간이 상한 1
+R4 요약	spread	product-svc-order-created-group	Pod 주기 중앙 21.13ms	스레드 주기 중앙 42.27ms (로컬 11.68)	주 원인 커밋(fsync); 부 원인 없음 (out 8% · commit 52% · lock 1% · server 10% · net 12% · rest 17%)
+경합 몫	product-svc-order-created-group	스레드 주기 contend 77.54 - spread 42.27 = 35.27ms, contend 초과의 54%
