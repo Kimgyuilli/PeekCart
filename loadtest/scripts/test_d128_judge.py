@@ -331,6 +331,32 @@ class JudgeTest(unittest.TestCase):
         judge.report(run, out)
         self.assertIn("유입 구간 없음", out.getvalue())
 
+    def test_node_cpu_sums_load_window_per_node(self):
+        # ADR-0054: 노드 크기 결정은 노드 단위로 본다. 부하 구간 두 시점만 쓰고, 한 Pod 라도 모르면 그 노드는 '?' 다.
+        prefix = RunBuilder(self.tmp.name).build()
+        rows = [
+            "load_start\t100\tmysql\tmysql-1\tuid-m\tdb-node\t1000000\t0\t0\t0\t0",
+            "load_end\t110\tmysql\tmysql-1\tuid-m\tdb-node\t30000000\t0\t0\t0\t0",
+            "load_start\t100\torder-service\torder-1\tuid-o1\tsync-node\t0\t0\t0\t0\t0",
+            "load_end\t110\torder-service\torder-1\tuid-o1\tsync-node\t9000000\t0\t0\t0\t0",
+            "load_start\t100\tgateway\tgateway-1\tuid-g\tsync-node\t0\t0\t0\t0\t0",
+            "load_end\t110\tgateway\tgateway-1\tuid-g\tsync-node\t6000000\t0\t0\t0\t0",
+            "load_start\t100\tkafka\tkafka-1\tuid-k\tdata-node\t0\t0\t0\t0\t0",
+            "load_end\t110\tkafka\tkafka-1\tuid-k2\tdata-node\t4000000\t0\t0\t0\t0",
+        ]
+        with open(prefix.parent / f"{prefix.name}-cpu.tsv", "a") as f:
+            f.write("\n".join(rows) + "\n")
+        run = judge.Run(prefix, 170)
+        self.assertAlmostEqual(run.node_cpu["db-node"][0], 2.9)
+        self.assertEqual(run.node_cpu["sync-node"][1], 2)
+        self.assertAlmostEqual(run.node_cpu["sync-node"][0], 1.5)
+        self.assertIsNone(run.node_cpu["data-node"][0])  # 재시작으로 UID 가 바뀌었다
+        self.assertNotIn("n1", run.node_cpu)              # before/after 만 있는 Pod 는 넣지 않는다
+        out = io.StringIO()
+        judge.report(run, out)
+        self.assertIn("노드\tdb-node\t부하 구간 2.90코어\tPod 1개", out.getvalue())
+        self.assertIn("노드\tdata-node\t부하 구간 ?코어\tPod 1개", out.getvalue())
+
     def test_commit_signal_is_per_commit(self):
         """확인 신호는 커밋 1회 기준이다(D-128 §5.1 결정 3). 레코드당 커밋이 1.3회면 레코드당 커밋 시간과 견줄 때 신호가 1.3배
         작아진다. P4 spread 가 이 차이로 모순이 됐다(sync 합 3.82ms 는 레코드당 8.95ms 의 43%, 커밋 1회 7.3ms 의 52%)."""

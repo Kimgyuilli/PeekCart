@@ -161,6 +161,10 @@ STUB = textwrap.dedent(r'''
             print("mysql-1", end="")
         elif "app=kafka" in args:
             print("kafka-1", end="")
+        elif "app=gateway" in args:
+            print("gateway-1 gateway-2", end="")
+        elif "app=user-service" in args:
+            print("user-1", end="")
         else:
             path = joined
             values = {"uid": "uid-" + args[4], "startTime": "2026-12-08T00:00:00Z", "imageID": "img@sha256:x",
@@ -388,6 +392,9 @@ class S3RunTest(unittest.TestCase):
         cpu = [line.split("\t") for line in (self.h.out / "s3/c0/c1-cpu.tsv").read_text().splitlines()]
         stages = [row[0] for row in cpu[1:] if row[2] == "order-service"]
         self.assertEqual(stages, ["before", "load_start", "load_end", "after"])
+        # ADR-0054: sync 노드 합을 내려고 gateway · user 도 같은 시점에 뜬다.
+        self.assertEqual([(row[0], row[3]) for row in cpu[1:] if row[2] in ("gateway", "user-service") and row[0] == "load_end"],
+                         [("load_end", "gateway-1"), ("load_end", "gateway-2"), ("load_end", "user-1")])
         epochs = {row[0]: int(row[1]) for row in cpu[1:] if row[2] == "order-service"}
         self.assertLess(epochs["load_start"], epochs["load_end"])
 
