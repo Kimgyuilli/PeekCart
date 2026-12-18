@@ -84,8 +84,8 @@ class CostReportTest(unittest.TestCase):
         self.assertIn("digest\tpeekcart_order\t11.00\t?\t?", text)
 
     def test_gke_comparison_boundary(self):
-        # 로컬 11.00/주문. GKE 가 10% 안이면 같음, 넘으면 차이
-        same = run(build(self.tmp.name, gke_order=int(11.0 / 1.1 * report.GKE_ORDERS) + 1),
+        # 로컬 11.00/주문, GKE 10.00/주문이면 차이가 정확히 10% 다. 경계는 '같음' 쪽이다(10% 를 넘어야 차이)
+        same = run(build(self.tmp.name, gke_order=10 * report.GKE_ORDERS),
                    Path(self.tmp.name) / "gke-s1")
         self.assertRegex(same, r"대조\tpeekcart_order\t11\.00\t10\.00\t\+10%\t같음")
         self.assertIn("대조\tpeekcart_payment\t?\t0.00\t?\t?", same)
