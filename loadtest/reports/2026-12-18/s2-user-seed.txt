@@ -1,0 +1,4 @@
+$ mysql peekcart_user < loadtest/sql/d002bc-user-seed.sql
+users	admins
+451	1
+451

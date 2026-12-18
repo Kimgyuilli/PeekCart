@@ -1,0 +1,2 @@
+namespace "peekcart" deleted
+Error from server (NotFound): namespaces "peekcart" not found

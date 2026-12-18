@@ -1,0 +1,1 @@
+guard ok: TOSS_BASE_URL=http://pg-stub:8080/v1 image=asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:18ee764aba9c94e88c5f0e99bea3866f7793c66a3d4c94b5da48c9c12f390bc5 stub_restarts=0

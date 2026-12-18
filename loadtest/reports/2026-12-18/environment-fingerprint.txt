@@ -1,0 +1,53 @@
+# D-129 세션(D-128 P6) 환경 지문 2026-12-18T12:15:35Z
+## cluster
+peekcart-d078	1.35.9-gke.1673001	STABLE	ADVANCED_DATAPATH	peekcart-d078.svc.id.goog
+## node pools
+default-pool	e2-standard-4	pd-balanced	50	1	1.35.9-gke.1673001	peekcart.io/role=data
+sync-pool	e2-standard-4	pd-balanced	50	1	1.35.9-gke.1673001	peekcart.io/role=sync
+consumer-pool	e2-standard-4	pd-balanced	50	1	1.35.9-gke.1673001	peekcart.io/role=consumer
+monitoring-pool	e2-standard-2	pd-balanced	50	1	1.35.9-gke.1673001	peekcart.io/role=monitoring
+## nodes
+gke-peekcart-d078-consumer-pool-ac04f68f-xkl4	v1.35.9-gke.1673001	containerd://2.2.7	Container-Optimized OS from Google	4	3920m	consumer
+gke-peekcart-d078-default-pool-9c38e71a-j5vn	v1.35.9-gke.1673001	containerd://2.2.7	Container-Optimized OS from Google	4	3920m	data
+gke-peekcart-d078-monitoring-pool-5aa5e1a8-hqbb	v1.35.9-gke.1673001	containerd://2.2.7	Container-Optimized OS from Google	2	1930m	monitoring
+gke-peekcart-d078-sync-pool-89f2191d-lrgh	v1.35.9-gke.1673001	containerd://2.2.7	Container-Optimized OS from Google	4	3920m	sync
+## placement
+gateway-69fbbb5656-2zznt	gke-peekcart-d078-sync-pool-89f2191d-lrgh
+gateway-69fbbb5656-lwd7l	gke-peekcart-d078-sync-pool-89f2191d-lrgh
+kafka-5cdc796bd8-9szgz	gke-peekcart-d078-default-pool-9c38e71a-j5vn
+kafka-lag-probe	gke-peekcart-d078-monitoring-pool-5aa5e1a8-hqbb
+mysql-84c578b767-rdgjc	gke-peekcart-d078-default-pool-9c38e71a-j5vn
+order-service-5bcbd48646-nbd4n	gke-peekcart-d078-sync-pool-89f2191d-lrgh
+payment-service-78b8c9c58d-tkpxk	gke-peekcart-d078-consumer-pool-ac04f68f-xkl4
+pg-stub-57c6c9cd56-8g2gf	gke-peekcart-d078-monitoring-pool-5aa5e1a8-hqbb
+product-service-7c84f564b4-944m5	gke-peekcart-d078-consumer-pool-ac04f68f-xkl4
+product-service-7c84f564b4-llf75	gke-peekcart-d078-consumer-pool-ac04f68f-xkl4
+product-service-7c84f564b4-m5l4j	gke-peekcart-d078-consumer-pool-ac04f68f-xkl4
+redis-5df4c685cb-xk8p9	gke-peekcart-d078-default-pool-9c38e71a-j5vn
+user-service-7d45674f48-7gbmc	gke-peekcart-d078-sync-pool-89f2191d-lrgh
+## helm
+csi-secrets-store	kube-system	secrets-store-csi-driver-1.6.1	1.6.1
+kube-prometheus-stack	monitoring	kube-prometheus-stack-91.4.0	v0.94.0
+## images (W C0)
+apache/kafka:3.8.1
+asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/gateway@sha256:cace1dfde46b64bc2aaa21b22f6412775dd8ab498711d7c4ad3a1b77a9e9a746
+asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/order-service@sha256:d680a4594861189b22e47727bf44cbdd5e8a917254015e449cac722cc24a6444
+asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:18ee764aba9c94e88c5f0e99bea3866f7793c66a3d4c94b5da48c9c12f390bc5
+asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/pg-stub@sha256:d9bf99fc392efccb811f13534ebef4f89207e85b7b33cebc453a85600e12e4f4
+asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:60c75731598d19a78fc4003c775ed04abc6d04fef73bcc6f856194145a9d19f2
+asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/user-service@sha256:00067114c3bd240f2d72a211c5c2f2bb4b3727a8e3f40527164d13318bb37b8c
+mysql:8.0.46
+redis:7.2
+## pvc
+kafka-pvc	10Gi	standard-rwo
+mysql-pvc	10Gi	standard-rwo
+redis-pvc	1Gi	standard-rwo
+## loadgen
+peekcart-d078-loadgen	e2-medium	10.178.0.20
+## tools
+k6 v2.2.0 (commit 00a9a1b7f5, loadgen)
+kubectl v1.35.3
+v4.1.3+gc94d381
+crane 0.21.9
+## session main
+ae7805fe39cb61f9c0bfc85de730510cbf5414c6

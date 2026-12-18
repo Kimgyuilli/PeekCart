@@ -6,7 +6,14 @@ d078-s3-run.sh 의 run 원자료로 네 가지를 낸다.
   R1 k6 동안 밀린 group · 파티션    파티션 lag(유입 끝) ÷ 그 파티션 유입률 > 5초면 밀림
   R2 리스너 처리 상한 대 유입        Σ 소비 스레드 1000 ÷ 성공 1건당 리스너 시간(실패 시도 포함) < RPS 면 리스너 시간이 상한
   R3 Pod 간 차이                   느린 Pod(가장 빠른 Pod 의 1.5배 이상)와 빠른 Pod 가 노드 · 스로틀 · PSI · 실패 · DB 시간으로 갈리나
-  R4 레코드당 주기 분해             주기 = 리스너 밖 + DB 서버(커밋 · 잠금 · 그 밖) + 네트워크(문장 수 × 왕복) + 나머지
+  R4 레코드당 주기 분해             스레드 주기 = 리스너 밖 + DB 서버(커밋 · 잠금 · 그 밖) + 네트워크(문장 수 × 왕복) + 나머지
+
+주기는 두 가지다. Pod 주기는 밀린 구간에서 Pod 가 레코드 하나를 소비하는 벽시계 시간이고 lag 을 정한다(가장 느린 Pod).
+스레드 주기는 스레드 하나가 레코드 하나에 쓴 시간이다. 리스너 · DB · 네트워크 값이 레코드당 스레드 시간이라 분해 · 로컬 대비
+초과 · 경합 몫은 스레드 주기로 계산한다(로컬 P3 는 단일 스레드). 일하는 스레드가 하나면(min(스레드 수, 파티션 수) = 1) Pod
+주기와 같다. 그 스레드는 맡은 파티션 중 하나만 밀려도 바쁘다. 둘 이상이면 Pod 의 파티션이 하나하나 모두 R1 경계를 넘은 구간의
+Pod 주기 × min(스레드 수, 파티션 수)다. 파티션과 스레드의 대응을 몰라도 그 구간에는 스레드가 모두 바쁘다. 파티션 lag 의 합으로
+보면 한 파티션만 밀려 스레드 하나가 노는 구간이 섞여 스레드 주기가 부푼다.
 
 커밋(fsync) 확인 신호는 커밋 1회 기준이다. redo · binlog sync 평균의 합을 그 Pod 의 커밋 1회 서버 시간(커밋 시간 ÷ 커밋 수)과
 견준다. 레코드당 커밋 시간과 견주면 레코드당 커밋 수(outbox 발행 사이클이 섞여 1보다 크다)만큼 신호가 작아진다(D-128 §5.1 결정 3).
@@ -237,17 +244,24 @@ class Run:
                                             "records": success[0], "failures": failure[0]}
         return result
 
-    def saturated(self, keys, parts):
+    def saturated(self, keys, parts, each=False):
         """그 Pod 가 밀려 있던 구간에서 낸 레코드당 주기(ms)와 정지 비율. 밀려 있다 = 앞뒤 표본 모두 Pod 파티션 lag 합이
         R1 경계(파티션 유입률 × 5초의 합)를 넘는다. 따라가는 consumer 도 처리 중인 레코드만큼 lag 이 0 보다 크게 찍히므로
-        0 을 경계로 쓰면 유입률의 역수를 주기로 읽는다."""
-        limit = sum(BACKLOG_LIMIT_S * parts[k]["inflow"] for k in keys)
+        0 을 경계로 쓰면 유입률의 역수를 주기로 읽는다. each 면 파티션마다 자기 경계를 넘어야 밀린 구간이다(스레드 주기)."""
+        limits = {k: BACKLOG_LIMIT_S * parts[k]["inflow"] for k in keys}
+        limit = sum(limits.values())
         epochs = [e for e in self.lag if e >= self.window[0]]
         busy = moved = stalled = 0.0
+
+        def behind(epoch):
+            if each:
+                return all(self.lag[epoch][k][2] > limits[k] for k in keys)
+            return sum(self.lag[epoch][k][2] for k in keys) > limit
+
         for a, b in zip(epochs, epochs[1:]):
             if limit <= 0 or not all(k in self.lag[a] and k in self.lag[b] for k in keys):
                 continue
-            if sum(self.lag[a][k][2] for k in keys) <= limit or sum(self.lag[b][k][2] for k in keys) <= limit:
+            if not behind(a) or not behind(b):
                 continue
             if any(self.lag[a][k][0] is None or self.lag[b][k][0] is None for k in keys):
                 continue
@@ -341,10 +355,17 @@ class Run:
         m = sum(t["m"] * t["records"] for t in threads) / success
         m_success = sum(t["m_success"] * t["records"] for t in threads) / success
         cycle, stall = self.saturated(info["partitions"], parts) if info["partitions"] else (None, None)
+        busy_threads = min(len(threads), len(info["partitions"]))
+        if busy_threads == 1:
+            all_busy = cycle
+        else:
+            all_busy = self.saturated(info["partitions"], parts, each=True)[0] if info["partitions"] else None
         db, records = self.db(pod), self.pod_records(pod)
         throttle, pressure = self.cpu_ratios(pod)
         node = self.pods.get(pod, (None, None))[0]
-        out = {"m": m, "m_success": m_success, "cycle": cycle, "stall": stall, "failures": sum(t["failures"] for t in threads),
+        out = {"m": m, "m_success": m_success, "cycle": cycle, "thread_count": len(threads),
+               "thread_cycle": None if all_busy is None else all_busy * busy_threads,
+               "stall": stall, "failures": sum(t["failures"] for t in threads),
                "node": node, "throttle": throttle, "psi": pressure, "mixed": records > success * 1.05}
         rtt = self.rtt.get(pod)
         if db and records:
@@ -381,9 +402,9 @@ class Run:
 
 
 def excess(group, pod):
-    """로컬 P3 대비 레코드당 초과(ms)를 성분별로 나눈다. 성분 합 = 주기 - 로컬 주기."""
+    """로컬 P3(단일 스레드) 대비 레코드당 초과(ms)를 성분별로 나눈다. 성분 합 = 스레드 주기 - 로컬 주기."""
     ref = LOCAL.get(group)
-    needed = ("cycle", "m", "server", "commit", "lock", "net")
+    needed = ("thread_cycle", "m", "server", "commit", "lock", "net")
     if not ref or any(pod.get(k) is None for k in needed):
         return None
     k, m, d, c, lock, net = (pod[x] for x in needed)
@@ -431,12 +452,13 @@ def report(run, out):
         threads = sum(len(info["threads"]) for info in g["pods"].values()) or "?"
         print(f"R2\t{group}\t{g['inflow']:.1f}\t{threads}\t{fmt(g['capacity'], 1)}\t{fmt(g['projected'], 1)}\t{g['r2']}",
               file=out)
-    print("R4\tgroup\tpod\tnode\t주기\t리스너\t리스너 밖\t정지 비율\t실패\tDB 서버\t커밋\t커밋 1회\t잠금\t문장\t왕복\t"
+    print("R4\tgroup\tpod\tnode\tPod 주기\t스레드\t스레드 주기\t리스너\t리스너 밖\t정지 비율\t실패\tDB 서버\t커밋\t커밋 1회\t잠금\t문장\t왕복\t"
           "네트워크\t스로틀\tPSI", file=out)
     for group, g in groups.items():
         for pod, p in sorted(g["pods"].items()):
-            cycle, m = p["cycle"], p["m"]
-            print(f"R4\t{group}\t{pod}{' (다른 리스너 섞임)' if p['mixed'] else ''}\t{p['node']}\t{fmt(cycle)}\t{fmt(m)}\t"
+            cycle, m = p["thread_cycle"], p["m"]
+            print(f"R4\t{group}\t{pod}{' (다른 리스너 섞임)' if p['mixed'] else ''}\t{p['node']}\t{fmt(p['cycle'])}\t"
+                  f"{p['thread_count']}\t{fmt(cycle)}\t{fmt(m)}\t"
                   f"{fmt(None if cycle is None else cycle - m)}\t{fmt(p['stall'])}\t{p['failures']:g}\t"
                   f"{fmt(p.get('server'))}\t{fmt(p.get('commit'))}\t{fmt(p.get('commit_once'))}\t{fmt(p.get('lock'))}\t"
                   f"{fmt(p.get('stmts'), 1)}\t"
@@ -493,16 +515,18 @@ def summary(results, out):
         parts = [excess(PRODUCT, p) for p in pods if p]
         if parts:
             med = {k: median([p[k] for p in parts]) for k in parts[0]}
-            print(f"R4 요약\t{mode}\t{PRODUCT}\t주기 중앙 {fmt(median([p['cycle'] for p in pods if p]))}ms "
+            print(f"R4 요약\t{mode}\t{PRODUCT}\tPod 주기 중앙 {fmt(median([p['cycle'] for p in pods if p]))}ms\t"
+                  f"스레드 주기 중앙 {fmt(median([p['thread_cycle'] for p in pods if p]))}ms "
                   f"(로컬 {LOCAL[PRODUCT]['cycle']:.2f})\t{causes(med)}", file=out)
         else:
             print(f"R4 요약\t{mode}\t{PRODUCT}\t미판정(분해 값 없음)", file=out)
-    cycles = {mode: median([p["cycle"] for p in (binding(g, PRODUCT) for g in runs) if p])
+    # 경합 몫은 레코드당 비용의 차이라 스레드 주기로 낸다(로컬 기준이 단일 스레드).
+    cycles = {mode: median([p["thread_cycle"] for p in (binding(g, PRODUCT) for g in runs) if p])
               for mode, runs in by_mode.items()}
     contend, spread = cycles.get("contend"), cycles.get("spread")
     if contend is not None and spread is not None and contend > LOCAL[PRODUCT]["cycle"]:
         share = (contend - spread) / (contend - LOCAL[PRODUCT]["cycle"])
-        print(f"경합 몫\t{PRODUCT}\tcontend {contend:.2f} - spread {spread:.2f} = {contend - spread:.2f}ms, "
+        print(f"경합 몫\t{PRODUCT}\t스레드 주기 contend {contend:.2f} - spread {spread:.2f} = {contend - spread:.2f}ms, "
               f"contend 초과의 {share:.0%}", file=out)
     else:
         print(f"경합 몫\t{PRODUCT}\t미판정(contend · spread 주기 중 하나가 없음)", file=out)

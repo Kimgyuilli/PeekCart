@@ -1,0 +1,4 @@
+$ gcloud compute instances create peekcart-d078-loadgen --zone asia-northeast3-a --machine-type e2-medium --image-family debian-12 --image-project debian-cloud
+Created [https://www.googleapis.com/compute/v1/projects/peekcart-d078/zones/asia-northeast3-a/instances/peekcart-d078-loadgen].
+NAME                   ZONE               MACHINE_TYPE  PREEMPTIBLE  INTERNAL_IP  EXTERNAL_IP    STATUS
+peekcart-d078-loadgen  asia-northeast3-a  e2-medium                  10.178.0.20  34.64.127.220  RUNNING

@@ -1,0 +1,8 @@
+$ (loadgen) k6 v2.2.0 GitHub 릴리스 tarball 설치
+WARNING: 
+
+To increase the performance of the tunnel, consider installing NumPy. For instructions,
+please see https://cloud.google.com/iap/docs/using-tcp-forwarding#increasing_the_tcp_upload_bandwidth
+
+b5a8003c86f35f5cd5ceef1490312c48e587696c94d998cefc6d7b3b4cb1597d  k6.tgz
+k6 v2.2.0 (commit/00a9a1b7f5, go1.26.5, linux/amd64)

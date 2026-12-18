@@ -1,0 +1,18 @@
+(eval):shift:1: shift count must be <= $#
+$ gcloud container node-pools create sync-pool e2-standard-4 --node-labels=peekcart.io/role=sync --cluster peekcart-d078 --zone asia-northeast3-a --machine-type  --num-nodes 1 --disk-type pd-balanced --disk-size 50 sync-pool e2-standard-4 --node-labels=peekcart.io/role=sync
+
+For detailed information on this command and its flags, run:
+  gcloud container node-pools create --help
+exit=0 end 2026-12-18T10:52:15Z
+(eval):shift:1: shift count must be <= $#
+$ gcloud container node-pools create consumer-pool e2-standard-4 --node-labels=peekcart.io/role=consumer --cluster peekcart-d078 --zone asia-northeast3-a --machine-type  --num-nodes 1 --disk-type pd-balanced --disk-size 50 consumer-pool e2-standard-4 --node-labels=peekcart.io/role=consumer
+
+For detailed information on this command and its flags, run:
+  gcloud container node-pools create --help
+exit=0 end 2026-12-18T10:52:16Z
+(eval):shift:1: shift count must be <= $#
+$ gcloud container node-pools create monitoring-pool e2-standard-2 --node-labels=peekcart.io/role=monitoring --node-taints=peekcart.io/role=monitoring:NoSchedule --cluster peekcart-d078 --zone asia-northeast3-a --machine-type  --num-nodes 1 --disk-type pd-balanced --disk-size 50 monitoring-pool e2-standard-2 --node-labels=peekcart.io/role=monitoring --node-taints=peekcart.io/role=monitoring:NoSchedule
+
+For detailed information on this command and its flags, run:
+  gcloud container node-pools create --help
+exit=0 end 2026-12-18T10:52:16Z

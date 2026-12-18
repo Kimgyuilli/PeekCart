@@ -1,0 +1,157 @@
+{
+    "metrics": {
+        "http_req_sending": {
+            "avg": 0.05186223186119873,
+            "min": 0.010698,
+            "med": 0.040558,
+            "max": 0.254582,
+            "p(90)": 0.10372080000000002,
+            "p(95)": 0.12868215000000005
+        },
+        "data_received": {
+            "count": 475663,
+            "rate": 4211.55193527493
+        },
+        "dropped_iterations": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count<=0": false
+            }
+        },
+        "vus": {
+            "value": 1,
+            "min": 0,
+            "max": 3
+        },
+        "http_req_duration": {
+            "avg": 78.76036073186116,
+            "min": 20.168209,
+            "med": 75.23383,
+            "max": 355.053237,
+            "p(90)": 126.34645680000001,
+            "p(95)": 130.37658865
+        },
+        "http_req_waiting": {
+            "med": 70.53145549999999,
+            "max": 334.808918,
+            "p(90)": 126.05021980000001,
+            "p(95)": 129.98440050000002,
+            "avg": 78.29110088485808,
+            "min": 19.903537
+        },
+        "data_sent": {
+            "count": 315547,
+            "rate": 2793.8741893319393
+        },
+        "checks": {
+            "passes": 61,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_failed": {
+            "passes": 90,
+            "fails": 544,
+            "value": 0.14195583596214512
+        },
+        "iterations": {
+            "count": 61,
+            "rate": 0.5400980695403483
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_reqs": {
+            "rate": 5.613478296534112,
+            "count": 634
+        },
+        "iteration_duration": {
+            "min": 648.952412,
+            "med": 779.597601,
+            "max": 1381.274147,
+            "p(90)": 1236.809285,
+            "p(95)": 1334.404792,
+            "avg": 954.7635659508198
+        },
+        "peekcart_reservation_wait": {
+            "p(90)": 1090,
+            "p(95)": 1091,
+            "avg": 818.655737704918,
+            "min": 544,
+            "med": 622,
+            "max": 1185
+        },
+        "vus_max": {
+            "value": 300,
+            "min": 300,
+            "max": 300
+        },
+        "http_req_blocked": {
+            "avg": 0.19592107886435342,
+            "min": 0.00333,
+            "med": 0.0093635,
+            "max": 14.340613,
+            "p(90)": 0.06450790000000078,
+            "p(95)": 1.2972544000000004
+        },
+        "http_req_connecting": {
+            "max": 14.226051,
+            "p(90)": 0,
+            "p(95)": 1.1601454500000001,
+            "avg": 0.17437631703470033,
+            "min": 0,
+            "med": 0
+        },
+        "peekcart_confirm_accepted": {
+            "count": 61,
+            "rate": 0.5400980695403483
+        },
+        "peekcart_429": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count==0": false
+            }
+        },
+        "http_req_receiving": {
+            "avg": 0.4173976151419554,
+            "min": 0.091217,
+            "med": 0.1705325,
+            "max": 20.195202,
+            "p(90)": 0.6799061000000004,
+            "p(95)": 1.25731155
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 86.37033810661762,
+            "min": 21.734578,
+            "med": 117.7309515,
+            "max": 198.029011,
+            "p(90)": 127.0910725,
+            "p(95)": 130.8200722
+        }
+    },
+    "setup_data": {
+        "startedAt": "2026-12-18T11:21:14.187Z",
+        "tokens_removed": 300
+    },
+    "root_group": {
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "confirm 202": {
+                    "name": "confirm 202",
+                    "path": "::confirm 202",
+                    "id": "ca76a73a2f526dd091d36ce9a4a9792b",
+                    "passes": 61,
+                    "fails": 0
+                }
+            },
+        "name": "",
+        "path": ""
+    }
+}

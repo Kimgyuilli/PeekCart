@@ -1,6 +1,9 @@
 # ADR-0051: 재고 차감 · 반환을 조건부 원자 UPDATE 로 한다
 
-- **Status**: Accepted
+- **Status**: Partially Superseded by ADR-0053
+  - 무효화 범위: D7 의 되돌림 조건 중 기준값("P4 의 20.92ms 보다 큼"). P6 이미지에 ADR-0052 의 동시성이 함께 들어가 그 비교가 두
+    변경의 합을 본다(D-128 P6, 2026-12-18). 되돌림은 같은 세션에서 이 ADR 만 다른 두 이미지의 spread 비교로 정한다. 정합성
+    조건과 DB 비용 측정 항목은 그대로다.
 - **Date**: 2026-12-16
 - **Deciders**: Kimgyuilli (2026-12-16, D-128 P5 질문)
 - **관련 Phase**: Phase 6

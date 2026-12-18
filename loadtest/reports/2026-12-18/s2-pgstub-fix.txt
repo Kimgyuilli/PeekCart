@@ -1,0 +1,5 @@
+$ kubectl kustomize k8s/overlays/gke-d129-payment | (pg-stub Deployment 만) kubectl apply -f -
+deployment.apps/pg-stub configured
+deployment "pg-stub" successfully rolled out
+0
+end 2026-12-18T11:14:21Z

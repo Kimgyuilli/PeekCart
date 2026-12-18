@@ -1,0 +1,30 @@
+## before 1797595692
+NAME                               UID                                    NODE                                              IP            RESTARTS   LAST_REASON
+gateway-69fbbb5656-2zznt           2e69cc64-1590-43a4-818a-6b5c07133a0e   gke-peekcart-d078-sync-pool-89f2191d-lrgh         10.104.1.11   0          <none>
+gateway-69fbbb5656-lwd7l           a63d92a9-43ef-44ca-9476-c0b52380de39   gke-peekcart-d078-sync-pool-89f2191d-lrgh         10.104.1.10   0          <none>
+kafka-5cdc796bd8-9szgz             c6baee4c-bb42-40c5-a605-243ac42c1f7c   gke-peekcart-d078-default-pool-9c38e71a-j5vn      10.104.0.17   0          <none>
+kafka-lag-probe                    78e17d4e-9f34-4244-861c-06c2b827d25b   gke-peekcart-d078-monitoring-pool-5aa5e1a8-hqbb   10.104.3.13   0          <none>
+mysql-84c578b767-rdgjc             94524a46-e075-488c-954d-7a277825f900   gke-peekcart-d078-default-pool-9c38e71a-j5vn      10.104.0.18   0          <none>
+order-service-5bcbd48646-nbd4n     08e388d5-7ae0-4cfa-a334-a202d3395eaa   gke-peekcart-d078-sync-pool-89f2191d-lrgh         10.104.1.8    1          Error
+payment-service-78b8c9c58d-tkpxk   f09f98bb-9474-48a2-b5ff-c1c80e2c528b   gke-peekcart-d078-consumer-pool-ac04f68f-xkl4     10.104.2.17   0          <none>
+pg-stub-57c6c9cd56-8g2gf           bb20a2b1-c4f2-4ed5-9aa3-344ec5101dc6   gke-peekcart-d078-monitoring-pool-5aa5e1a8-hqbb   10.104.3.12   0          <none>
+product-service-7c84f564b4-944m5   5683f5d6-c039-4f59-a9d0-9a0019947a59   gke-peekcart-d078-consumer-pool-ac04f68f-xkl4     10.104.2.11   0          <none>
+product-service-7c84f564b4-llf75   98df1f6f-9b5a-4cd5-8e75-5efa7fb83be4   gke-peekcart-d078-consumer-pool-ac04f68f-xkl4     10.104.2.10   0          <none>
+product-service-7c84f564b4-m5l4j   314cc43a-2108-4681-9ee0-7547a5c11e38   gke-peekcart-d078-consumer-pool-ac04f68f-xkl4     10.104.2.12   0          <none>
+redis-5df4c685cb-xk8p9             d96aa33a-3bd2-4c54-832c-0d971b539fa7   gke-peekcart-d078-default-pool-9c38e71a-j5vn      10.104.0.19   0          <none>
+user-service-7d45674f48-7gbmc      448a60ba-3ee3-459d-8e33-c1856f2790b0   gke-peekcart-d078-sync-pool-89f2191d-lrgh         10.104.1.9    1          Error
+## after 1797596026
+NAME                               UID                                    NODE                                              IP            RESTARTS   LAST_REASON
+gateway-69fbbb5656-2zznt           2e69cc64-1590-43a4-818a-6b5c07133a0e   gke-peekcart-d078-sync-pool-89f2191d-lrgh         10.104.1.11   0          <none>
+gateway-69fbbb5656-lwd7l           a63d92a9-43ef-44ca-9476-c0b52380de39   gke-peekcart-d078-sync-pool-89f2191d-lrgh         10.104.1.10   0          <none>
+kafka-5cdc796bd8-9szgz             c6baee4c-bb42-40c5-a605-243ac42c1f7c   gke-peekcart-d078-default-pool-9c38e71a-j5vn      10.104.0.17   0          <none>
+kafka-lag-probe                    78e17d4e-9f34-4244-861c-06c2b827d25b   gke-peekcart-d078-monitoring-pool-5aa5e1a8-hqbb   10.104.3.13   0          <none>
+mysql-84c578b767-rdgjc             94524a46-e075-488c-954d-7a277825f900   gke-peekcart-d078-default-pool-9c38e71a-j5vn      10.104.0.18   0          <none>
+order-service-5bcbd48646-nbd4n     08e388d5-7ae0-4cfa-a334-a202d3395eaa   gke-peekcart-d078-sync-pool-89f2191d-lrgh         10.104.1.8    1          Error
+payment-service-78b8c9c58d-tkpxk   f09f98bb-9474-48a2-b5ff-c1c80e2c528b   gke-peekcart-d078-consumer-pool-ac04f68f-xkl4     10.104.2.17   0          <none>
+pg-stub-57c6c9cd56-8g2gf           bb20a2b1-c4f2-4ed5-9aa3-344ec5101dc6   gke-peekcart-d078-monitoring-pool-5aa5e1a8-hqbb   10.104.3.12   0          <none>
+product-service-7c84f564b4-944m5   5683f5d6-c039-4f59-a9d0-9a0019947a59   gke-peekcart-d078-consumer-pool-ac04f68f-xkl4     10.104.2.11   0          <none>
+product-service-7c84f564b4-llf75   98df1f6f-9b5a-4cd5-8e75-5efa7fb83be4   gke-peekcart-d078-consumer-pool-ac04f68f-xkl4     10.104.2.10   0          <none>
+product-service-7c84f564b4-m5l4j   314cc43a-2108-4681-9ee0-7547a5c11e38   gke-peekcart-d078-consumer-pool-ac04f68f-xkl4     10.104.2.12   0          <none>
+redis-5df4c685cb-xk8p9             d96aa33a-3bd2-4c54-832c-0d971b539fa7   gke-peekcart-d078-default-pool-9c38e71a-j5vn      10.104.0.19   0          <none>
+user-service-7d45674f48-7gbmc      448a60ba-3ee3-459d-8e33-c1856f2790b0   gke-peekcart-d078-sync-pool-89f2191d-lrgh         10.104.1.9    1          Error
