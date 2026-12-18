@@ -630,3 +630,16 @@ P4 결과에 §4.4 P5 표를 적용하고, 표가 멈추라는 곳을 사용자�
 
 미충족과 범위 밖:
 - P9 payment · product autocommit, P10 자원 ADR, P6 재측정.
+
+## 2026-12-19 — D-128 P9 payment · product 풀 autocommit 끄기 (D-128, D-129)
+
+[PR302](https://github.com/Kimgyuilli/PeekCart/pull/302) · 계획 `D-128` §7.2 · `D-129` §P14.
+
+- payment · product 풀의 autocommit 을 끄고 `provider_disables_autocommit` 을 켰다. 소비 트랜잭션의 `SET autocommit` 이 0 이 된다.
+- 트랜잭션 밖 쓰기 가드와 `FixtureJdbc` 를 공통 testFixtures 로 옮겼다. 가드는 풀 autocommit 을 끈 서비스에서만 켜진다. 두 서비스
+  시험 전체에서 가드가 기록한 쓰기는 모두 시험 fixture 였고 운영 코드는 0건이다.
+- D-129 P14 before 역패치는 시험 파일도 빼고 운영 코드만 되돌린다(사용자 결정). P9 가 dispatch 시험 fixture 를 고쳐 문서만 뺀
+  역패치가 적용되지 않았다.
+
+미충족과 범위 밖:
+- P10 자원 ADR, P6 재측정.
