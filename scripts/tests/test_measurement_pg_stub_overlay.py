@@ -46,6 +46,8 @@ def problems(rendered):
         labels = spec["template"]["metadata"].get("labels", {})
         if labels.get("app.kubernetes.io/component") == "backend":
             found.append("pg-stub 에 component=backend — NetworkPolicy 가 payment 의 접근을 막는다")
+        if spec["template"]["spec"].get("enableServiceLinks") is not False:
+            found.append("pg-stub enableServiceLinks 가 false 가 아니다 — 서비스 링크 PG_STUB_PORT 가 stub 의 포트 설정을 덮는다")
         image = spec["template"]["spec"]["containers"][0]["image"]
         if "pg-stub" not in image:
             found.append("pg-stub 이미지 %r" % image)
@@ -74,6 +76,12 @@ class MeasurementOverlayTest(unittest.TestCase):
             found = problems(render_dir(d))
         self.assertTrue(any("TOSS_BASE_URL" in f for f in found), found)
         self.assertTrue(any("pg-stub Deployment 없음" in f for f in found), found)
+
+    def test_service_links_are_caught(self):
+        # 음성 대조: 서비스 링크를 켠 렌더는 실패해야 한다(2026-12-18 세션에서 stub 이 PG_STUB_PORT 로 기동에 실패했다).
+        rendered = render_dir(ROOT / OVERLAYS[0]).replace("enableServiceLinks: false", "enableServiceLinks: true")
+        found = problems(rendered)
+        self.assertTrue(any("enableServiceLinks" in f for f in found), found)
 
     def test_real_pg_host_is_caught(self):
         rendered = render_dir(ROOT / OVERLAYS[0]).replace(STUB_URL, "https://%s/v1" % REAL_PG_HOST)

@@ -25,6 +25,9 @@ spec:
       # lag 도구 Pod(loadtest/k8s/kafka-lag-probe.yml)와 같은 자리다. monitoring 노드 풀은 taint 가 있어 toleration 을 둔다.
       nodeSelector:
         peekcart.io/role: monitoring
+      # Service 이름이 pg-stub 이라 서비스 링크를 켜 두면 kubelet 이 PG_STUB_PORT=tcp://<ip>:8080 을 넣는다. stub 은 같은 이름을
+      # 포트 번호로 읽으므로(stub.py) 기동에서 죽는다(2026-12-18 D-129 세션). 이 Pod 는 서비스 링크 변수를 쓰지 않는다.
+      enableServiceLinks: false
       tolerations:
         - key: peekcart.io/role
           operator: Equal
