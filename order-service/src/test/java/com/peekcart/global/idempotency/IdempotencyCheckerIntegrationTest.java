@@ -131,7 +131,8 @@ class IdempotencyCheckerIntegrationTest extends AbstractIntegrationTest {
 
     /**
      * 판정 한 번은 {@code processed_events} 에 INSERT 한 문장이고 조회가 없다. 같은 구간의 COMMIT 수로 문장이 실제로 집계됐는지
-     * 확인한다 — 집계가 비어 0 이 나오는 false-green 을 막는다.
+     * 확인한다 — 집계가 비어 0 이 나오는 false-green 을 막는다. 서버는 OK 를 보낸 뒤에 문장을 요약에 더하므로, 두 번째 COMMIT 이
+     * 요약에 보일 때까지 기다린 뒤 센다(2026-12-19 main CI 에서 COMMIT 1건으로 실패, {@code AutocommitStatementProbe} 참고).
      */
     @Test
     @DisplayName("판정 한 번은 조회 없이 INSERT 한 문장이다")
@@ -143,7 +144,8 @@ class IdempotencyCheckerIntegrationTest extends AbstractIntegrationTest {
             transactions.executeWithoutResult(status -> checker.executeIfNew(EVENT, GROUP, () -> { }));
             transactions.executeWithoutResult(status -> checker.executeIfNew(EVENT, GROUP, () -> { }));
 
-            assertThat(statementCalls(statement, "COMMIT")).as("집계 확인").isGreaterThanOrEqualTo(2);
+            await().atMost(10, TimeUnit.SECONDS).untilAsserted(() ->
+                    assertThat(statementCalls(statement, "COMMIT")).as("집계 확인").isGreaterThanOrEqualTo(2));
             assertThat(statementCalls(statement, "SELECT %processed_events%")).as("조회").isZero();
             assertThat(statementCalls(statement, "INSERT %processed_events%")).as("기록").isEqualTo(2);
         }

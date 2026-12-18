@@ -119,7 +119,7 @@ class OrderAutocommitContractIntegrationTest extends AbstractIntegrationTest {
         fixture.update(insertProcessedEvent(), eventId, GROUP);
         String message = "{\"eventId\":\"" + eventId + "\",\"payload\":{\"orderId\":1,\"reserved\":true}}";
 
-        var window = AutocommitStatementProbe.measure(dataSource, () -> {
+        var window = AutocommitStatementProbe.measure(dataSource, TRANSACTIONS, () -> {
             for (int i = 0; i < TRANSACTIONS; i++) {
                 consumer.handleStockReservationResult(message);
             }

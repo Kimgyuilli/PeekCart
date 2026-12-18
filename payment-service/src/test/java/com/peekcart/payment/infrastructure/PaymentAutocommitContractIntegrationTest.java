@@ -83,7 +83,7 @@ class PaymentAutocommitContractIntegrationTest extends AbstractIntegrationTest {
                 eventId, GROUP);
         String message = "{\"eventId\":\"" + eventId + "\",\"payload\":{}}";
 
-        var window = AutocommitStatementProbe.measure(dataSource, () -> {
+        var window = AutocommitStatementProbe.measure(dataSource, TRANSACTIONS, () -> {
             for (int i = 0; i < TRANSACTIONS; i++) {
                 consumer.handleOrderCreated(message);
             }
