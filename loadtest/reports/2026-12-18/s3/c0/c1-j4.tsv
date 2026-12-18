@@ -1,0 +1,5 @@
+stage	epoch	mode	pod	uid	hikari_usage_sum_s	hikari_usage_count	publish_success	orders	ps_statements	ps_timer_ps
+load_start	1797595527	contend	order-service-5bcbd48646-nbd4n	08e388d5-7ae0-4cfa-a334-a202d3395eaa	5025.306	112232.0	28480.0	0	518592	1309283103034000
+load_end	1797595588	contend	order-service-5bcbd48646-nbd4n	08e388d5-7ae0-4cfa-a334-a202d3395eaa	5542.995	136554.0	38619.0	10201	650706	1636806773918000
+alone_start	1797595593	contend	order-service-5bcbd48646-nbd4n	08e388d5-7ae0-4cfa-a334-a202d3395eaa	5549.007	137041.0	38619.0	10201	652989	1641432168451000
+full	1797595674	contend	order-service-5bcbd48646-nbd4n	08e388d5-7ae0-4cfa-a334-a202d3395eaa	5627.975	143428.0	38619.0	10201	683636	1704753124567000
