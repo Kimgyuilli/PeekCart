@@ -1,0 +1,1 @@
+[p8-guard] 가드 실패: payment Pod 의 TOSS_BASE_URL='https://api.tosspayments.com/v1' (기대 http://pg-stub:8080/v1). 실제 Toss 로 나갈 수 있다 — 부하를 걸지 않았다
