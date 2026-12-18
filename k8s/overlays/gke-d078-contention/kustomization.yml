@@ -27,5 +27,8 @@ components:
 
 patches:
   - path: patches/product-service-replicas.yml
+  # MySQL 전용 노드의 상한과 order 둘(ADR-0054). 이유는 patch 파일 주석.
+  - path: patches/mysql-resources.yml
+  - path: patches/order-service-replicas.yml
   # order 프로브 완화(2026-10-25 재측정 S3 에서 추가). 이유는 patch 파일 주석.
   - path: patches/order-service-probes.yml

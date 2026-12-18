@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 KUBECTL = shutil.which("kubectl")
 ROLE = "peekcart.io/role"
 EXPECTED = {
-    "mysql": "data", "kafka": "data", "redis": "data",
+    "mysql": "db", "kafka": "data", "redis": "data",
     "gateway": "sync", "user-service": "sync", "order-service": "sync",
     "product-service": "consumer", "payment-service": "consumer",
 }

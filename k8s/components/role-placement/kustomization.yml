@@ -1,6 +1,6 @@
 # ⚠️ 측정 전용 — 운영 매니페스트 아님 (D-128 P4).
 #
-# 측정 Pod 를 역할별 노드에 고정한다. 노드는 라벨 peekcart.io/role 로 고른다(data · sync · consumer).
+# 측정 Pod 를 역할별 노드에 고정한다. 노드는 라벨 peekcart.io/role 로 고른다(db · data · sync · consumer).
 #
 # - 왜: 배치를 스케줄러에 맡기면 요청값(mysql 250m 등 실사용보다 훨씬 작다)만 보고 한 노드에 몰 수 있다. 2026-12-15 세션은
 #   노드 하나에 mysql · kafka · order · payment · gateway · product 2개가 몰려 부하 중 그 노드 CPU 가 3.83/4코어로 포화했고,
@@ -9,6 +9,7 @@
 # - 나눈 기준: 공유 자원(data), 동기 주문 경로(sync), 사가 소비자(consumer)다. 노드 CPU 경합이 한 역할의 지연을 다른 역할에
 #   옮기지 않게 하고, 소비 속도(D-128)를 볼 때 소비자 노드의 자원만 보면 되게 한다. order 는 동기 경로의 주문 생성과
 #   예약 결과 소비를 같이 하므로 동기 경로 쪽에 둔다.
+# - MySQL 은 전용 노드(db)에 둔다(ADR-0054). 초당 170건에서 MySQL 이 3코어 가까이 쓰므로 브로커와 한 노드에 들어가지 않는다.
 # - 노드는 클러스터를 만들 때 라벨을 단 노드 풀로 준비한다(docs/plans/D-128.md §4.6 S1). 라벨 노드가 없으면 Pod 는 Pending 이다.
 #   러너(loadtest/scripts/d078-s3-run.sh)는 부하 전에 Pod 마다 선택자와 노드 라벨이 같은지 보고, 다르면 멈춘다.
 apiVersion: kustomize.config.k8s.io/v1alpha1
@@ -17,7 +18,15 @@ kind: Component
 patches:
   - target:
       kind: Deployment
-      name: ^(mysql|kafka|redis)$
+      name: ^mysql$
+    patch: |-
+      - op: add
+        path: /spec/template/spec/nodeSelector
+        value:
+          peekcart.io/role: db
+  - target:
+      kind: Deployment
+      name: ^(kafka|redis)$
     patch: |-
       - op: add
         path: /spec/template/spec/nodeSelector
