@@ -13,12 +13,8 @@ public class ProcessedEventRepositoryImpl implements ProcessedEventRepository {
     private final ProcessedEventJpaRepository processedEventJpaRepository;
 
     @Override
-    public boolean exists(String eventId, String consumerGroup) {
-        return processedEventJpaRepository.existsByEventIdAndConsumerGroup(eventId, consumerGroup);
-    }
-
-    @Override
-    public ProcessedEvent save(ProcessedEvent event) {
-        return processedEventJpaRepository.save(event);
+    public boolean saveIfAbsent(ProcessedEvent event) {
+        return processedEventJpaRepository.insertIgnore(
+                event.getEventId(), event.getConsumerGroup(), event.getProcessedAt()) == 1;
     }
 }

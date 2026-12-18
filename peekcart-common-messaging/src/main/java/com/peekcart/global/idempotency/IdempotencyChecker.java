@@ -2,19 +2,17 @@ package com.peekcart.global.idempotency;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
 /**
  * Kafka Consumer 멱등성 처리기.
- * {@code processed_events} 테이블을 조회하여 중복 이벤트를 필터링하고,
- * 신규 이벤트만 처리 이력을 선점 기록한 뒤 비즈니스 로직을 실행한다.
+ * 처리 이력을 {@code processed_events} 에 없을 때만 한 문장으로 기록하고, 이번에 기록했을 때만 비즈니스 로직을 실행한다.
  * <p>
  * 호출자의 {@code @Transactional} 컨텍스트에 참여하여
  * 비즈니스 로직 + 처리 이력 기록의 원자성을 보장한다.
  * <p>
- * 동시 중복 소비 시 UK 제약이 선점 락 역할을 하여 비즈니스 로직 이중 실행을 방지한다.
- * {@code action} 실패 시 트랜잭션 전체가 롤백되어 처리 이력도 함께 삭제된다.
+ * 동시 중복 소비 시 UK 가 선점 락 역할을 한다. 뒤에 온 쪽은 앞 트랜잭션이 끝날 때까지 기다렸다가 중복으로 판정되며,
+ * 예외가 없어 호출자 트랜잭션은 정상 커밋된다. {@code action} 실패 시 트랜잭션 전체가 롤백되어 처리 이력도 함께 사라진다.
  */
 @Slf4j
 @Component
@@ -35,14 +33,8 @@ public class IdempotencyChecker {
      * @return 실행 여부. 중복 이벤트이면 {@code false}
      */
     public boolean executeIfNew(String eventId, String consumerGroup, Runnable action) {
-        if (processedEventRepository.exists(eventId, consumerGroup)) {
+        if (!processedEventRepository.saveIfAbsent(ProcessedEvent.create(eventId, consumerGroup))) {
             log.debug("중복 이벤트 무시 — eventId={}, consumerGroup={}", eventId, consumerGroup);
-            return false;
-        }
-        try {
-            processedEventRepository.save(ProcessedEvent.create(eventId, consumerGroup));
-        } catch (DataIntegrityViolationException e) {
-            log.debug("동시 중복 이벤트 감지 — eventId={}, consumerGroup={}", eventId, consumerGroup);
             return false;
         }
         action.run();
