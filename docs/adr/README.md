@@ -21,7 +21,7 @@
 > Status 컬럼 값: `Proposed` · `Accepted` · `Deprecated` · `Superseded` · `Partially Superseded`
 > 제목은 각 ADR 파일의 H1 에서 `ADR-NNNN:` 을 뺀 문자열이다.
 > "관련 Layer 1 문서" 열은 `docs/01~07`(번호로 적는다)과 `CLAUDE.md` 가운데 본문에서 그 ADR 을 `ADR-NNNN` 으로 인용하는 문서다. 인용이 없으면 `—` 다. Layer 1 을 고치면 이 열도 다시 맞춘다.
-> 0038·0039 는 한 번도 쓰이지 않은 결번이다. 2026-10-17 병렬 작업에서 0040 이 두 번호를 건너뛰었다. 다음 번호는 0054 이다.
+> 0038·0039 는 한 번도 쓰이지 않은 결번이다. 2026-10-17 병렬 작업에서 0040 이 두 번호를 건너뛰었다. 다음 번호는 0055 이다.
 
 <!-- INDEX:BEGIN -->
 | # | 제목 | Status | Phase | 관련 Layer 1 문서 |
@@ -77,4 +77,5 @@
 | [0051](./0051-inventory-conditional-update.md) | 재고 차감 · 반환을 조건부 원자 UPDATE 로 한다 | Partially Superseded | Phase 6 | 01, 03, 04, 07 |
 | [0052](./0052-order-created-partitions-and-consumer-concurrency.md) | order.created 를 6파티션으로 늘리고 사가 소비 동시성을 파티션 수에 맞춘다 | Accepted | Phase 6 | 02, 04, 06 |
 | [0053](./0053-inventory-conditional-update-revert-judgment.md) | ADR-0051 되돌림은 같은 세션의 조건부 UPDATE 유무 비교로 판정한다 | Accepted | Phase 6 | 04 |
+| [0054](./0054-measurement-mysql-node-and-order-replicas.md) | 측정 환경의 MySQL 은 전용 노드에 두고 order 는 둘로 늘린다 | Accepted | Phase 6 | 01 |
 <!-- INDEX:END -->
