@@ -1,5 +1,6 @@
 package com.peekcart.payment.application;
 
+import com.peekcart.support.FixtureJdbc;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.peekcart.payment.application.dto.PaymentStatusHint;
 import com.peekcart.payment.domain.model.ApprovalStatus;
@@ -50,7 +51,13 @@ class WebhookAdmissionIntegrationTest extends AbstractIntegrationTest {
     @Autowired PaymentApprovalService service;
     @Autowired PaymentApprovalRepository approvals;
     @Autowired PaymentRepository payments;
-    @Autowired JdbcTemplate jdbc;
+    /** fixture 쓰기는 커밋한다. 풀이 autocommit 을 꺼서 트랜잭션 밖 쓰기는 반납 때 롤백된다(D-128 P9). */
+    JdbcTemplate jdbc;
+
+    @Autowired
+    void jdbcFixture(javax.sql.DataSource dataSource, org.springframework.transaction.support.TransactionTemplate transactions) {
+        jdbc = FixtureJdbc.committing(dataSource, transactions);
+    }
 
     @BeforeEach void cleanup() { cleanDatabase(); }
 

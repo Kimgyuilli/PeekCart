@@ -1,5 +1,6 @@
 package com.peekcart.product.application;
 
+import com.peekcart.support.FixtureJdbc;
 import com.peekcart.global.outbox.OutboxEvent;
 import com.peekcart.global.outbox.OutboxEventRepository;
 import com.peekcart.global.outbox.dto.ReservedItemPayload;
@@ -50,7 +51,14 @@ class StockReservationSagaIntegrationTest extends AbstractIntegrationTest {
     @Autowired OutboxEventRepository outboxEventRepository;
     @Autowired com.peekcart.product.infrastructure.kafka.ApprovalRecoveryConsumer recoveryConsumer;
     @Autowired com.fasterxml.jackson.databind.ObjectMapper recoveryMapper;
-    @Autowired org.springframework.jdbc.core.JdbcTemplate recoveryJdbc;
+    /** fixture 쓰기는 커밋한다. 풀이 autocommit 을 꺼서 트랜잭션 밖 쓰기는 반납 때 롤백된다(D-128 P9). */
+    org.springframework.jdbc.core.JdbcTemplate recoveryJdbc;
+
+    @Autowired
+    void recoveryJdbcFixture(javax.sql.DataSource dataSource, org.springframework.transaction.support.TransactionTemplate transactions) {
+        recoveryJdbc = FixtureJdbc.committing(dataSource, transactions);
+    }
+
     @Autowired com.peekcart.product.infrastructure.kafka.StockConfirmConsumer confirmConsumer;
 
     private Long product1;  // 재고 100
@@ -338,7 +346,14 @@ class StockReservationSagaIntegrationTest extends AbstractIntegrationTest {
         }
     }
 
-    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
+    /** fixture 쓰기는 커밋한다. 풀이 autocommit 을 꺼서 트랜잭션 밖 쓰기는 반납 때 롤백된다(D-128 P9). */
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @Autowired
+    void jdbcFixture(javax.sql.DataSource dataSource, org.springframework.transaction.support.TransactionTemplate transactions) {
+        jdbc = FixtureJdbc.committing(dataSource, transactions);
+    }
+
     @Autowired org.springframework.transaction.PlatformTransactionManager txManager;
 
     @Test

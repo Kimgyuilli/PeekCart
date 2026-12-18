@@ -1,5 +1,6 @@
 package com.peekcart.payment.application;
 
+import com.peekcart.support.FixtureJdbc;
 import com.peekcart.payment.domain.model.ApprovalStatus;
 import com.peekcart.payment.domain.model.Payment;
 import com.peekcart.payment.domain.model.PaymentStatus;
@@ -43,7 +44,14 @@ class ApprovalDispatchIntegrationTest extends AbstractIntegrationTest {
     @Autowired PaymentRefundRepository refunds;
     @Autowired ApprovalDispatcher dispatcher;
     @Autowired ApplicationContext context;
-    @Autowired JdbcTemplate jdbc;
+    /** fixture 쓰기는 커밋한다. 풀이 autocommit 을 꺼서 트랜잭션 밖 쓰기는 반납 때 롤백된다(D-128 P9). */
+    JdbcTemplate jdbc;
+
+    @Autowired
+    void jdbcFixture(javax.sql.DataSource dataSource, org.springframework.transaction.support.TransactionTemplate transactions) {
+        jdbc = FixtureJdbc.committing(dataSource, transactions);
+    }
+
     @MockitoBean ApprovalExecutor executor;
     private static final long ORDER = PaymentFixture.DEFAULT_ORDER_ID;
 

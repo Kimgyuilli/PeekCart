@@ -1,5 +1,6 @@
 package com.peekcart.payment.application;
 
+import com.peekcart.support.FixtureJdbc;
 import com.peekcart.global.exception.ErrorCode;
 import com.peekcart.payment.domain.exception.PaymentException;
 import com.peekcart.payment.domain.model.ApprovalStatus;
@@ -49,7 +50,13 @@ class ApprovalLedgerIntegrationTest extends AbstractIntegrationTest {
     @Autowired PaymentApprovalRepository approvalRepository;
     @Autowired PaymentRefundRepository refundRepository;
     @Autowired PaymentRepository paymentRepository;
-    @Autowired JdbcTemplate jdbcTemplate;
+    /** fixture 쓰기는 커밋한다. 풀이 autocommit 을 꺼서 트랜잭션 밖 쓰기는 반납 때 롤백된다(D-128 P9). */
+    JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    void jdbcTemplateFixture(javax.sql.DataSource dataSource, org.springframework.transaction.support.TransactionTemplate transactions) {
+        jdbcTemplate = FixtureJdbc.committing(dataSource, transactions);
+    }
 
     @BeforeEach
     void setUp() {
