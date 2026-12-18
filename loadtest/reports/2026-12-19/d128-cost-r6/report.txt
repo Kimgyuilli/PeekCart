@@ -1,0 +1,32 @@
+주문 3000건, 부하 구간 37.6초(초당 79.9건), idle 구간 61.1초
+CPU	service	gross ms/주문	net ms/주문	idle 코어	부하 평균 코어
+CPU	kafka	10.78	6.16	0.368	0.860
+CPU	mysql	10.11	9.13	0.078	0.807
+CPU	order-service	17.54	16.53	0.081	1.399
+CPU	payment-service	7.25	5.47	0.142	0.578
+CPU	product-service	9.25	8.18	0.085	0.738
+계정	user	문장/주문(gross)	문장/주문(net)	서버 ms/주문	문장 CPU ms/주문(net)
+계정	peekcart_order	16.19	15.98	56.68	3.15
+계정	peekcart_payment	9.87	9.04	32.58	1.66
+계정	peekcart_product	6.21	6.01	13.36	1.31
+MySQL	net 9.13ms/주문 = 문장 CPU 6.13ms(67%) + 문장 밖 3.01ms(33%)
+digest	schema	건/주문	CPU ms/주문	MySQL net 대비	서버 ms/주문	문장
+digest	peekcart_order	3.03	0.632	7%	50.661	COMMIT
+digest	peekcart_order	2.00	0.453	5%	0.945	SELECT `c1_0` . `id` , `c1_0` . `created_at` , `i1_0` . `cart_id` , `i1_0` . `id` , `i1_0` . `product_id` , `i1_0` . `quantity` , `c1_0` . `user_id` FROM `carts
+digest	peekcart_payment	2.17	0.443	5%	28.874	COMMIT
+digest	peekcart_payment	2.00	0.430	5%	1.279	INSERT IGNORE INTO `processed_events` ( `event_id` , `consumer_group` , `processed_at` ) VALUES (...)
+digest	peekcart_order	1.00	0.278	3%	0.453	UPDATE `orders` SET `address` = ? , `order_number` = ? , `ordered_at` = ? , `payment_requested_at` = ? , `payment_requested_pending` = ? , `phone` = ? , `receiv
+digest	peekcart_order	1.00	0.242	3%	0.735	INSERT INTO `orders` ( `address` , `order_number` , `ordered_at` , `payment_requested_at` , `payment_requested_pending` , `phone` , `receiver_name` , `reservati
+digest	peekcart_product	1.06	0.229	3%	11.034	COMMIT
+digest	peekcart_order	1.00	0.227	2%	0.813	INSERT INTO `outbox_events` ( `aggregate_id` , `aggregate_type` , `created_at` , `destination_partition` , `destination_topic` , `event_id` , `event_type` , `la
+digest	peekcart_payment	1.00	0.220	2%	0.352	UPDATE `payments` SET `amount` = ? , `approved_at` = ? , `method` = ? , `order_id` = ? , `payment_key` = ? , `ready_for_payment` = ? , `reservation_expires_at` 
+digest	peekcart_product	1.00	0.219	2%	0.399	UPDATE `inventories` `i1_0` SET `stock` = ( `i1_0` . `stock` - ? ) , `version` = ( `i1_0` . `version` + ? ) , `updated_at` = ? WHERE `i1_0` . `product_id` = ? A
+digest	peekcart_product	1.00	0.214	2%	0.457	INSERT INTO `stock_reservations` ( `approval_fenced` , `compensated_at` , `confirmed_at` , `created_at` , `expires_at` , `items` , `order_id` , `recovery_id` , 
+digest	peekcart_product	1.00	0.212	2%	0.377	INSERT INTO `outbox_events` ( `aggregate_id` , `aggregate_type` , `created_at` , `destination_partition` , `destination_topic` , `event_id` , `event_type` , `la
+digest	peekcart_payment	1.00	0.208	2%	0.775	INSERT INTO `payments` ( `amount` , `approved_at` , `created_at` , `method` , `order_id` , `payment_key` , `pg_order_id` , `ready_for_payment` , `reservation_ex
+digest	peekcart_order	1.00	0.203	2%	0.400	INSERT IGNORE INTO `processed_events` ( `event_id` , `consumer_group` , `processed_at` ) VALUES (...)
+digest	peekcart_product	1.00	0.203	2%	0.527	INSERT IGNORE INTO `processed_events` ( `event_id` , `consumer_group` , `processed_at` ) VALUES (...)
+대조	user	로컬 문장/주문(gross)	GKE 문장/주문	차이	판정
+대조	peekcart_order	16.19	16.35	-1%	같음
+대조	peekcart_payment	9.87	15.73	-37%	차이
+대조	peekcart_product	6.21	9.93	-37%	차이

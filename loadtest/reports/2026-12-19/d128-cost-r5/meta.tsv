@@ -1,0 +1,14 @@
+run_id	d128cost-1797612214
+commit	efe1ba00f4d0c352bc2ad71152a3ce7860db0b24
+image_tag	d128cost2
+image_order-service	sha256:9446edd88d02a7acea84344a7f687a72d4478105955b1399f1d3372ab60ac932
+image_product-service	sha256:9ed095e51be63262a033b2529ac4f251715662b5adcab8e879ba470f6070b642
+image_payment-service	sha256:f882108d0e87c78d3db5143f80e864588274d6db95c43da06a4a1ce0e6c322e7
+orders	3000
+concurrency	16
+products	200
+idle_s	60
+settle_s	60
+mysql_variables
+8.0.46	1	1	1	1
+host_cpus	8

@@ -139,11 +139,11 @@ pods_record() {
 # product · order · payment · mysql · kafka Pod 의 cgroup CPU 원값(D-128 P4). 같은 run 에서 Pod 마다 처리 속도가 다른 이유가
 # CPU 제한(throttled)인지, 노드 배치인지, MySQL · 브로커의 CPU 인지 가른다. psi_some_usec 는 cpu.pressure 의 some total 이다:
 # 실행 가능한데 CPU 를 받지 못한 시간이라 제한(quota)이 아닌 노드 경합도 잡는다. 읽지 못한 값은 '?' 다.
-# 차분은 run 앞뒤 같은 UID 끼리만 의미가 있다.
+# 차분은 run 앞뒤 같은 UID 끼리만 의미가 있다. gateway · user 는 sync 노드의 부하 구간 합을 내려고 뜬다(ADR-0054, d128-judge.py 노드).
 cpu_snapshot() {
   local stage="$1" svc pod uid node stat
   [ -f "$P-cpu.tsv" ] || printf 'stage\tepoch\tservice\tpod\tuid\tnode\tusage_usec\tthrottled_usec\tnr_periods\tnr_throttled\tpsi_some_usec\n' > "$P-cpu.tsv"
-  for svc in product-service order-service payment-service mysql kafka; do
+  for svc in product-service order-service payment-service mysql kafka gateway user-service; do
     for pod in $(kubectl -n "$NS" get pod -l "app=$svc" --field-selector=status.phase=Running -o jsonpath='{.items[*].metadata.name}' 2>/dev/null); do
       uid=$(kubectl -n "$NS" get pod "$pod" -o jsonpath='{.metadata.uid}' 2>/dev/null)
       node=$(kubectl -n "$NS" get pod "$pod" -o jsonpath='{.spec.nodeName}' 2>/dev/null)

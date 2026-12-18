@@ -1,0 +1,20 @@
+# MySQL 은 전용 노드(e2-standard-4, 할당 가능 3920m)에 혼자 있다(ADR-0054, role-placement 의 db).
+# 초당 170건에 2.7~2.9코어를 쓴다(D-128 §7.3, 낭비 제거 뒤 추정). 상한 3500m 은 여유 약 20% 이고, 요청 3000m 은 노드의
+# 시스템 Pod 몫을 남긴 보장분이다. 상위 overlay(gke-d002bc-mysql-2000m)의 2000m 을 덮는다. base 와 운영 overlay 는 ADR-0027 그대로다.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql
+  namespace: peekcart
+spec:
+  template:
+    spec:
+      containers:
+        - name: mysql
+          resources:
+            requests:
+              cpu: 3000m
+              memory: 512Mi
+            limits:
+              cpu: 3500m
+              memory: 1Gi

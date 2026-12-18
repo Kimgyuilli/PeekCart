@@ -103,7 +103,7 @@ Phase 1~4 의 단계별 환경 표 원문은 [Layer 1 이력 아카이브](progr
 
 ### 4-3. GKE
 
-- **노드**: 운영 overlay `k8s/overlays/gke/` 는 `e2-standard-4` 1대를 전제로 한다(`k8s/overlays/gke/README.md`). 최근 측정 세션(2026-10-24~26)은 `e2-standard-4` 2대(HPA 측정 때 3대)와 관측 스택 전용 `e2-standard-2` 1대를 썼고, 부하 발생기는 `e2-medium` VM 의 k6 v2.2.0 이다.
+- **노드**: 운영 overlay `k8s/overlays/gke/` 는 `e2-standard-4` 1대를 전제로 한다(`k8s/overlays/gke/README.md`). 측정 세션은 Pod 를 역할별 노드에 고정한다(`k8s/components/role-placement`). 역할은 MySQL 전용 `db`, Kafka · Redis 의 `data`, 동기 주문 경로 `sync`, 사가 소비자 `consumer` 이고 각각 `e2-standard-4` 1대다(see ADR-0054). 관측 스택은 전용 `e2-standard-2` 1대, 부하 발생기는 `e2-medium` VM 의 k6 v2.2.0 이다.
 - **이미지**: CI 가 이미지 6개(도메인 5 + gateway)를 GHCR 에 push 하고, GKE 는 `scripts/promote-images.sh` 로 Artifact Registry 에 승격한 이미지를 쓴다.
 - **배포**: `scripts/deploy-overlay.sh` 래퍼로 overlay 를 적용한다(`docs/02-architecture.md` §12). 측정 overlay(`k8s/overlays/gke-d002a*`·`gke-d002bc*`·`gke-d078-*`)와 측정 절차는 `loadtest/README.md` 에 있다.
 - **자원 기준**: base MySQL 은 requests 250m · limits 2000m 이다 (see ADR-0027). 측정 수치는 이 상한과 노드 구성을 함께 적는다.

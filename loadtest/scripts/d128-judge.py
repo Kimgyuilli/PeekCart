@@ -83,6 +83,7 @@ class Run:
         self.services = {row["pod"]: row["service"] for row in cpu}
         self.cpu = self.deltas(cpu, ("pod",), ("usage_usec", "nr_periods", "nr_throttled", "psi_some_usec", "epoch"),
                                uid=True)
+        self.node_cpu = self.load_node_cpu(cpu)
         self.ps = self.load_ps()
         self.rtt = self.load_rtt()
 
@@ -295,6 +296,29 @@ class Run:
                 total += results["success"][0]
         return total
 
+    @staticmethod
+    def load_node_cpu(cpu):
+        """노드별 부하 구간(load_start~load_end) 평균 코어 합과 Pod 수. 한 Pod 라도 값을 모르면 그 노드의 합은 None 이다.
+
+        노드 크기를 정한 결정(ADR-0054)이 노드 단위로 맞는지 본다. 러너가 CPU 를 뜨는 Pod 만 들어가므로 시스템 Pod 몫은 빠진다.
+        """
+        staged = collections.defaultdict(dict)
+        for row in cpu:
+            if row["stage"] in ("load_start", "load_end"):
+                staged[row["pod"]][row["stage"]] = row
+        nodes = {}
+        for stages in staged.values():
+            start, end = stages.get("load_start"), stages.get("load_end")
+            node = (end or start)["node"]
+            total, pods = nodes.get(node, (0.0, 0))
+            values = [num(r.get(k)) if r else None for r in (start, end) for k in ("usage_usec", "epoch")]
+            if None in values or start["uid"] != end["uid"] or values[3] <= values[1]:
+                total = None
+            elif total is not None:
+                total += (values[2] - values[0]) / ((values[3] - values[1]) * 1e6)
+            nodes[node] = (total, pods + 1)
+        return nodes
+
     def cpu_ratios(self, pod):
         delta = self.cpu.get((pod,))
         if not delta:
@@ -467,6 +491,8 @@ def report(run, out):
         if service in ("mysql", "kafka"):
             throttle, pressure = run.cpu_ratios(pod)
             print(f"자원\t{service}\t{pod}\t스로틀 {fmt(throttle, 3)}\tPSI {fmt(pressure, 3)}", file=out)
+    for node, (cores, pods) in sorted(run.node_cpu.items()):
+        print(f"노드\t{node}\t부하 구간 {fmt(cores)}코어\tPod {pods}개", file=out)
     syncs = run.syncs()
     print("파일 sync\t" + ("\t".join(f"{name} {count:g}회 평균 {fmt(avg, 3)}ms" for name, (count, avg) in sorted(syncs.items()))
                           or "?"), file=out)

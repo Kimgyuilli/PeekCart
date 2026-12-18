@@ -1,0 +1,60 @@
+SCHEMA_NAME	COUNT_STAR	SUM_TIMER_WAIT	SUM_CPU_TIME	SUM_LOCK_TIME	SUM_ROWS_EXAMINED	SUM_ROWS_SENT	DIGEST_TEXT
+peekcart_order	9092	149416232105000	1874326004000	0	0	0	COMMIT
+peekcart_order	5996	3224216039000	1413633493000	20296000000	2999	3000	SELECT `c1_0` . `id` , `c1_0` . `created_at` , `i1_0` . `cart_id` , `i1_0` . `id` , `i1_0` . `product_id` , `i1_0` . `quantity` , `c1_0` . `user_id` FROM `carts` `c1_0` LEFT JOIN `cart_items` `i1_0` ON `c1_0` . `id` = `i1_0` . `cart_id` WHERE `c1_0` . `user_id` = ?
+peekcart_payment	6470	87966178620000	1307066302000	0	0	0	COMMIT
+peekcart_payment	5999	3764332509000	1274667153000	16071000000	0	0	INSERT IGNORE INTO `processed_events` ( `event_id` , `consumer_group` , `processed_at` ) VALUES (...)
+peekcart_order	3000	1340367206000	804189661000	2506000000	3000	0	UPDATE `orders` SET `address` = ? , `order_number` = ? , `ordered_at` = ? , `payment_requested_at` = ? , `payment_requested_pending` = ? , `phone` = ? , `receiver_name` = ? , `reservation_confirmed_at` = ? , `reservation_expires_at` = ? , STATUS = ? , `total_amount` = ? , `user_id` = ? , `version` =
+peekcart_order	3000	2359031580000	725340443000	3947000000	0	0	INSERT INTO `orders` ( `address` , `order_number` , `ordered_at` , `payment_requested_at` , `payment_requested_pending` , `phone` , `receiver_name` , `reservation_confirmed_at` , `reservation_expires_at` , STATUS , `total_amount` , `user_id` , `version` , `zipcode` ) VALUES (...)
+peekcart_order	2999	2394312369000	721549774000	4833000000	0	0	INSERT INTO `outbox_events` ( `aggregate_id` , `aggregate_type` , `created_at` , `destination_partition` , `destination_topic` , `event_id` , `event_type` , `last_attempted_at` , `payload` , `published_at` , `record_key` , `record_kind` , `replay_headers` , `replay_root_record_id` , `replay_target_e
+peekcart_product	3160	32079665643000	692929626000	0	0	0	COMMIT
+peekcart_payment	3000	1199000722000	652431580000	2488000000	3000	0	UPDATE `payments` SET `amount` = ? , `approved_at` = ? , `method` = ? , `order_id` = ? , `payment_key` = ? , `ready_for_payment` = ? , `reservation_expires_at` = ? , STATUS = ? , `user_id` = ? , `version` = ? WHERE `id` = ? AND `version` = ?
+peekcart_payment	3000	2461727510000	629333963000	3338000000	0	0	INSERT INTO `payments` ( `amount` , `approved_at` , `created_at` , `method` , `order_id` , `payment_key` , `pg_order_id` , `ready_for_payment` , `reservation_expires_at` , STATUS , `user_id` , `version` ) VALUES (...)
+peekcart_product	2999	1080746953000	625877236000	9181000000	2999	0	UPDATE `inventories` `i1_0` SET `stock` = ( `i1_0` . `stock` - ? ) , `version` = ( `i1_0` . `version` + ? ) , `updated_at` = ? WHERE `i1_0` . `product_id` = ? AND `i1_0` . `stock` >= ?
+peekcart_product	3000	1148276878000	602158116000	3165000000	0	0	INSERT INTO `outbox_events` ( `aggregate_id` , `aggregate_type` , `created_at` , `destination_partition` , `destination_topic` , `event_id` , `event_type` , `last_attempted_at` , `payload` , `published_at` , `record_key` , `record_kind` , `replay_headers` , `replay_root_record_id` , `replay_target_e
+peekcart_order	2999	1207773573000	577307196000	5108000000	0	0	INSERT IGNORE INTO `processed_events` ( `event_id` , `consumer_group` , `processed_at` ) VALUES (...)
+peekcart_order	3000	1767605254000	573682333000	2781000000	0	0	INSERT INTO `carts` ( `created_at` , `user_id` ) VALUES (...)
+peekcart_product	2999	1441866902000	564765287000	10117000000	0	0	INSERT IGNORE INTO `processed_events` ( `event_id` , `consumer_group` , `processed_at` ) VALUES (...)
+peekcart_product	3000	1285953694000	546769739000	2316000000	0	0	INSERT INTO `stock_reservations` ( `approval_fenced` , `compensated_at` , `confirmed_at` , `created_at` , `expires_at` , `items` , `order_id` , `recovery_id` , `refund_failure_code` , `refund_resolved_at` , `refund_result` , `released_at` , `reserved_at` , `source_event_id` , STATUS , `updated_at` ,
+peekcart_order	3000	1014803389000	531692582000	3218000000	3000	0	DELETE FROM `cart_items` WHERE `id` = ?
+peekcart_payment	3000	1251333316000	504299109000	4256000000	3000	3000	SELECT `p1_0` . `id` , `p1_0` . `amount` , `p1_0` . `approved_at` , `p1_0` . `created_at` , `p1_0` . `method` , `p1_0` . `order_id` , `p1_0` . `payment_key` , `p1_0` . `pg_order_id` , `p1_0` . `ready_for_payment` , `p1_0` . `reservation_expires_at` , `p1_0` . `status` , `p1_0` . `user_id` , `p1_0` .
+peekcart_order	3000	927034758000	501916546000	3371000000	2999	3000	SELECT `o1_0` . `id` , `o1_0` . `address` , `o1_0` . `order_number` , `o1_0` . `ordered_at` , `o1_0` . `payment_requested_at` , `o1_0` . `payment_requested_pending` , `o1_0` . `phone` , `o1_0` . `receiver_name` , `o1_0` . `reservation_confirmed_at` , `o1_0` . `reservation_expires_at` , `o1_0` . `sta
+peekcart_product	3000	897804864000	491865472000	3252000000	0	0	SELECT `sr1_0` . `id` , `sr1_0` . `approval_fenced` , `sr1_0` . `compensated_at` , `sr1_0` . `confirmed_at` , `sr1_0` . `created_at` , `sr1_0` . `expires_at` , `sr1_0` . `items` , `sr1_0` . `order_id` , `sr1_0` . `recovery_id` , `sr1_0` . `refund_failure_code` , `sr1_0` . `refund_resolved_at` , `sr1
+peekcart_order	2997	885505296000	485244226000	20791000000	3000	3000	SELECT `ppc1_0` . `product_id` , `ppc1_0` . `product_name` , `ppc1_0` . `product_status` , `ppc1_0` . `source_version` , `ppc1_0` . `unit_price` , `ppc1_0` . `updated_at` FROM `product_price_cache` `ppc1_0` WHERE `ppc1_0` . `product_id` IN (...)
+peekcart_order	3000	1321672235000	450047757000	3804000000	0	0	INSERT INTO `order_items` ( `order_id` , `product_id` , `quantity` , `unit_price` ) VALUES (...)
+peekcart_order	2999	730399635000	423617101000	4865000000	2999	2999	SELECT `ppc1_0` . `unit_price` FROM `product_price_cache` `ppc1_0` WHERE `ppc1_0` . `product_id` = ?
+peekcart_order	3000	948985807000	413598820000	3077000000	0	0	INSERT INTO `cart_items` ( `cart_id` , `product_id` , `quantity` ) VALUES (...)
+peekcart_payment	3000	896857948000	389593260000	8990000000	0	0	SELECT `pc1_0` . `order_id` , `pc1_0` . `cancelled_at` FROM `payment_cancellations` `pc1_0` WHERE `pc1_0` . `order_id` = ? FOR UPDATE
+peekcart_payment	2999	735839989000	337115227000	3265000000	0	0	SELECT `prr1_0` . `order_id` , `prr1_0` . `received_at` , `prr1_0` . `reservation_expires_at` FROM `payment_reservation_results` `prr1_0` WHERE `prr1_0` . `order_id` = ? FOR UPDATE
+peekcart_order	10	579837500000	254906241000	17000000	3000	0	UPDATE `outbox_events` `oe1_0` SET STATUS = ? , `published_at` = ? WHERE `oe1_0` . `id` IN (...)
+peekcart_product	42	373203997000	164736705000	88000000	3000	0	UPDATE `outbox_events` `oe1_0` SET STATUS = ? , `published_at` = ? WHERE `oe1_0` . `id` IN (...)
+peekcart_product	12	118385372000	96439249000	186000000	28639	12	SELECT COUNT ( * ) AS `n` FROM `stock_reservations` WHERE `order_id` IN (...)
+peekcart_payment	12	109736710000	90765661000	57000000	35417	12	SELECT COUNT ( * ) AS `n` FROM `payments` WHERE `order_id` IN (...)
+peekcart_payment	144	199575744000	76983925000	2430000000	0	0	SELECT * FROM `payment_approvals` WHERE STATUS = ? AND `dispatch_deadline` <= ? ORDER BY `dispatch_deadline` LIMIT ? FOR UPDATE SKIP LOCKED
+peekcart_payment	12	64782332000	56841754000	849000000	41427	12	SELECT COUNT ( * ) AS `n` FROM `payments` WHERE `order_id` IN (...) AND `ready_for_payment`
+peekcart_payment	324	81386331000	39974082000	0	324	324	SELECT @@SESSION . `transaction_isolation`
+peekcart_order	39	46696546000	32428041000	120000000	3000	3000	SELECT `oe1_0` . `id` , `oe1_0` . `aggregate_id` , `oe1_0` . `aggregate_type` , `oe1_0` . `created_at` , `oe1_0` . `destination_partition` , `oe1_0` . `destination_topic` , `oe1_0` . `event_id` , `oe1_0` . `event_type` , `oe1_0` . `last_attempted_at` , `oe1_0` . `payload` , `oe1_0` . `published_at` 
+peekcart_product	53	56943209000	32218662000	478000000	3000	3000	SELECT `oe1_0` . `id` , `oe1_0` . `aggregate_id` , `oe1_0` . `aggregate_type` , `oe1_0` . `created_at` , `oe1_0` . `destination_partition` , `oe1_0` . `destination_topic` , `oe1_0` . `event_id` , `oe1_0` . `event_type` , `oe1_0` . `last_attempted_at` , `oe1_0` . `payload` , `oe1_0` . `published_at` 
+peekcart_order	46	51749081000	31644419000	333000000	46	0	UPDATE `shedlock` SET `lock_until` = TIMESTAMPADD ( MICROSECOND , ? , UTC_TIMESTAMP (?) ) , `locked_at` = UTC_TIMESTAMP (?) , `locked_by` = ? WHERE NAME = ? AND `lock_until` <= UTC_TIMESTAMP (?)
+peekcart_payment	68	55432833000	30482709000	238000000	0	0	SELECT `oe1_0` . `id` , `oe1_0` . `aggregate_id` , `oe1_0` . `aggregate_type` , `oe1_0` . `created_at` , `oe1_0` . `destination_partition` , `oe1_0` . `destination_topic` , `oe1_0` . `event_id` , `oe1_0` . `event_type` , `oe1_0` . `last_attempted_at` , `oe1_0` . `payload` , `oe1_0` . `published_at` 
+peekcart_payment	144	68700758000	30349834000	268000000	0	0	SELECT * FROM `payment_approvals` WHERE STATUS = ? ORDER BY `requested_at` LIMIT ? FOR UPDATE SKIP LOCKED
+peekcart_payment	75	60863372000	29757418000	310000000	75	0	UPDATE `shedlock` SET `lock_until` = TIMESTAMPADD ( MICROSECOND , ? , UTC_TIMESTAMP (?) ) , `locked_at` = UTC_TIMESTAMP (?) , `locked_by` = ? WHERE NAME = ? AND `lock_until` <= UTC_TIMESTAMP (?)
+peekcart_product	60	42555039000	29268918000	181000000	60	0	UPDATE `shedlock` SET `lock_until` = TIMESTAMPADD ( MICROSECOND , ? , UTC_TIMESTAMP (?) ) , `locked_at` = UTC_TIMESTAMP (?) , `locked_by` = ? WHERE NAME = ? AND `lock_until` <= UTC_TIMESTAMP (?)
+peekcart_payment	324	92805130000	21493621000	0	0	0	SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED
+peekcart_payment	75	36446875000	19325085000	100000000	75	0	UPDATE `shedlock` SET `lock_until` = IF ( TIMESTAMPADD ( MICROSECOND , ? , `locked_at` ) > UTC_TIMESTAMP (?) , TIMESTAMPADD ( MICROSECOND , ? , `locked_at` ) , UTC_TIMESTAMP (?) ) WHERE NAME = ? AND `locked_by` = ?
+peekcart_payment	324	40169342000	18210588000	0	0	0	SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ
+peekcart_product	60	26343748000	17880300000	158000000	60	0	UPDATE `shedlock` SET `lock_until` = IF ( TIMESTAMPADD ( MICROSECOND , ? , `locked_at` ) > UTC_TIMESTAMP (?) , TIMESTAMPADD ( MICROSECOND , ? , `locked_at` ) , UTC_TIMESTAMP (?) ) WHERE NAME = ? AND `locked_by` = ?
+peekcart_payment	36	72304335000	17231747000	243000000	0	0	SELECT `order_id` FROM `payment_refunds` WHERE STATUS = ? ORDER BY `requested_at` LIMIT ? FOR UPDATE SKIP LOCKED
+peekcart_order	12	22806918000	17047538000	497000000	36000	36000	SELECT `id` FROM `orders` WHERE `user_id` BETWEEN ? AND ?
+peekcart_order	13	19614374000	16990333000	67000000	31277	13	SELECT COUNT ( * ) AS `n` FROM `processed_events` WHERE `consumer_group` = ?
+peekcart_order	46	17875036000	12085829000	88000000	46	0	UPDATE `shedlock` SET `lock_until` = IF ( TIMESTAMPADD ( MICROSECOND , ? , `locked_at` ) > UTC_TIMESTAMP (?) , TIMESTAMPADD ( MICROSECOND , ? , `locked_at` ) , UTC_TIMESTAMP (?) ) WHERE NAME = ? AND `locked_by` = ?
+peekcart_product	12	9342541000	7390207000	774000000	975	12	SELECT COUNT ( * ) AS `n` FROM `outbox_events` WHERE STATUS = ?
+peekcart_payment	82	19261787000	6095956000	0	0	0	ROLLBACK
+peekcart_order	37	6248414000	4668872000	0	0	0	SET NAMES `utf8mb4`
+peekcart_order	12	5499960000	4366583000	78000000	612	12	SELECT COUNT ( * ) AS `n` FROM `outbox_events` WHERE STATUS = ?
+peekcart_product	67	20627293000	4279498000	0	0	0	ROLLBACK
+peekcart_product	7	6813625000	4097041000	74000000	0	0	SELECT `dlr1_0` . `id` FROM `dead_letter_records` `dlr1_0` WHERE `dlr1_0` . `publication_status` = ? ORDER BY `dlr1_0` . `id` LIMIT ?
+peekcart_payment	24	7634960000	3410123000	0	0	0	SET NAMES `utf8mb4`
+peekcart_order	53	7800332000	3301251000	0	0	0	ROLLBACK
+peekcart_order	7	4459583000	3079210000	21000000	0	0	SELECT `dlr1_0` . `id` FROM `dead_letter_records` `dlr1_0` WHERE `dlr1_0` . `publication_status` = ? ORDER BY `dlr1_0` . `id` LIMIT ?
+peekcart_product	24	4438875000	2708496000	0	0	0	SET NAMES `utf8mb4`
+peekcart_payment	7	6197332000	2081416000	20000000	0	0	SELECT `dlr1_0` . `id` FROM `dead_letter_records` `dlr1_0` WHERE `dlr1_0` . `publication_status` = ? ORDER BY `dlr1_0` . `id` LIMIT ?
