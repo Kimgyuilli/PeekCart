@@ -1,5 +1,6 @@
 package com.peekcart.order.infrastructure;
 
+import com.peekcart.global.idempotency.ProcessedEvent;
 import com.peekcart.global.idempotency.ProcessedEventRepository;
 import com.peekcart.order.infrastructure.kafka.OrderEventConsumer;
 import com.peekcart.support.AbstractIntegrationTest;
@@ -78,7 +79,7 @@ class OrderAutocommitContractIntegrationTest extends AbstractIntegrationTest {
 
         transactions.executeWithoutResult(status -> {
             assertThat(pool.getActiveConnections()).as("시작 직후").isEqualTo(idle);
-            processedEventRepository.exists("absent", GROUP);
+            processedEventRepository.saveIfAbsent(ProcessedEvent.create("first-statement", GROUP));
             assertThat(pool.getActiveConnections()).as("첫 문장 뒤").isEqualTo(idle + 1);
         });
     }
