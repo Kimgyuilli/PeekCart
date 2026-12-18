@@ -76,5 +76,5 @@
 | [0050](./0050-approval-dispatch-concurrency.md) | 결제 승인 dispatch 를 행 claim 으로 조정하는 작업 큐로 바꾼다 | Accepted | Phase 6 | 04, 05 |
 | [0051](./0051-inventory-conditional-update.md) | 재고 차감 · 반환을 조건부 원자 UPDATE 로 한다 | Partially Superseded | Phase 6 | 01, 03, 04, 07 |
 | [0052](./0052-order-created-partitions-and-consumer-concurrency.md) | order.created 를 6파티션으로 늘리고 사가 소비 동시성을 파티션 수에 맞춘다 | Accepted | Phase 6 | 02, 04, 06 |
-| [0053](./0053-inventory-conditional-update-revert-judgment.md) | ADR-0051 되돌림은 같은 세션의 조건부 UPDATE 유무 비교로 판정한다 | Accepted | Phase 6 | — |
+| [0053](./0053-inventory-conditional-update-revert-judgment.md) | ADR-0051 되돌림은 같은 세션의 조건부 UPDATE 유무 비교로 판정한다 | Accepted | Phase 6 | 04 |
 <!-- INDEX:END -->
