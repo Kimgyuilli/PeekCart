@@ -25,7 +25,7 @@ EPOCHS = list(range(0, 305, 5))
 LOAD = (100, 160)            # order.created 가 늘어나는 구간(표본 100 은 늘기 직전)
 PER_STEP = 280               # 파티션당 5초 유입(초당 56건)
 
-# Pod 이름 -> (노드, IP, 파티션, 5초당 소비, 성공 ms, 실패 건, 스로틀 비율, PSI total 차분, DB ms/건, 왕복 µs)
+# Pod 이름 -> (노드, IP, 파티션, 5초당 소비(파티션마다. {파티션: 값} 이면 파티션별), 성공 ms, 실패 건, 스로틀 비율, PSI total 차분, DB ms/건, 왕복 µs)
 PODS = {
     "product-a": ("n2", "10.0.0.1", [0], None, 8.0, 0, 0.0, 1_000_000, 3.0, 250),
     "product-b": ("n1", "10.0.0.2", [1], 100, 12.0, 0, 0.1, 2_000_000, 2.9, 250),
@@ -65,7 +65,8 @@ class RunBuilder:
             for pod, (_, ip, partitions, per_step, *_rest) in self.pods.items():
                 for partition in partitions:
                     host = self.hosts.get((partition, epoch), ip)
-                    cur, end = consumed(epoch, per_step), log_end(epoch)
+                    step = per_step.get(partition) if isinstance(per_step, dict) else per_step
+                    cur, end = consumed(epoch, step), log_end(epoch)
                     lines.append(f"{epoch}\t{PRODUCT}\torder.created\t{partition}\t{cur}\t{end}\t{end - cur}\t{host}")
             for partition in range(3):
                 cur, end = consumed(epoch, self.payment_per_step), log_end(epoch)
@@ -174,6 +175,43 @@ class JudgeTest(unittest.TestCase):
         self.assertEqual(len(product["pods"]["product-b"]["threads"]), 2)
         self.assertEqual(len(product["pods"]["product-b"]["partitions"]), 2)
         self.assertAlmostEqual(product["pods"]["product-b"]["m"], (12 + 20) / 2)
+
+    def concurrent_product_b(self, per_step):
+        """product-b 에 파티션 1 · 4 와 스레드 둘(`-0` 12ms, `-1` 20ms)을 둔다."""
+        pods = dict(PODS, **{"product-b": PODS["product-b"][:2] + ([1, 4], per_step) + PODS["product-b"][4:]})
+        prefix = RunBuilder(self.tmp.name, pods=pods).build()
+        with (prefix.parent / f"{prefix.name}-listener.tsv").open("a") as listener:
+            listener.write(f"product-service\tproduct-b\t{PRODUCT}-1\tsuccess\t3360\t{3360 * 20 / 1000}\t20\n")
+        return judge.Run(prefix, 170).groups()[0][PRODUCT]["pods"]["product-b"]
+
+    def test_thread_cycle_is_pod_cycle_times_busy_threads(self):
+        """스레드 둘이 파티션 하나씩 밀린 채 일하면 Pod 는 5초에 200건(주기 25ms)을 내지만 스레드 하나는 레코드 하나에
+        50ms 를 쓴다. 리스너 밖 · 로컬 대비 초과는 스레드 시간(리스너 평균 16ms)과 견줘야 음수가 나지 않는다(D-128 P6)."""
+        b = self.concurrent_product_b(100)
+        self.assertAlmostEqual(b["cycle"], 5 / 200 * 1000)
+        self.assertEqual(b["thread_count"], 2)
+        self.assertAlmostEqual(b["thread_cycle"], 5 / 100 * 1000)
+        self.assertGreater(b["thread_cycle"] - b["m"], 0)
+        parts = judge.excess(PRODUCT, b)
+        self.assertAlmostEqual(parts["total"], 50 - judge.LOCAL[PRODUCT]["cycle"])
+        self.assertAlmostEqual(sum(parts[name] for name, _ in judge.COMPONENTS), parts["total"])
+
+    def test_thread_cycle_needs_every_partition_behind(self):
+        """파티션 4 가 따라가면 그 스레드는 논다. lag 합으로는 Pod 가 밀려 있어도 스레드 주기를 내지 않는다.
+        합 조건의 Pod 주기에 스레드 수를 곱하면 노는 스레드 몫만큼 스레드 주기가 부푼다."""
+        b = self.concurrent_product_b({1: 100, 4: None})
+        self.assertIsNotNone(b["cycle"])
+        self.assertIsNone(b["thread_cycle"])
+        self.assertIsNone(judge.excess(PRODUCT, b))
+
+    def test_single_thread_with_many_partitions_keeps_pod_cycle(self):
+        """스레드 하나가 파티션 셋을 맡으면 하나만 밀려도 그 스레드는 바쁘다. 스레드 주기는 Pod 주기와 같다(P4 의 order · payment)."""
+        pods = dict(PODS, **{"product-b": PODS["product-b"][:2] + ([1, 4], {1: 100, 4: None}) + PODS["product-b"][4:]})
+        b = RunBuilder(self.tmp.name, pods=pods).build()
+        b = judge.Run(b, 170).groups()[0][PRODUCT]["pods"]["product-b"]
+        self.assertEqual(b["thread_count"], 1)
+        self.assertIsNotNone(b["cycle"])
+        self.assertEqual(b["thread_cycle"], b["cycle"])
 
     def test_r2_capacity_equal_to_rps_is_not_bound(self):
         run = self.run_of()
@@ -335,7 +373,7 @@ class JudgeTest(unittest.TestCase):
         self.assertIn(f"요약\tcontend\t{PRODUCT}\tR1 밀림 1/1\tR2 리스너 밖이 상한 1", out)
         self.assertIn(f"요약\tspread\t{PAYMENT}\tR1 밀림 1/1\tR2 리스너 시간이 상한 1", out)
         contend, spread, local = 100.0, 5 / 90 * 1000, 1000 / 85.6
-        self.assertIn(f"경합 몫\t{PRODUCT}\tcontend {contend:.2f} - spread {spread:.2f} = {contend - spread:.2f}ms, "
+        self.assertIn(f"경합 몫\t{PRODUCT}\t스레드 주기 contend {contend:.2f} - spread {spread:.2f} = {contend - spread:.2f}ms, "
                       f"contend 초과의 {(contend - spread) / (contend - local):.0%}", out)
         self.assertIn("자원\tmysql\tmysql-1\t스로틀 0.100", out)
         self.assertIn("파일 sync\tbinlog 1000회 평균 2.000ms", out)
