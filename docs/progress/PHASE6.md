@@ -618,3 +618,15 @@ P4 결과에 §4.4 P5 표를 적용하고, 표가 멈추라는 곳을 사용자�
 
 미충족과 범위 밖:
 - MySQL · order 자원 조정(사용자 결정, 새 ADR 후보), 낭비 두 건의 수정 PR, 다음 P6 세션과 ADR-0053 비교 run 의 고정.
+
+## 2026-12-19 — D-128 P8 멱등 기록 한 문장 (D-128)
+
+[PR301](https://github.com/Kimgyuilli/PeekCart/pull/301) · 계획 `D-128` §7.1.
+
+- 사용자 결정: P7 결과로 낭비 수정과 자원 ADR 을 함께 한다(계획 §7, P8~P10).
+- `IdempotencyChecker` 는 존재 확인 SELECT 없이 `INSERT IGNORE` 의 바뀐 행 수로 새 이벤트를 판정한다. 소비마다 조회 한 건이 준다.
+- 이전 구현은 동시 중복에서 호출자 커밋이 `UnexpectedRollbackException` 으로 실패했다(새 시험을 이전 구현에 돌려 확인). 이 수정으로
+  함께 없어진다.
+
+미충족과 범위 밖:
+- P9 payment · product autocommit, P10 자원 ADR, P6 재측정.
