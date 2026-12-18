@@ -92,6 +92,9 @@ tasks.named('test') {
     systemProperty 'app.scheduling.enabled', 'false'
     systemProperty 'app.kafka.listener.enabled', 'false'
     systemProperty 'junit.jupiter.testclass.order.default', 'org.junit.jupiter.api.ClassOrderer$Random'
+    // D-128 P9: 풀이 autocommit 을 끄므로, 커밋하지 않은 쓰기를 남긴 채 반납된 커넥션을 시험마다 실패시킨다
+    // (TransactionlessWriteGuard.Check, META-INF/services 로 등록).
+    systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
     if (productTestSeed) {
         systemProperty 'junit.jupiter.execution.order.random.seed', productTestSeed
     }
