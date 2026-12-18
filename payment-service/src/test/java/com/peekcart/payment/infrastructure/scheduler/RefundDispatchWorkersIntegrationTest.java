@@ -1,5 +1,6 @@
 package com.peekcart.payment.infrastructure.scheduler;
 
+import com.peekcart.support.FixtureJdbc;
 import com.peekcart.payment.application.PaymentRefundService;
 import com.peekcart.payment.application.RefundProperties;
 import com.peekcart.payment.domain.model.Payment;
@@ -65,7 +66,14 @@ class RefundDispatchWorkersIntegrationTest extends AbstractIntegrationTest {
     @Autowired RefundDispatcher dispatcher;
     @Autowired PaymentRepository payments;
     @Autowired ApplicationContext context;
-    @Autowired JdbcTemplate jdbc;
+    /** fixture 쓰기는 커밋한다. 풀이 autocommit 을 꺼서 트랜잭션 밖 쓰기는 반납 때 롤백된다(D-128 P9). */
+    JdbcTemplate jdbc;
+
+    @Autowired
+    void jdbcFixture(javax.sql.DataSource dataSource, org.springframework.transaction.support.TransactionTemplate transactions) {
+        jdbc = FixtureJdbc.committing(dataSource, transactions);
+    }
+
     @MockitoSpyBean PaymentRefundRepository refunds;
     @MockitoBean TossPaymentClient pg;
 

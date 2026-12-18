@@ -1,5 +1,6 @@
 package com.peekcart.product.application;
 
+import com.peekcart.support.FixtureJdbc;
 import com.peekcart.global.outbox.dto.ReservedItemPayload;
 import com.peekcart.product.domain.model.*;
 import com.peekcart.product.domain.repository.InventoryRepository;
@@ -29,7 +30,14 @@ class ApprovalFenceContentionIntegrationTest extends AbstractIntegrationTest {
     @Autowired StockReservationService service;
     @Autowired StockReservationRepository reservations;
     @Autowired InventoryRepository inventories;
-    @Autowired JdbcTemplate jdbc;
+    /** fixture 쓰기는 커밋한다. 풀이 autocommit 을 꺼서 트랜잭션 밖 쓰기는 반납 때 롤백된다(D-128 P9). */
+    JdbcTemplate jdbc;
+
+    @Autowired
+    void jdbcFixture(javax.sql.DataSource dataSource, TransactionTemplate transactions) {
+        jdbc = FixtureJdbc.committing(dataSource, transactions);
+    }
+
     @Autowired PlatformTransactionManager transactionManager;
     private Long productId;
 

@@ -1,5 +1,6 @@
 package com.peekcart.payment.infrastructure.scheduler;
 
+import com.peekcart.support.FixtureJdbc;
 import com.peekcart.payment.application.ApprovalOutcome;
 import com.peekcart.payment.application.DispatchClaim;
 import com.peekcart.payment.application.PaymentApprovalProperties;
@@ -63,7 +64,14 @@ class ApprovalDispatchWorkersIntegrationTest extends AbstractIntegrationTest {
     @Autowired PaymentApprovalService approvalService;
     @Autowired PaymentApprovalRepository approvals;
     @Autowired ApprovalDispatcher dispatcher;
-    @Autowired JdbcTemplate jdbc;
+    /** fixture 쓰기는 커밋한다. 풀이 autocommit 을 꺼서 트랜잭션 밖 쓰기는 반납 때 롤백된다(D-128 P9). */
+    JdbcTemplate jdbc;
+
+    @Autowired
+    void jdbcFixture(javax.sql.DataSource dataSource, org.springframework.transaction.support.TransactionTemplate transactions) {
+        jdbc = FixtureJdbc.committing(dataSource, transactions);
+    }
+
     @MockitoSpyBean PaymentRepository payments;
     @MockitoBean ApprovalExecutor executor;
 

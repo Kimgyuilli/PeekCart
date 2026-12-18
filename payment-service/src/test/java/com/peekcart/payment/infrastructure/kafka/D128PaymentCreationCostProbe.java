@@ -1,5 +1,6 @@
 package com.peekcart.payment.infrastructure.kafka;
 
+import com.peekcart.support.FixtureJdbc;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.peekcart.global.outbox.dto.KafkaEventEnvelope;
 import com.peekcart.global.outbox.dto.OrderCreatedPayload;
@@ -68,7 +69,13 @@ class D128PaymentCreationCostProbe extends AbstractIntegrationTest {
     @Autowired KafkaAdmin kafkaAdmin;
     @Autowired ObjectMapper mapper;
     @Autowired MeterRegistry meterRegistry;
-    @Autowired JdbcTemplate jdbc;
+    /** fixture 쓰기는 커밋한다. 풀이 autocommit 을 꺼서 트랜잭션 밖 쓰기는 반납 때 롤백된다(D-128 P9). */
+    JdbcTemplate jdbc;
+
+    @Autowired
+    void jdbcFixture(javax.sql.DataSource dataSource, org.springframework.transaction.support.TransactionTemplate transactions) {
+        jdbc = FixtureJdbc.committing(dataSource, transactions);
+    }
 
     private long nextOrderId = 1;
 
