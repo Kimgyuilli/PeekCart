@@ -6,19 +6,13 @@ package com.peekcart.global.idempotency;
 public interface ProcessedEventRepository {
 
     /**
-     * 해당 이벤트가 특정 Consumer Group에서 이미 처리되었는지 확인한다.
+     * 처리 이력이 없을 때만 기록한다. 한 문장({@code INSERT IGNORE})이라 존재 확인 조회가 따로 없다.
+     * <p>
+     * 같은 키를 다른 트랜잭션이 기록하고 아직 커밋하지 않았으면 그 트랜잭션이 끝날 때까지 기다린다. 그쪽이 커밋하면
+     * {@code false}, 롤백하면 이번 기록이 들어가 {@code true} 다. 호출자의 트랜잭션 안에서만 부른다.
      *
-     * @param eventId       이벤트 ID
-     * @param consumerGroup Consumer Group ID
-     * @return 이미 처리된 경우 {@code true}
+     * @param event 처리 이력
+     * @return 이번에 기록했으면 {@code true}, 이미 있으면 {@code false}
      */
-    boolean exists(String eventId, String consumerGroup);
-
-    /**
-     * 처리 이력을 저장한다.
-     *
-     * @param event 처리 이력 엔티티
-     * @return 저장된 엔티티
-     */
-    ProcessedEvent save(ProcessedEvent event);
+    boolean saveIfAbsent(ProcessedEvent event);
 }

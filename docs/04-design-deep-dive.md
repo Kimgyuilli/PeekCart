@@ -245,13 +245,15 @@ at-least-once 보장으로 인해 동일 이벤트가 중복 소비될 수 있�
 처리 전략: processed_events 테이블 — save-first + UK 선점 패턴
 
 Consumer 수신 시:
-  1. (event_id, consumer_group)을 processed_events 테이블에서 조회 (빠른 경로)
-  2. 이미 존재하면 → 중복 메시지로 판단, 처리 건너뜀
-  3. 존재하지 않으면 → processed_events에 처리 이력 선점 기록 (INSERT)
-     - UK 충돌(DataIntegrityViolationException) 발생 시 → 동시 중복으로 판단, 처리 건너뜀
-  4. 비즈니스 로직 실행 (호출자 @Transactional 컨텍스트에 참여)
+  1. processed_events 에 처리 이력을 INSERT IGNORE 로 기록한다 (조회 없이 한 문장)
+  2. 바뀐 행이 0 이면 → 중복 메시지로 판단, 처리 건너뜀
+     - 같은 키를 다른 트랜잭션이 기록 중이면 그 트랜잭션이 끝날 때까지 기다렸다가 그 결과를 따른다
+     - 예외가 없어 호출자 트랜잭션은 정상 커밋된다
+  3. 바뀐 행이 1 이면 → 비즈니스 로직 실행 (호출자 @Transactional 컨텍스트에 참여)
      - 실패 시 트랜잭션 롤백 → 처리 이력도 함께 삭제되어 재처리 가능
 ```
+
+`IGNORE` 는 UK 충돌 말고도 길이 초과 같은 오류를 경고로 낮춘다. 그래서 `ProcessedEvent.create` 가 값(빈 값 · 컬럼 길이)을 먼저 검사한다.
 
 `event_id`는 Outbox 이벤트 생성 시 UUID로 부여합니다.
 

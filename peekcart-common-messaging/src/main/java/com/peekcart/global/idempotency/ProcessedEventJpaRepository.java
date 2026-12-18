@@ -13,7 +13,17 @@ import java.time.LocalDateTime;
  */
 public interface ProcessedEventJpaRepository extends JpaRepository<ProcessedEvent, Long> {
 
-    boolean existsByEventIdAndConsumerGroup(String eventId, String consumerGroup);
+    /**
+     * UK {@code (event_id, consumer_group)} 가 없을 때만 넣는다. 바뀐 행 수가 1 이면 새 기록, 0 이면 중복이다.
+     * {@code IGNORE} 는 UK 충돌 말고도 길이 초과 같은 오류를 경고로 낮추므로 값은 {@link ProcessedEvent#create} 가 먼저 검사한다.
+     * {@code ON DUPLICATE KEY UPDATE} 는 Connector/J 기본값({@code useAffectedRows=false})에서 중복도 1행으로 세어 쓰지 않는다.
+     */
+    @Modifying
+    @Query(value = "INSERT IGNORE INTO processed_events (event_id, consumer_group, processed_at) "
+            + "VALUES (:eventId, :consumerGroup, :processedAt)", nativeQuery = true)
+    int insertIgnore(@Param("eventId") String eventId,
+                     @Param("consumerGroup") String consumerGroup,
+                     @Param("processedAt") LocalDateTime processedAt);
 
     /**
      * retention cleanup 배치 삭제 (ADR-0012 D5).
