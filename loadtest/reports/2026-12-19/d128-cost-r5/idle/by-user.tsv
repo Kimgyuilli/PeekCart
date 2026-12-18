@@ -1,0 +1,17 @@
+USER	EVENT_NAME	COUNT_STAR	SUM_TIMER_WAIT	SUM_CPU_TIME	SUM_LOCK_TIME	SUM_ROWS_EXAMINED
+peekcart_order	statement/sql/commit	284	1690345750000	120455918000	0	0
+peekcart_order	statement/sql/update	284	324903380000	224579213000	1599000000	284
+peekcart_order	statement/sql/select	142	100212583000	73586581000	826000000	1000
+peekcart_order	statement/com/Ping	191	34212670000	26743204000	0	0
+peekcart_order	statement/sql/rollback	155	18416870000	15394876000	0	0
+peekcart_payment	statement/sql/commit	844	1162236739000	172241492000	0	0
+peekcart_payment	statement/sql/select	1274	454914526000	395731465000	4923000000	568
+peekcart_payment	statement/sql/update	276	184493591000	179318587000	1733000000	276
+peekcart_payment	statement/sql/set_option	1136	106381703000	83821765000	0	0
+peekcart_payment	statement/com/Ping	423	77941292000	60123639000	0	0
+peekcart_payment	statement/sql/rollback	151	18690244000	15678663000	0	0
+peekcart_product	statement/sql/commit	275	1141896828000	99935380000	0	0
+peekcart_product	statement/sql/update	274	190309336000	177205841000	1322000000	274
+peekcart_product	statement/sql/select	137	73962880000	69402501000	947000000	0
+peekcart_product	statement/com/Ping	157	31101287000	22885248000	0	0
+peekcart_product	statement/sql/rollback	149	21922004000	17704918000	0	0
