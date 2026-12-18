@@ -1,0 +1,14 @@
+NAME                               READY   STATUS    RESTARTS      AGE     IP            NODE                                              NOMINATED NODE   READINESS GATES
+gateway-69fbbb5656-2zznt           1/1     Running   0             21m     10.104.1.11   gke-peekcart-d078-sync-pool-89f2191d-lrgh         <none>           <none>
+gateway-69fbbb5656-lwd7l           1/1     Running   0             21m     10.104.1.10   gke-peekcart-d078-sync-pool-89f2191d-lrgh         <none>           <none>
+kafka-5cdc796bd8-9szgz             1/1     Running   0             26m     10.104.0.17   gke-peekcart-d078-default-pool-9c38e71a-j5vn      <none>           <none>
+kafka-lag-probe                    1/1     Running   0             5m9s    10.104.3.13   gke-peekcart-d078-monitoring-pool-5aa5e1a8-hqbb   <none>           <none>
+mysql-84c578b767-rdgjc             1/1     Running   0             21m     10.104.0.18   gke-peekcart-d078-default-pool-9c38e71a-j5vn      <none>           <none>
+order-service-5bcbd48646-nbd4n     1/1     Running   1 (20m ago)   21m     10.104.1.8    gke-peekcart-d078-sync-pool-89f2191d-lrgh         <none>           <none>
+payment-service-756d9f64cb-djc9l   1/1     Running   0             4m43s   10.104.2.14   gke-peekcart-d078-consumer-pool-ac04f68f-xkl4     <none>           <none>
+pg-stub-57c6c9cd56-8g2gf           1/1     Running   0             10m     10.104.3.12   gke-peekcart-d078-monitoring-pool-5aa5e1a8-hqbb   <none>           <none>
+product-service-7c84f564b4-944m5   1/1     Running   0             21m     10.104.2.11   gke-peekcart-d078-consumer-pool-ac04f68f-xkl4     <none>           <none>
+product-service-7c84f564b4-llf75   1/1     Running   0             21m     10.104.2.10   gke-peekcart-d078-consumer-pool-ac04f68f-xkl4     <none>           <none>
+product-service-7c84f564b4-m5l4j   1/1     Running   0             21m     10.104.2.12   gke-peekcart-d078-consumer-pool-ac04f68f-xkl4     <none>           <none>
+redis-5df4c685cb-xk8p9             1/1     Running   0             21m     10.104.0.19   gke-peekcart-d078-default-pool-9c38e71a-j5vn      <none>           <none>
+user-service-7d45674f48-7gbmc      1/1     Running   1 (20m ago)   20m     10.104.1.9    gke-peekcart-d078-sync-pool-89f2191d-lrgh         <none>           <none>
