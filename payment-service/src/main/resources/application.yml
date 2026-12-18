@@ -17,6 +17,12 @@ spring:
     name: payment-service
   profiles:
     active: local
+  # autocommit 을 끄고 커밋은 트랜잭션이 맡는다 (D-128 P9, see ADR-0052). 동작 규약이라 base 소유(ADR-0007).
+  # 풀 기본값(autocommit=true)이면 트랜잭션마다 시작과 끝에 SET autocommit 이 한 번씩 나간다(D-128 P7 실측, 주문당 약 4%).
+  # 끈 풀에서는 트랜잭션 밖 쓰기가 반납 때 롤백되므로 DB 쓰기는 트랜잭션 안에서만 한다. 시험은
+  # TransactionlessWriteGuard 가 커밋 없이 반납된 쓰기를 실패시킨다.
+  # provider_disables_autocommit 은 Hibernate 에게 풀이 이미 autocommit 을 껐다고 알린다(order 와 같은 이유, D-128 §5.6).
+  #
   # 커넥션 풀 크기 (ADR-0052 D3, D-128 §5.7). 동작 규약이라 base 소유(ADR-0007).
   # 풀 = 커넥션을 동시에 잡을 수 있는 스레드의 합이다. 업무 리스너 스레드(동시성 합) + 스케줄 풀(outbox poller 포함)
   # + 커넥션을 잡는 작업자 + 한 스레드가 커넥션 둘을 잡는 경로 + 동기 요청 수요.
@@ -26,11 +32,14 @@ spring:
   # scripts/tests/test_connection_budget.py 가 overlay 마다 Pod 수를 곱한 합이 MySQL max_connections 안인지 본다.
   datasource:
     hikari:
+      auto-commit: false
       maximum-pool-size: 33
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+    properties:
+      hibernate.connection.provider_disables_autocommit: true
   flyway:
     # DB-per-service: 자기 스키마(peekcart_payment)에 자기 모듈 마이그레이션만 적용.
     enabled: true
