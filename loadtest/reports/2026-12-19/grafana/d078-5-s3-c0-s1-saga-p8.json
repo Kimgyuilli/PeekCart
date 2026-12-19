@@ -1,0 +1,21 @@
+{
+  "dashboard_uid": "peekcart-saga-messaging",
+  "panel_id": 8,
+  "title": "누적 실패 · DLQ 유입 (Pod 기동 이후)",
+  "start": 1797639765,
+  "end": 1797640133,
+  "step_seconds": 15,
+  "rate_interval": "1m",
+  "targets": [
+    {
+      "expr": "sum by (cause) (kafka_listener_delivery_failed_total{application=\"product-service\"})",
+      "legendFormat": "failed {{cause}}",
+      "result": []
+    },
+    {
+      "expr": "sum (kafka_listener_recovered_total{application=\"product-service\"})",
+      "legendFormat": "recovered (DLQ)",
+      "result": []
+    }
+  ]
+}
