@@ -1,0 +1,2 @@
+try 1 10:53:15
+peekcart-d078  asia-northeast3-a  1.35.9-gke.1673001  34.64.174.177  e2-standard-4  1.35.9-gke.1673001  1          RUNNING  IPV4

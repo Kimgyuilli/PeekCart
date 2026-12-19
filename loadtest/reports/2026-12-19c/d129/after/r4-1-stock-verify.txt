@@ -1,0 +1,6 @@
+negative_stock_rows
+0
+status	cnt
+CONFIRMED	711
+RELEASED	54
+RESERVED	435

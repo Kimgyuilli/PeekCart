@@ -1,0 +1,11 @@
+secret/payment-service-secret patched
+deployment.apps/payment-service restarted
+deployment "gateway" successfully rolled out
+deployment "kafka" successfully rolled out
+error: deployment "mysql" exceeded its progress deadline
+error: deployment "order-service" exceeded its progress deadline
+error: deployment "payment-service" exceeded its progress deadline
+deployment "pg-stub" successfully rolled out
+error: deployment "product-service" exceeded its progress deadline
+deployment "redis" successfully rolled out
+error: deployment "user-service" exceeded its progress deadline

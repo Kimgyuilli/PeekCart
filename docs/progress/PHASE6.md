@@ -670,3 +670,15 @@ P4 결과에 §4.4 P5 표를 적용하고, 표가 멈추라는 곳을 사용자�
 미충족과 범위 밖:
 - D-129 R4(after + Pod 삭제) 3회가 k6 부하 판정 무효다. 원인 확인이 남았다.
 - CI 워크플로와 main 필수 체크는 사용자 지시로 꺼져 있다.
+
+## 2026-12-19 — D-129 R1 · R4 재측정과 완료 (D-129)
+
+[PR309](https://github.com/Kimgyuilli/PeekCart/pull/309) · [PR310](https://github.com/Kimgyuilli/PeekCart/pull/310) · 증적 `evidence/d129-payment-gke-2026-12-19.md`.
+
+- 2026-12-19b 의 R4 무효는 러너가 Pod 삭제를 k6 setup 중에 한 결함이었다. k6 setup 끝(`LOAD_START`)부터 세게 고쳤다.
+- 부하 중 크래시로 다시 돈 R1 · R4 세 run 은 모두 불변식을 지켰고 PG 호출 전 중단 0건이다. after 는 크래시 중에도 승인 지연
+  중앙값 1.3~1.5초다.
+- Pod 삭제 run 은 replica 1개에서 결제 준비 거절이 의도된 결과라 k6 부하 판정 대신 불변식으로 판정한다(D-129 §4.5 정정).
+
+미충족과 범위 밖:
+- CI 워크플로와 main 필수 체크는 사용자 지시로 꺼져 있다.

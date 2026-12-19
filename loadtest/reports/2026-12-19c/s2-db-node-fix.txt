@@ -1,0 +1,5 @@
+node/gke-peekcart-d078-db-pool-6b72b9fe-f6gk cordoned
+pod "kube-dns-785f9bbc7d-kcqcg" deleted from kube-system namespace
+pod "konnectivity-agent-8694fcd474-n9nvv" deleted from kube-system namespace
+node/gke-peekcart-d078-db-pool-6b72b9fe-f6gk uncordoned
+error: deployment "mysql" exceeded its progress deadline
