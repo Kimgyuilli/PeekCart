@@ -1,0 +1,14 @@
+NAME                               READY   STATUS    RESTARTS   AGE    IP           NODE                                              NOMINATED NODE   READINESS GATES
+gateway-b7cc778d8-k7rtp            1/1     Running   0          89m    10.48.2.10   gke-peekcart-d078-sync-pool-84bc6a38-0h4k         <none>           <none>
+gateway-b7cc778d8-mlzt2            1/1     Running   0          89m    10.48.2.9    gke-peekcart-d078-sync-pool-84bc6a38-0h4k         <none>           <none>
+kafka-5cdc796bd8-7hxfd             1/1     Running   0          141m   10.48.0.18   gke-peekcart-d078-default-pool-2706fd9f-gl89      <none>           <none>
+kafka-lag-probe                    1/1     Running   0          83m    10.48.4.12   gke-peekcart-d078-monitoring-pool-54b8f52d-3s2c   <none>           <none>
+mysql-5d97f7dc79-xqtrw             1/1     Running   0          89m    10.48.1.8    gke-peekcart-d078-db-pool-5bd3401a-rx2w           <none>           <none>
+order-service-7999488c6b-qww45     1/1     Running   0          89m    10.48.2.8    gke-peekcart-d078-sync-pool-84bc6a38-0h4k         <none>           <none>
+payment-service-d7d5bc796-mp69w    1/1     Running   0          18m    10.48.3.18   gke-peekcart-d078-consumer-pool-5dfda5ec-04ww     <none>           <none>
+pg-stub-57c6c9cd56-bjxx9           1/1     Running   0          89m    10.48.4.11   gke-peekcart-d078-monitoring-pool-54b8f52d-3s2c   <none>           <none>
+product-service-6cb6bc97dd-dzf6d   1/1     Running   0          40m    10.48.3.16   gke-peekcart-d078-consumer-pool-5dfda5ec-04ww     <none>           <none>
+product-service-6cb6bc97dd-hjwdl   1/1     Running   0          40m    10.48.3.15   gke-peekcart-d078-consumer-pool-5dfda5ec-04ww     <none>           <none>
+product-service-6cb6bc97dd-x625j   1/1     Running   0          39m    10.48.3.17   gke-peekcart-d078-consumer-pool-5dfda5ec-04ww     <none>           <none>
+redis-5df4c685cb-f8dzm             1/1     Running   0          89m    10.48.0.19   gke-peekcart-d078-default-pool-2706fd9f-gl89      <none>           <none>
+user-service-69847957c6-mmnns      1/1     Running   0          89m    10.48.2.11   gke-peekcart-d078-sync-pool-84bc6a38-0h4k         <none>           <none>

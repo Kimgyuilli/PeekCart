@@ -1,0 +1,34 @@
+LAST SEEN   TYPE      REASON              OBJECT                                  MESSAGE
+51m         Normal    SuccessfulCreate    replicaset/payment-service-55f8fcf98c   Created pod: payment-service-55f8fcf98c-xsnf7
+51m         Normal    Scheduled           pod/payment-service-55f8fcf98c-xsnf7    Successfully assigned peekcart/payment-service-55f8fcf98c-xsnf7 to gke-peekcart-d078-consumer-pool-5dfda5ec-04ww
+51m         Normal    ScalingReplicaSet   deployment/payment-service              Scaled up replica set payment-service-55f8fcf98c from 0 to 1
+51m         Normal    Pulling             pod/payment-service-55f8fcf98c-xsnf7    Pulling image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:e09953a929b97e0cc948a14cc6c6dfc7f9461aab509ae080e9d8cc943db0f7b3"
+51m         Normal    Started             pod/payment-service-55f8fcf98c-xsnf7    Container started
+51m         Normal    Created             pod/payment-service-55f8fcf98c-xsnf7    Container created
+51m         Normal    Pulled              pod/payment-service-55f8fcf98c-xsnf7    Successfully pulled image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:e09953a929b97e0cc948a14cc6c6dfc7f9461aab509ae080e9d8cc943db0f7b3" in 2.751s (2.751s including waiting). Image size: 208041930 bytes.
+51m         Warning   Unhealthy           pod/payment-service-55f8fcf98c-xsnf7    Startup probe failed: Get "http://10.48.3.19:8080/actuator/health/liveness": dial tcp 10.48.3.19:8080: connect: connection refused
+50m         Normal    SuccessfulDelete    replicaset/payment-service-d7d5bc796    Deleted pod: payment-service-d7d5bc796-mp69w
+50m         Normal    Killing             pod/payment-service-d7d5bc796-mp69w     Stopping container payment-service
+50m         Normal    ScalingReplicaSet   deployment/payment-service              Scaled down replica set payment-service-d7d5bc796 from 1 to 0
+21m         Normal    Killing             pod/payment-service-55f8fcf98c-xsnf7    Stopping container payment-service
+21m         Normal    Started             pod/payment-service-55f8fcf98c-cncfv    Container started
+21m         Normal    Created             pod/payment-service-55f8fcf98c-cncfv    Container created
+21m         Normal    Pulled              pod/payment-service-55f8fcf98c-cncfv    Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:e09953a929b97e0cc948a14cc6c6dfc7f9461aab509ae080e9d8cc943db0f7b3" already present on machine and can be accessed by the pod
+21m         Normal    Scheduled           pod/payment-service-55f8fcf98c-cncfv    Successfully assigned peekcart/payment-service-55f8fcf98c-cncfv to gke-peekcart-d078-consumer-pool-5dfda5ec-04ww
+21m         Normal    SuccessfulCreate    replicaset/payment-service-55f8fcf98c   Created pod: payment-service-55f8fcf98c-cncfv
+21m         Warning   Unhealthy           pod/payment-service-55f8fcf98c-cncfv    Startup probe failed: Get "http://10.48.3.20:8080/actuator/health/liveness": dial tcp 10.48.3.20:8080: connect: connection refused
+14m         Warning   Unhealthy           pod/payment-service-55f8fcf98c-cncfv    Readiness probe failed: Get "http://10.48.3.20:8080/actuator/health/readiness": dial tcp 10.48.3.20:8080: connect: connection refused
+14m         Normal    Scheduled           pod/payment-service-55f8fcf98c-jwn5p    Successfully assigned peekcart/payment-service-55f8fcf98c-jwn5p to gke-peekcart-d078-consumer-pool-5dfda5ec-04ww
+14m         Normal    SuccessfulCreate    replicaset/payment-service-55f8fcf98c   Created pod: payment-service-55f8fcf98c-jwn5p
+14m         Normal    Killing             pod/payment-service-55f8fcf98c-cncfv    Stopping container payment-service
+14m         Normal    Started             pod/payment-service-55f8fcf98c-jwn5p    Container started
+14m         Normal    Created             pod/payment-service-55f8fcf98c-jwn5p    Container created
+14m         Normal    Pulled              pod/payment-service-55f8fcf98c-jwn5p    Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:e09953a929b97e0cc948a14cc6c6dfc7f9461aab509ae080e9d8cc943db0f7b3" already present on machine and can be accessed by the pod
+14m         Warning   Unhealthy           pod/payment-service-55f8fcf98c-jwn5p    Startup probe failed: Get "http://10.48.3.21:8080/actuator/health/liveness": dial tcp 10.48.3.21:8080: connect: connection refused
+6m57s       Normal    Killing             pod/payment-service-55f8fcf98c-jwn5p    Stopping container payment-service
+6m57s       Normal    SuccessfulCreate    replicaset/payment-service-55f8fcf98c   Created pod: payment-service-55f8fcf98c-gknvz
+6m57s       Normal    Scheduled           pod/payment-service-55f8fcf98c-gknvz    Successfully assigned peekcart/payment-service-55f8fcf98c-gknvz to gke-peekcart-d078-consumer-pool-5dfda5ec-04ww
+6m56s       Normal    Started             pod/payment-service-55f8fcf98c-gknvz    Container started
+6m56s       Normal    Created             pod/payment-service-55f8fcf98c-gknvz    Container created
+6m56s       Normal    Pulled              pod/payment-service-55f8fcf98c-gknvz    Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:e09953a929b97e0cc948a14cc6c6dfc7f9461aab509ae080e9d8cc943db0f7b3" already present on machine and can be accessed by the pod
+6m36s       Warning   Unhealthy           pod/payment-service-55f8fcf98c-gknvz    Startup probe failed: Get "http://10.48.3.22:8080/actuator/health/liveness": dial tcp 10.48.3.22:8080: connect: connection refused

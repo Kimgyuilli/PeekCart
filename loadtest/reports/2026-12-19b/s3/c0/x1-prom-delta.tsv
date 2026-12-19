@@ -1,0 +1,2 @@
+9200	product-service	saga_reservation_result_total{application="product-service",outcome="failure"}
+1000	product-service	saga_reservation_result_total{application="product-service",outcome="success"}

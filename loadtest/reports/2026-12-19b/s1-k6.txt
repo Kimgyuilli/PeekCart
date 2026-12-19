@@ -1,0 +1,2 @@
+b5a8003c86f35f5cd5ceef1490312c48e587696c94d998cefc6d7b3b4cb1597d  k6.tgz
+k6 v2.2.0 (commit/00a9a1b7f5, go1.26.5, linux/amd64)

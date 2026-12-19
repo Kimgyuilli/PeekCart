@@ -1,0 +1,111 @@
+## status before 2026-12-19T08:56:52Z 1797670612
+Com_commit	729207
+Handler_commit	5917839
+Innodb_buffer_pool_wait_free	0
+Innodb_data_fsyncs	1015969
+Innodb_log_waits	0
+Innodb_os_log_fsyncs	779048
+Innodb_row_lock_time	939118
+Innodb_row_lock_waits	42184
+Threads_running	9
+## sample 1 2026-12-19T08:56:52Z
+# threads_running
+Threads_running	5
+# trx by state
+RUNNING	20
+# lock waits
+0
+# waiting queries (top)
+# processlist states
+peekcart_order	Sending to client	2
+NULL	executing	1
+NULL	Waiting on empty queue	1
+peekcart_order	waiting for handler commit	1
+## sample 2 2026-12-19T08:57:03Z
+# threads_running
+Threads_running	18
+# trx by state
+RUNNING	3
+# lock waits
+0
+# waiting queries (top)
+# processlist states
+peekcart_order	waiting for handler commit	3
+peekcart_payment	waiting for handler commit	2
+NULL	executing	1
+NULL	Waiting on empty queue	1
+## sample 3 2026-12-19T08:57:15Z
+# threads_running
+Threads_running	6
+# trx by state
+RUNNING	5
+# lock waits
+0
+# waiting queries (top)
+# processlist states
+peekcart_payment	waiting for handler commit	9
+peekcart_product	waiting for handler commit	6
+peekcart_order	waiting for handler commit	2
+NULL	executing	1
+NULL	Waiting on empty queue	1
+## sample 4 2026-12-19T08:57:26Z
+# threads_running
+Threads_running	9
+# trx by state
+RUNNING	9
+# lock waits
+0
+# waiting queries (top)
+# processlist states
+peekcart_order	waiting for handler commit	5
+peekcart_payment	waiting for handler commit	3
+peekcart_product	waiting for handler commit	3
+NULL	Waiting on empty queue	1
+NULL	executing	1
+peekcart_order	Opening tables	1
+## sample 5 2026-12-19T08:57:37Z
+# threads_running
+Threads_running	4
+# trx by state
+RUNNING	9
+# lock waits
+0
+# waiting queries (top)
+# processlist states
+peekcart_product	starting	2
+peekcart_payment	waiting for handler commit	1
+peekcart_order	waiting for handler commit	1
+NULL	Waiting on empty queue	1
+peekcart_product	waiting for handler commit	1
+peekcart_order	starting	1
+NULL	executing	1
+## sample 6 2026-12-19T08:57:49Z
+# threads_running
+Threads_running	2
+# trx by state
+# lock waits
+0
+# waiting queries (top)
+# processlist states
+NULL	executing	1
+NULL	Waiting on empty queue	1
+## sample 7 2026-12-19T08:58:00Z
+# threads_running
+Threads_running	2
+# trx by state
+# lock waits
+0
+# waiting queries (top)
+# processlist states
+NULL	Waiting on empty queue	1
+NULL	executing	1
+## status after 2026-12-19T08:58:11Z 1797670691
+Com_commit	778777
+Handler_commit	6331815
+Innodb_buffer_pool_wait_free	0
+Innodb_data_fsyncs	1066149
+Innodb_log_waits	0
+Innodb_os_log_fsyncs	816768
+Innodb_row_lock_time	939259
+Innodb_row_lock_waits	42246
+Threads_running	2

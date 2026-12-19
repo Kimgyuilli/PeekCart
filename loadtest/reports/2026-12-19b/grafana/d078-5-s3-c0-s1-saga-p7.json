@@ -1,0 +1,16 @@
+{
+  "dashboard_uid": "peekcart-saga-messaging",
+  "panel_id": 7,
+  "title": "소비 전달 실패율 (cause 별)",
+  "start": 1797668022,
+  "end": 1797668379,
+  "step_seconds": 15,
+  "rate_interval": "1m",
+  "targets": [
+    {
+      "expr": "sum by (topic, cause) (rate(kafka_listener_delivery_failed_total{application=\"product-service\"}[1m]))",
+      "legendFormat": "{{topic}} {{cause}}",
+      "result": []
+    }
+  ]
+}

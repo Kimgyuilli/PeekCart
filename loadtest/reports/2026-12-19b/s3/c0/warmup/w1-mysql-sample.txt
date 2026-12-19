@@ -1,0 +1,109 @@
+## status before 2026-12-19T08:08:31Z 1797667711
+Com_commit	11953
+Handler_commit	67510
+Innodb_buffer_pool_wait_free	0
+Innodb_data_fsyncs	35507
+Innodb_log_waits	0
+Innodb_os_log_fsyncs	31404
+Innodb_row_lock_time	1661
+Innodb_row_lock_waits	834
+Threads_running	3
+## sample 1 2026-12-19T08:08:31Z
+# threads_running
+Threads_running	3
+# trx by state
+RUNNING	32
+# lock waits
+0
+# waiting queries (top)
+# processlist states
+NULL	Waiting on empty queue	1
+NULL	executing	1
+## sample 2 2026-12-19T08:08:43Z
+# threads_running
+Threads_running	4
+# trx by state
+RUNNING	29
+# lock waits
+0
+# waiting queries (top)
+# processlist states
+NULL	executing	1
+NULL	Waiting on empty queue	1
+## sample 3 2026-12-19T08:08:54Z
+# threads_running
+Threads_running	2
+# trx by state
+RUNNING	27
+# lock waits
+0
+# waiting queries (top)
+# processlist states
+peekcart_order	waiting for handler commit	1
+NULL	executing	1
+NULL	Waiting on empty queue	1
+## sample 4 2026-12-19T08:09:05Z
+# threads_running
+Threads_running	2
+# trx by state
+RUNNING	25
+# lock waits
+0
+# waiting queries (top)
+# processlist states
+NULL	Waiting on empty queue	1
+NULL	executing	1
+## sample 5 2026-12-19T08:09:17Z
+# threads_running
+Threads_running	8
+# trx by state
+RUNNING	25
+# lock waits
+0
+# waiting queries (top)
+# processlist states
+peekcart_product	waiting for handler commit	1
+NULL	Waiting on empty queue	1
+NULL	executing	1
+## sample 6 2026-12-19T08:09:28Z
+# threads_running
+Threads_running	4
+# trx by state
+RUNNING	2
+LOCK WAIT	1
+# lock waits
+10
+# waiting queries (top)
+# processlist states
+peekcart_order	waiting for handler commit	3
+peekcart_payment	waiting for handler commit	2
+peekcart_payment	starting	1
+NULL	Waiting on empty queue	1
+NULL	executing	1
+## sample 7 2026-12-19T08:09:40Z
+# threads_running
+Threads_running	9
+# trx by state
+LOCK WAIT	2
+RUNNING	1
+# lock waits
+1
+# waiting queries (top)
+54	493023	update inventories i1_0 set stock=(i1_0.stock-1),version=(i1_0.version+1),updated_at='2026-12-19 17:09:41.491772' where i1_0.product_id=1 an
+113	493023	update inventories i1_0 set stock=(i1_0.stock-1),version=(i1_0.version+1),updated_at='2026-12-19 17:09:41.489104' where i1_0.product_id=1 an
+60	493023	update inventories i1_0 set stock=(i1_0.stock-1),version=(i1_0.version+1),updated_at='2026-12-19 17:09:41.479073' where i1_0.product_id=1 an
+# processlist states
+peekcart_product	updating	2
+NULL	executing	1
+peekcart_product	waiting for handler commit	1
+NULL	Waiting on empty queue	1
+## status after 2026-12-19T08:09:51Z 1797667791
+Com_commit	39164
+Handler_commit	298877
+Innodb_buffer_pool_wait_free	0
+Innodb_data_fsyncs	90366
+Innodb_log_waits	0
+Innodb_os_log_fsyncs	81987
+Innodb_row_lock_time	46664
+Innodb_row_lock_waits	3266
+Threads_running	3

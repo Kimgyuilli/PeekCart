@@ -1,0 +1,7 @@
+to create a SecretProviderClass resource, and a deployment using the SecretProviderClass.
+daemonset.apps/csi-secrets-store-provider-gcp created
+csi exit=0
+Visit https://github.com/prometheus-operator/kube-prometheus for instructions on how to create & configure Alertmanager and Prometheus instances using the Operator.
+helm exit=0
+configmap/grafana-notification-routing created
+done 07:08:13

@@ -1,0 +1,24 @@
+{
+  "invalid": [],
+  "violations": {
+    "I1": [],
+    "I2": [],
+    "I3": [],
+    "I4": []
+  },
+  "classes": {
+    "CHARGED": 1117,
+    "DECLINED": 84
+  },
+  "pre_call_stops": 0,
+  "approvals": 1201,
+  "orders_without_approval": 0,
+  "confirm_calls": 1201,
+  "metrics": {
+    "C1_ready_backlog_max": 718.0,
+    "C2_ready_oldest_age_max_s": 92.0,
+    "C3_approval_latency_p50_s": 66.332081,
+    "C3_approval_latency_p99_s": 232.254246,
+    "C4_drain_after_k6_s": 265
+  }
+}

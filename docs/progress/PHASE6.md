@@ -657,3 +657,16 @@ P4 결과에 §4.4 P5 표를 적용하고, 표가 멈추라는 곳을 사용자�
 
 미충족과 범위 밖:
 - P6 재측정과 ADR-0054 D4 확인(과금 세션, 승인 필요).
+
+## 2026-12-19 — D-128 P6 통과와 D-129 GKE 측정 (D-128, D-129, D-132)
+
+[PR308](https://github.com/Kimgyuilli/PeekCart/pull/308) · 계획 `D-128` §4.12 · `D-129` P14 · 증적 `evidence/d129-payment-gke-2026-12-19.md`.
+
+- 같은 날 첫 세션은 order 둘이 gateway 와 sync 노드를 포화시켜 실패했다(§4.11, [PR306](https://github.com/Kimgyuilli/PeekCart/pull/306)).
+  order 를 하나로 되돌리고([PR307](https://github.com/Kimgyuilli/PeekCart/pull/307)) 다시 돌아 P6 이 통과했다. D-128 · D-132 완료.
+- ADR-0053 비교에서 ADR-0051 의 MySQL 비용이 경계 안이라 ADR-0051 을 유지한다.
+- D-129: 작업 큐 뒤 READY backlog 최대가 약 40분의 1, 승인 지연 중앙값이 66초에서 1.2초로 줄었다. 불변식은 모든 run 에서 지켜졌다.
+
+미충족과 범위 밖:
+- D-129 R4(after + Pod 삭제) 3회가 k6 부하 판정 무효다. 원인 확인이 남았다.
+- CI 워크플로와 main 필수 체크는 사용자 지시로 꺼져 있다.
