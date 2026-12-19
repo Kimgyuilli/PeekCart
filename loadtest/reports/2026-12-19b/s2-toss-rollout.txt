@@ -1,0 +1,11 @@
+secret/payment-service-secret patched
+deployment.apps/payment-service restarted
+deployment "gateway" successfully rolled out
+deployment "kafka" successfully rolled out
+deployment "mysql" successfully rolled out
+deployment "order-service" successfully rolled out
+deployment "payment-service" successfully rolled out
+deployment "pg-stub" successfully rolled out
+deployment "product-service" successfully rolled out
+deployment "redis" successfully rolled out
+deployment "user-service" successfully rolled out
