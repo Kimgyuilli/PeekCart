@@ -1,0 +1,6 @@
+Variable_name	Value
+innodb_buffer_pool_size	134217728
+innodb_flush_log_at_trx_commit	1
+max_connections	300
+performance_schema	ON
+sync_binlog	1
