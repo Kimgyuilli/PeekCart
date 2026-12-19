@@ -1,0 +1,14 @@
+[DEPLOY-OVERLAY] !! drain preflight 를 건너뛴다 — 사유: 측정 overlay, notification 없음, 첫 배포(네트워크 끊김 뒤 재시도)
+[DEPLOY-OVERLAY] !! replay 행이 남은 상태로 구 이미지를 배포하면 발행 경로가 손상된다(ADR-0022 §D2)
+[DEPLOY-OVERLAY] kafka 선행 적용 (Namespace, kafka PVC·Deployment·Service)
+namespace/peekcart unchanged
+service/kafka unchanged
+persistentvolumeclaim/kafka-pvc unchanged
+deployment.apps/kafka unchanged
+deployment "kafka" successfully rolled out
+[DEPLOY-OVERLAY] 선언 토픽 30개 생성 (--create --if-not-exists)
+E1219 16:55:25.488708   37158 v2.go:150] "Unhandled Error" err="next reader: read tcp 192.168.10.30:65151->34.64.40.125:443: read: operation timed out"
+E1219 16:55:25.488750   37158 v2.go:129] "Unhandled Error" err="next reader: read tcp 192.168.10.30:65151->34.64.40.125:443: read: operation timed out"
+E1219 16:55:25.488786   37158 v2.go:167] "Unhandled Error" err="next reader: read tcp 192.168.10.30:65151->34.64.40.125:443: read: operation timed out"
+error: error reading from error stream: next reader: read tcp 192.168.10.30:65151->34.64.40.125:443: read: operation timed out
+[DEPLOY-OVERLAY] 토픽 생성이 실패했다. 앱을 적용하지 않는다

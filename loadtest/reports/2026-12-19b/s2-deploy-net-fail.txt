@@ -1,0 +1,16 @@
+[DEPLOY-OVERLAY] !! drain preflight 를 건너뛴다 — 사유: 측정 overlay, notification 없음, 빈 namespace 첫 배포
+[DEPLOY-OVERLAY] !! replay 행이 남은 상태로 구 이미지를 배포하면 발행 경로가 손상된다(ADR-0022 §D2)
+[DEPLOY-OVERLAY] kafka 선행 적용 (Namespace, kafka PVC·Deployment·Service)
+namespace/peekcart created
+service/kafka created
+persistentvolumeclaim/kafka-pvc created
+deployment.apps/kafka created
+Waiting for deployment "kafka" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "kafka" rollout to finish: 0 of 1 updated replicas are available...
+deployment "kafka" successfully rolled out
+[DEPLOY-OVERLAY] 선언 토픽 30개 생성 (--create --if-not-exists)
+E1219 16:11:37.970248   32660 v2.go:150] "Unhandled Error" err="next reader: read tcp 192.168.219.100:62488->34.64.40.125:443: read: can't assign requested address"
+E1219 16:11:37.969821   32660 v2.go:167] "Unhandled Error" err="next reader: read tcp 192.168.219.100:62488->34.64.40.125:443: read: can't assign requested address"
+E1219 16:11:37.969820   32660 v2.go:129] "Unhandled Error" err="next reader: read tcp 192.168.219.100:62488->34.64.40.125:443: read: can't assign requested address"
+error: error reading from error stream: next reader: read tcp 192.168.219.100:62488->34.64.40.125:443: read: can't assign requested address
+[DEPLOY-OVERLAY] 토픽 생성이 실패했다. 앱을 적용하지 않는다
