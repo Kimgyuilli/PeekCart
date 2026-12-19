@@ -1,0 +1,262 @@
+LAST SEEN   TYPE      REASON                   OBJECT                                  MESSAGE
+58m         Normal    WaitForFirstConsumer     persistentvolumeclaim/redis-pvc         waiting for first consumer to be created before binding
+58m         Normal    SuccessfulCreate         replicaset/gateway-b7cc778d8            Created pod: gateway-b7cc778d8-6qrt5
+58m         Normal    SuccessfulCreate         replicaset/gateway-b7cc778d8            Created pod: gateway-b7cc778d8-rfvd6
+58m         Normal    SuccessfulCreate         replicaset/order-service-7999488c6b     Created pod: order-service-7999488c6b-jxxb9
+58m         Normal    ScalingReplicaSet        deployment/order-service                Scaled up replica set order-service-7999488c6b from 0 to 1
+58m         Normal    ScalingReplicaSet        deployment/payment-service              Scaled up replica set payment-service-78bb9549f5 from 0 to 1
+58m         Normal    Scheduled                pod/order-service-7999488c6b-jxxb9      Successfully assigned peekcart/order-service-7999488c6b-jxxb9 to gke-peekcart-d078-sync-pool-9c9f5339-2thz
+58m         Normal    SuccessfulCreate         replicaset/mysql-5d97f7dc79             Created pod: mysql-5d97f7dc79-27tvc
+58m         Normal    Scheduled                pod/gateway-b7cc778d8-rfvd6             Successfully assigned peekcart/gateway-b7cc778d8-rfvd6 to gke-peekcart-d078-sync-pool-9c9f5339-2thz
+58m         Normal    WaitForFirstConsumer     persistentvolumeclaim/mysql-pvc         waiting for first consumer to be created before binding
+58m         Normal    ScalingReplicaSet        deployment/gateway                      Scaled up replica set gateway-b7cc778d8 from 0 to 2
+58m         Normal    ScalingReplicaSet        deployment/mysql                        Scaled up replica set mysql-5d97f7dc79 from 0 to 1
+58m         Normal    Scheduled                pod/gateway-b7cc778d8-6qrt5             Successfully assigned peekcart/gateway-b7cc778d8-6qrt5 to gke-peekcart-d078-sync-pool-9c9f5339-2thz
+58m         Normal    ScalingReplicaSet        deployment/redis                        Scaled up replica set redis-5df4c685cb from 0 to 1
+58m         Normal    Scheduled                pod/payment-service-78bb9549f5-wqkpv    Successfully assigned peekcart/payment-service-78bb9549f5-wqkpv to gke-peekcart-d078-consumer-pool-0ff652d7-pvbg
+58m         Normal    SuccessfulCreate         replicaset/pg-stub-57c6c9cd56           Created pod: pg-stub-57c6c9cd56-5jsxt
+58m         Normal    ExternalProvisioning     persistentvolumeclaim/redis-pvc         Waiting for a volume to be created either by the external provisioner 'pd.csi.storage.gke.io' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+58m         Warning   FailedMount              pod/gateway-b7cc778d8-6qrt5             MountVolume.SetUp failed for volume "internal-signing-key" : rpc error: code = Unknown desc = failed to get secretproviderclass peekcart/gateway-internal-signing-key, error: SecretProviderClass.secrets-store.csi.x-k8s.io "gateway-internal-signing-key" not found
+58m         Normal    ScalingReplicaSet        deployment/pg-stub                      Scaled up replica set pg-stub-57c6c9cd56 from 0 to 1
+58m         Normal    Scheduled                pod/product-service-6cb6bc97dd-2lwf2    Successfully assigned peekcart/product-service-6cb6bc97dd-2lwf2 to gke-peekcart-d078-consumer-pool-0ff652d7-pvbg
+58m         Normal    SuccessfulCreate         replicaset/product-service-6cb6bc97dd   Created pod: product-service-6cb6bc97dd-d6nc5
+58m         Normal    Provisioning             persistentvolumeclaim/redis-pvc         External provisioner is provisioning volume for claim "peekcart/redis-pvc"
+58m         Normal    ScalingReplicaSet        deployment/product-service              Scaled up replica set product-service-6cb6bc97dd from 0 to 3
+58m         Normal    Scheduled                pod/pg-stub-57c6c9cd56-5jsxt            Successfully assigned peekcart/pg-stub-57c6c9cd56-5jsxt to gke-peekcart-d078-monitoring-pool-ed21eaa7-pd6v
+58m         Normal    SuccessfulCreate         replicaset/redis-5df4c685cb             Created pod: redis-5df4c685cb-zrx4m
+58m         Normal    Scheduled                pod/user-service-69847957c6-b7qjb       Successfully assigned peekcart/user-service-69847957c6-b7qjb to gke-peekcart-d078-sync-pool-9c9f5339-2thz
+58m         Warning   FailedMount              pod/gateway-b7cc778d8-rfvd6             MountVolume.SetUp failed for volume "internal-signing-key" : rpc error: code = Unknown desc = failed to get secretproviderclass peekcart/gateway-internal-signing-key, error: SecretProviderClass.secrets-store.csi.x-k8s.io "gateway-internal-signing-key" not found
+58m         Normal    SuccessfulCreate         replicaset/product-service-6cb6bc97dd   Created pod: product-service-6cb6bc97dd-g6bx5
+58m         Normal    Scheduled                pod/product-service-6cb6bc97dd-d6nc5    Successfully assigned peekcart/product-service-6cb6bc97dd-d6nc5 to gke-peekcart-d078-consumer-pool-0ff652d7-pvbg
+58m         Normal    SuccessfulCreate         replicaset/product-service-6cb6bc97dd   Created pod: product-service-6cb6bc97dd-2lwf2
+58m         Normal    Pulling                  pod/order-service-7999488c6b-jxxb9      Pulling image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/order-service@sha256:2f6037ceb8942b177b59db557f15ea1ebb41a7a655e931c1037dffc43dc169c4"
+58m         Normal    Scheduled                pod/product-service-6cb6bc97dd-g6bx5    Successfully assigned peekcart/product-service-6cb6bc97dd-g6bx5 to gke-peekcart-d078-consumer-pool-0ff652d7-pvbg
+58m         Normal    SuccessfulCreate         replicaset/payment-service-78bb9549f5   Created pod: payment-service-78bb9549f5-wqkpv
+58m         Normal    Pulling                  pod/payment-service-78bb9549f5-wqkpv    Pulling image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:2a2b80190a887014a324237db873e508018d56d6d3dbf9270cb4b3d822b801ea"
+58m         Normal    SuccessfulCreate         replicaset/user-service-69847957c6      Created pod: user-service-69847957c6-b7qjb
+58m         Normal    ScalingReplicaSet        deployment/user-service                 Scaled up replica set user-service-69847957c6 from 0 to 1
+58m         Normal    ProvisioningSucceeded    persistentvolumeclaim/redis-pvc         Successfully provisioned volume pvc-fc5e8408-f29f-427c-b39b-141172f6741c
+58m         Normal    Pulling                  pod/product-service-6cb6bc97dd-g6bx5    Pulling image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:388e88f2d30618722bd39d85efefb85b8371704d18d470ea2b7edb466336ebb9"
+58m         Normal    Pulling                  pod/product-service-6cb6bc97dd-d6nc5    Pulling image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:388e88f2d30618722bd39d85efefb85b8371704d18d470ea2b7edb466336ebb9"
+58m         Normal    Pulling                  pod/pg-stub-57c6c9cd56-5jsxt            Pulling image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/pg-stub@sha256:d9bf99fc392efccb811f13534ebef4f89207e85b7b33cebc453a85600e12e4f4"
+58m         Normal    Pulling                  pod/product-service-6cb6bc97dd-2lwf2    Pulling image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:388e88f2d30618722bd39d85efefb85b8371704d18d470ea2b7edb466336ebb9"
+58m         Warning   FailedMount              pod/user-service-69847957c6-b7qjb       MountVolume.SetUp failed for volume "jwt-signing-key" : rpc error: code = Unknown desc = failed to get secretproviderclass peekcart/user-service-jwt-signing-key, error: SecretProviderClass.secrets-store.csi.x-k8s.io "user-service-jwt-signing-key" not found
+58m         Normal    Scheduled                pod/redis-5df4c685cb-zrx4m              Successfully assigned peekcart/redis-5df4c685cb-zrx4m to gke-peekcart-d078-default-pool-3eb7fbc6-h09d
+58m         Normal    Pulled                   pod/pg-stub-57c6c9cd56-5jsxt            Successfully pulled image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/pg-stub@sha256:d9bf99fc392efccb811f13534ebef4f89207e85b7b33cebc453a85600e12e4f4" in 2.248s (2.248s including waiting). Image size: 20640698 bytes.
+58m         Normal    Pulling                  pod/user-service-69847957c6-b7qjb       Pulling image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/user-service@sha256:61073e9173f74ed94d06fe7c88e2e43700efccd8d0ce393c356a63d8431f329a"
+58m         Normal    Started                  pod/pg-stub-57c6c9cd56-5jsxt            Container started
+58m         Normal    Pulling                  pod/gateway-b7cc778d8-rfvd6             Pulling image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/gateway@sha256:c669da88b22e2feead7b3d9d0045da38b1c2882f0ab4c0092991b828b8af33b2"
+58m         Normal    Created                  pod/pg-stub-57c6c9cd56-5jsxt            Container created
+58m         Warning   Unhealthy                pod/pg-stub-57c6c9cd56-5jsxt            Readiness probe failed: Get "http://10.16.4.11:8080/__health": dial tcp 10.16.4.11:8080: connect: connection refused
+58m         Normal    Pulling                  pod/gateway-b7cc778d8-6qrt5             Pulling image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/gateway@sha256:c669da88b22e2feead7b3d9d0045da38b1c2882f0ab4c0092991b828b8af33b2"
+58m         Normal    Started                  pod/gateway-b7cc778d8-6qrt5             Container started
+58m         Normal    Pulled                   pod/payment-service-78bb9549f5-wqkpv    Successfully pulled image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:2a2b80190a887014a324237db873e508018d56d6d3dbf9270cb4b3d822b801ea" in 5.886s (5.887s including waiting). Image size: 208034576 bytes.
+58m         Normal    Pulled                   pod/order-service-7999488c6b-jxxb9      Successfully pulled image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/order-service@sha256:2f6037ceb8942b177b59db557f15ea1ebb41a7a655e931c1037dffc43dc169c4" in 6.146s (6.146s including waiting). Image size: 207973935 bytes.
+58m         Normal    Pulled                   pod/gateway-b7cc778d8-6qrt5             Successfully pulled image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/gateway@sha256:c669da88b22e2feead7b3d9d0045da38b1c2882f0ab4c0092991b828b8af33b2" in 3.256s (3.256s including waiting). Image size: 152920477 bytes.
+58m         Normal    Created                  pod/gateway-b7cc778d8-rfvd6             Container created
+58m         Normal    Pulled                   pod/gateway-b7cc778d8-rfvd6             Successfully pulled image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/gateway@sha256:c669da88b22e2feead7b3d9d0045da38b1c2882f0ab4c0092991b828b8af33b2" in 3.558s (3.558s including waiting). Image size: 152920477 bytes.
+58m         Normal    Created                  pod/gateway-b7cc778d8-6qrt5             Container created
+58m         Normal    Started                  pod/gateway-b7cc778d8-rfvd6             Container started
+58m         Normal    Pulled                   pod/product-service-6cb6bc97dd-d6nc5    Successfully pulled image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:388e88f2d30618722bd39d85efefb85b8371704d18d470ea2b7edb466336ebb9" in 979ms (6.281s including waiting). Image size: 208807946 bytes.
+58m         Normal    Pulled                   pod/product-service-6cb6bc97dd-2lwf2    Successfully pulled image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:388e88f2d30618722bd39d85efefb85b8371704d18d470ea2b7edb466336ebb9" in 6.474s (6.474s including waiting). Image size: 208807946 bytes.
+58m         Normal    Pulled                   pod/product-service-6cb6bc97dd-g6bx5    Successfully pulled image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:388e88f2d30618722bd39d85efefb85b8371704d18d470ea2b7edb466336ebb9" in 6.344s (6.344s including waiting). Image size: 208807946 bytes.
+58m         Normal    SuccessfulAttachVolume   pod/redis-5df4c685cb-zrx4m              AttachVolume.Attach succeeded for volume "pvc-fc5e8408-f29f-427c-b39b-141172f6741c"
+57m         Normal    Pulled                   pod/user-service-69847957c6-b7qjb       Successfully pulled image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/user-service@sha256:61073e9173f74ed94d06fe7c88e2e43700efccd8d0ce393c356a63d8431f329a" in 3.254s (6.276s including waiting). Image size: 207728198 bytes.
+57m         Normal    SuccessfulCreate         replicaset/payment-service-58c8967849   Created pod: payment-service-58c8967849-h4q28
+57m         Normal    ScalingReplicaSet        deployment/payment-service              Scaled up replica set payment-service-58c8967849 from 0 to 1
+57m         Normal    Scheduled                pod/payment-service-58c8967849-h4q28    Successfully assigned peekcart/payment-service-58c8967849-h4q28 to gke-peekcart-d078-consumer-pool-0ff652d7-pvbg
+57m         Normal    Pulling                  pod/redis-5df4c685cb-zrx4m              Pulling image "redis:7.2"
+57m         Normal    Created                  pod/redis-5df4c685cb-zrx4m              Container created
+57m         Normal    Started                  pod/redis-5df4c685cb-zrx4m              Container started
+57m         Normal    Pulled                   pod/redis-5df4c685cb-zrx4m              Successfully pulled image "redis:7.2" in 3.885s (3.885s including waiting). Image size: 43229127 bytes.
+57m         Warning   Unhealthy                pod/gateway-b7cc778d8-rfvd6             Startup probe failed: Get "http://10.16.2.9:8081/actuator/health/liveness": dial tcp 10.16.2.9:8081: connect: connection refused
+57m         Warning   Unhealthy                pod/gateway-b7cc778d8-6qrt5             Startup probe failed: Get "http://10.16.2.10:8081/actuator/health/liveness": dial tcp 10.16.2.10:8081: connect: connection refused
+57m         Normal    EnsuringLoadBalancer     service/gateway                         Ensuring load balancer
+57m         Normal    EnsuredLoadBalancer      service/gateway                         Ensured load balancer
+55m         Warning   Unhealthy                pod/product-service-6cb6bc97dd-2lwf2    Startup probe failed: Get "http://10.16.3.8:8080/actuator/health/liveness": dial tcp 10.16.3.8:8080: connect: connection refused
+55m         Warning   Unhealthy                pod/product-service-6cb6bc97dd-d6nc5    Startup probe failed: Get "http://10.16.3.10:8080/actuator/health/liveness": dial tcp 10.16.3.10:8080: connect: connection refused
+55m         Warning   Unhealthy                pod/product-service-6cb6bc97dd-g6bx5    Startup probe failed: Get "http://10.16.3.9:8080/actuator/health/liveness": dial tcp 10.16.3.9:8080: connect: connection refused
+55m         Warning   Unhealthy                pod/payment-service-58c8967849-h4q28    Startup probe failed: Get "http://10.16.3.11:8080/actuator/health/liveness": dial tcp 10.16.3.11:8080: connect: connection refused
+55m         Warning   Unhealthy                pod/payment-service-78bb9549f5-wqkpv    Startup probe failed: Get "http://10.16.3.7:8080/actuator/health/liveness": dial tcp 10.16.3.7:8080: connect: connection refused
+54m         Warning   Unhealthy                pod/user-service-69847957c6-b7qjb       Startup probe failed: Get "http://10.16.2.11:8080/actuator/health/liveness": dial tcp 10.16.2.11:8080: connect: connection refused
+53m         Warning   Unhealthy                pod/order-service-7999488c6b-jxxb9      Startup probe failed: Get "http://10.16.2.8:8080/actuator/health/liveness": dial tcp 10.16.2.8:8080: connect: connection refused
+50m         Normal    Pulled                   pod/order-service-7999488c6b-jxxb9      Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/order-service@sha256:2f6037ceb8942b177b59db557f15ea1ebb41a7a655e931c1037dffc43dc169c4" already present on machine and can be accessed by the pod
+50m         Normal    Started                  pod/order-service-7999488c6b-jxxb9      Container started
+50m         Normal    Created                  pod/order-service-7999488c6b-jxxb9      Container created
+50m         Normal    Pulled                   pod/payment-service-78bb9549f5-wqkpv    Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:2a2b80190a887014a324237db873e508018d56d6d3dbf9270cb4b3d822b801ea" already present on machine and can be accessed by the pod
+50m         Normal    Created                  pod/payment-service-78bb9549f5-wqkpv    Container created
+50m         Normal    Started                  pod/payment-service-78bb9549f5-wqkpv    Container started
+50m         Normal    Created                  pod/payment-service-58c8967849-h4q28    Container created
+50m         Normal    Pulled                   pod/payment-service-58c8967849-h4q28    Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:2a2b80190a887014a324237db873e508018d56d6d3dbf9270cb4b3d822b801ea" already present on machine and can be accessed by the pod
+50m         Normal    Started                  pod/payment-service-58c8967849-h4q28    Container started
+48m         Warning   Unhealthy                pod/gateway-b7cc778d8-6qrt5             Readiness probe failed: HTTP probe failed with statuscode: 503
+48m         Normal    NotTriggerScaleUp        pod/mysql-5d97f7dc79-27tvc              Pod didn't trigger scale-up:
+48m         Warning   FailedScheduling         pod/mysql-5d97f7dc79-27tvc              0/5 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint(s), 3 node(s) didn't match Pod's node affinity/selector. no new claims to deallocate, preemption: 0/5 nodes are available: 1 No preemption victims found for incoming pod, 4 Preemption is not helpful for scheduling.
+48m         Warning   Unhealthy                pod/gateway-b7cc778d8-rfvd6             Readiness probe failed: HTTP probe failed with statuscode: 503
+47m         Normal    WaitForPodScheduled      persistentvolumeclaim/mysql-pvc         waiting for pod mysql-5d97f7dc79-27tvc to be scheduled
+47m         Warning   BackOff                  pod/product-service-6cb6bc97dd-2lwf2    Back-off restarting failed container product-service in pod product-service-6cb6bc97dd-2lwf2_peekcart(ce296c00-a2fe-4424-9560-436d3580b66f)
+47m         Warning   BackOff                  pod/payment-service-78bb9549f5-wqkpv    Back-off restarting failed container payment-service in pod payment-service-78bb9549f5-wqkpv_peekcart(af37d902-40cc-4531-9c6b-343a311b2c6c)
+47m         Warning   BackOff                  pod/product-service-6cb6bc97dd-g6bx5    Back-off restarting failed container product-service in pod product-service-6cb6bc97dd-g6bx5_peekcart(abadabae-f348-4625-bd10-0a83882eb0ea)
+47m         Warning   FailedScheduling         pod/mysql-5d97f7dc79-27tvc              0/5 nodes are available: 1 node(s) had untolerated taint(s), 1 node(s) were unschedulable, 3 node(s) didn't match Pod's node affinity/selector. no new claims to deallocate, preemption: 0/5 nodes are available: 5 Preemption is not helpful for scheduling.
+47m         Warning   BackOff                  pod/payment-service-58c8967849-h4q28    Back-off restarting failed container payment-service in pod payment-service-58c8967849-h4q28_peekcart(f89d2954-4d3c-43ff-9fb6-305f573583d6)
+47m         Warning   BackOff                  pod/product-service-6cb6bc97dd-d6nc5    Back-off restarting failed container product-service in pod product-service-6cb6bc97dd-d6nc5_peekcart(017dc48c-a53f-4331-92ad-77790d13b972)
+47m         Warning   BackOff                  pod/user-service-69847957c6-b7qjb       Back-off restarting failed container user-service in pod user-service-69847957c6-b7qjb_peekcart(ef7c0cd2-e064-4385-993f-73b5f5de78f6)
+46m         Warning   BackOff                  pod/order-service-7999488c6b-jxxb9      Back-off restarting failed container order-service in pod order-service-7999488c6b-jxxb9_peekcart(7baa6707-9b62-47ad-b79c-eac249e4d514)
+46m         Warning   FailedScheduling         pod/mysql-5d97f7dc79-27tvc              0/5 nodes are available: 2 node(s) had untolerated taint(s), 3 node(s) didn't match Pod's node affinity/selector. no new claims to deallocate, preemption: 0/5 nodes are available: 5 Preemption is not helpful for scheduling.
+46m         Normal    Provisioning             persistentvolumeclaim/mysql-pvc         External provisioner is provisioning volume for claim "peekcart/mysql-pvc"
+46m         Normal    ProvisioningSucceeded    persistentvolumeclaim/mysql-pvc         Successfully provisioned volume pvc-06a8b4b7-c704-47f1-a538-4f751f1ed358
+46m         Normal    Scheduled                pod/mysql-5d97f7dc79-27tvc              Successfully assigned peekcart/mysql-5d97f7dc79-27tvc to gke-peekcart-d078-db-pool-6b72b9fe-f6gk
+46m         Normal    SuccessfulAttachVolume   pod/mysql-5d97f7dc79-27tvc              AttachVolume.Attach succeeded for volume "pvc-06a8b4b7-c704-47f1-a538-4f751f1ed358"
+46m         Normal    Pulling                  pod/mysql-5d97f7dc79-27tvc              Pulling image "mysql:8.0.46"
+46m         Normal    Started                  pod/mysql-5d97f7dc79-27tvc              Container started
+46m         Normal    Created                  pod/mysql-5d97f7dc79-27tvc              Container created
+46m         Normal    Pulled                   pod/mysql-5d97f7dc79-27tvc              Successfully pulled image "mysql:8.0.46" in 11.041s (11.041s including waiting). Image size: 233594134 bytes.
+46m         Normal    Started                  pod/user-service-69847957c6-b7qjb       Container started
+46m         Normal    Created                  pod/user-service-69847957c6-b7qjb       Container created
+46m         Normal    Pulled                   pod/user-service-69847957c6-b7qjb       Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/user-service@sha256:61073e9173f74ed94d06fe7c88e2e43700efccd8d0ce393c356a63d8431f329a" already present on machine and can be accessed by the pod
+45m         Normal    ScalingReplicaSet        deployment/payment-service              Scaled up replica set payment-service-57c9c8fdb5 from 0 to 1
+45m         Normal    ScalingReplicaSet        deployment/payment-service              Scaled down replica set payment-service-78bb9549f5 from 1 to 0
+45m         Normal    ScalingReplicaSet        deployment/product-service              Scaled up replica set product-service-64bd89f8d6 from 0 to 1
+45m         Normal    Scheduled                pod/order-service-66b4bfdf4d-8dkjk      Successfully assigned peekcart/order-service-66b4bfdf4d-8dkjk to gke-peekcart-d078-sync-pool-9c9f5339-2thz
+45m         Normal    ScalingReplicaSet        deployment/order-service                Scaled up replica set order-service-66b4bfdf4d from 0 to 1
+45m         Normal    SuccessfulDelete         replicaset/payment-service-78bb9549f5   Deleted pod: payment-service-78bb9549f5-wqkpv
+45m         Normal    SuccessfulCreate         replicaset/order-service-66b4bfdf4d     Created pod: order-service-66b4bfdf4d-8dkjk
+45m         Normal    NotTriggerScaleUp        pod/gateway-7c78b6554-tg59v             Pod didn't trigger scale-up:
+45m         Normal    Pulled                   pod/product-service-64bd89f8d6-wnxk2    Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:388e88f2d30618722bd39d85efefb85b8371704d18d470ea2b7edb466336ebb9" already present on machine and can be accessed by the pod
+45m         Warning   FailedScheduling         pod/user-service-6bc69bd75d-lcppm       0/5 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint(s), 3 node(s) didn't match Pod's node affinity/selector. no new claims to deallocate, preemption: 0/5 nodes are available: 1 No preemption victims found for incoming pod, 4 Preemption is not helpful for scheduling.
+45m         Normal    NotTriggerScaleUp        pod/user-service-6bc69bd75d-lcppm       Pod didn't trigger scale-up:
+45m         Normal    NotTriggerScaleUp        pod/payment-service-57c9c8fdb5-9j8gf    Pod didn't trigger scale-up:
+45m         Normal    SuccessfulCreate         replicaset/user-service-6bc69bd75d      Created pod: user-service-6bc69bd75d-lcppm
+45m         Normal    Scheduled                pod/payment-service-57c9c8fdb5-9j8gf    Successfully assigned peekcart/payment-service-57c9c8fdb5-9j8gf to gke-peekcart-d078-consumer-pool-0ff652d7-pvbg
+45m         Warning   FailedScheduling         pod/payment-service-57c9c8fdb5-9j8gf    0/5 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint(s), 3 node(s) didn't match Pod's node affinity/selector. no new claims to deallocate, preemption: 0/5 nodes are available: 1 No preemption victims found for incoming pod, 4 Preemption is not helpful for scheduling.
+45m         Normal    Pulled                   pod/order-service-66b4bfdf4d-8dkjk      Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/order-service@sha256:2f6037ceb8942b177b59db557f15ea1ebb41a7a655e931c1037dffc43dc169c4" already present on machine and can be accessed by the pod
+45m         Normal    Created                  pod/order-service-66b4bfdf4d-8dkjk      Container created
+45m         Normal    Started                  pod/order-service-66b4bfdf4d-8dkjk      Container started
+45m         Normal    SuccessfulCreate         replicaset/product-service-64bd89f8d6   Created pod: product-service-64bd89f8d6-wnxk2
+45m         Normal    SuccessfulCreate         replicaset/gateway-7c78b6554            Created pod: gateway-7c78b6554-tg59v
+45m         Normal    ScalingReplicaSet        deployment/gateway                      Scaled up replica set gateway-7c78b6554 from 0 to 1
+45m         Normal    SuccessfulCreate         replicaset/payment-service-57c9c8fdb5   Created pod: payment-service-57c9c8fdb5-9j8gf
+45m         Normal    Started                  pod/product-service-64bd89f8d6-wnxk2    Container started
+45m         Normal    Created                  pod/product-service-64bd89f8d6-wnxk2    Container created
+45m         Normal    ScalingReplicaSet        deployment/user-service                 Scaled up replica set user-service-6bc69bd75d from 0 to 1
+45m         Normal    Scheduled                pod/product-service-64bd89f8d6-wnxk2    Successfully assigned peekcart/product-service-64bd89f8d6-wnxk2 to gke-peekcart-d078-consumer-pool-0ff652d7-pvbg
+45m         Normal    Created                  pod/payment-service-57c9c8fdb5-9j8gf    Container created
+45m         Normal    Started                  pod/payment-service-57c9c8fdb5-9j8gf    Container started
+45m         Normal    Pulled                   pod/payment-service-57c9c8fdb5-9j8gf    Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:2a2b80190a887014a324237db873e508018d56d6d3dbf9270cb4b3d822b801ea" already present on machine and can be accessed by the pod
+45m         Warning   Unhealthy                pod/order-service-66b4bfdf4d-8dkjk      Startup probe failed: Get "http://10.16.2.13:8080/actuator/health/liveness": dial tcp 10.16.2.13:8080: connect: connection refused
+45m         Normal    Scheduled                pod/user-service-6bc69bd75d-lcppm       Successfully assigned peekcart/user-service-6bc69bd75d-lcppm to gke-peekcart-d078-sync-pool-9c9f5339-2thz
+45m         Warning   Unhealthy                pod/payment-service-57c9c8fdb5-9j8gf    Startup probe failed: Get "http://10.16.3.13:8080/actuator/health/liveness": dial tcp 10.16.3.13:8080: connect: connection refused
+45m         Normal    ScalingReplicaSet        deployment/order-service                Scaled down replica set order-service-7999488c6b from 1 to 0
+45m         Warning   Unhealthy                pod/product-service-64bd89f8d6-wnxk2    Startup probe failed: Get "http://10.16.3.12:8080/actuator/health/liveness": dial tcp 10.16.3.12:8080: connect: connection refused
+45m         Normal    SuccessfulDelete         replicaset/order-service-7999488c6b     Deleted pod: order-service-7999488c6b-jxxb9
+45m         Normal    Pulled                   pod/user-service-6bc69bd75d-lcppm       Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/user-service@sha256:61073e9173f74ed94d06fe7c88e2e43700efccd8d0ce393c356a63d8431f329a" already present on machine and can be accessed by the pod
+45m         Normal    Created                  pod/user-service-6bc69bd75d-lcppm       Container created
+45m         Normal    Started                  pod/user-service-6bc69bd75d-lcppm       Container started
+45m         Normal    Created                  pod/product-service-6cb6bc97dd-2lwf2    Container created
+45m         Normal    Pulled                   pod/product-service-6cb6bc97dd-2lwf2    Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:388e88f2d30618722bd39d85efefb85b8371704d18d470ea2b7edb466336ebb9" already present on machine and can be accessed by the pod
+45m         Normal    Started                  pod/product-service-6cb6bc97dd-2lwf2    Container started
+45m         Normal    Killing                  pod/product-service-6cb6bc97dd-2lwf2    Stopping container product-service
+45m         Normal    ScalingReplicaSet        deployment/product-service              Scaled up replica set product-service-64bd89f8d6 from 1 to 2
+45m         Normal    SuccessfulCreate         replicaset/product-service-64bd89f8d6   Created pod: product-service-64bd89f8d6-p7gcq
+45m         Normal    ScalingReplicaSet        deployment/product-service              Scaled down replica set product-service-6cb6bc97dd from 3 to 2
+45m         Warning   Unhealthy                pod/payment-service-57c9c8fdb5-9j8gf    Startup probe failed: HTTP probe failed with statuscode: 503
+45m         Normal    Scheduled                pod/product-service-64bd89f8d6-p7gcq    Successfully assigned peekcart/product-service-64bd89f8d6-p7gcq to gke-peekcart-d078-consumer-pool-0ff652d7-pvbg
+45m         Normal    NotTriggerScaleUp        pod/product-service-64bd89f8d6-p7gcq    Pod didn't trigger scale-up:
+45m         Warning   FailedScheduling         pod/product-service-64bd89f8d6-p7gcq    0/5 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint(s), 3 node(s) didn't match Pod's node affinity/selector. no new claims to deallocate, preemption: 0/5 nodes are available: 1 No preemption victims found for incoming pod, 4 Preemption is not helpful for scheduling.
+45m         Normal    SuccessfulDelete         replicaset/product-service-6cb6bc97dd   Deleted pod: product-service-6cb6bc97dd-2lwf2
+45m         Normal    Created                  pod/product-service-64bd89f8d6-p7gcq    Container created
+45m         Normal    Started                  pod/product-service-64bd89f8d6-p7gcq    Container started
+45m         Normal    Pulled                   pod/product-service-64bd89f8d6-p7gcq    Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:388e88f2d30618722bd39d85efefb85b8371704d18d470ea2b7edb466336ebb9" already present on machine and can be accessed by the pod
+45m         Normal    ScalingReplicaSet        deployment/payment-service              Scaled down replica set payment-service-58c8967849 from 1 to 0
+45m         Normal    SuccessfulDelete         replicaset/payment-service-58c8967849   Deleted pod: payment-service-58c8967849-h4q28
+45m         Warning   FailedScheduling         pod/gateway-7c78b6554-tg59v             0/5 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint(s), 3 node(s) didn't match Pod's node affinity/selector. no new claims to deallocate, preemption: 0/5 nodes are available: 1 No preemption victims found for incoming pod, 4 Preemption is not helpful for scheduling.
+45m         Warning   Unhealthy                pod/user-service-6bc69bd75d-lcppm       Startup probe failed: Get "http://10.16.2.14:8080/actuator/health/liveness": dial tcp 10.16.2.14:8080: connect: connection refused
+45m         Normal    Scheduled                pod/gateway-7c78b6554-tg59v             Successfully assigned peekcart/gateway-7c78b6554-tg59v to gke-peekcart-d078-sync-pool-9c9f5339-2thz
+45m         Normal    SuccessfulDelete         replicaset/user-service-69847957c6      Deleted pod: user-service-69847957c6-b7qjb
+45m         Normal    ScalingReplicaSet        deployment/user-service                 Scaled down replica set user-service-69847957c6 from 1 to 0
+45m         Warning   Unhealthy                pod/product-service-64bd89f8d6-p7gcq    Startup probe failed: Get "http://10.16.3.14:8080/actuator/health/liveness": dial tcp 10.16.3.14:8080: connect: connection refused
+45m         Normal    Created                  pod/gateway-7c78b6554-tg59v             Container created
+45m         Normal    Started                  pod/gateway-7c78b6554-tg59v             Container started
+45m         Normal    Pulled                   pod/gateway-7c78b6554-tg59v             Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/gateway@sha256:c669da88b22e2feead7b3d9d0045da38b1c2882f0ab4c0092991b828b8af33b2" already present on machine and can be accessed by the pod
+45m         Normal    Created                  pod/product-service-6cb6bc97dd-g6bx5    Container created
+45m         Normal    Started                  pod/product-service-6cb6bc97dd-g6bx5    Container started
+45m         Normal    Pulled                   pod/product-service-6cb6bc97dd-g6bx5    Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:388e88f2d30618722bd39d85efefb85b8371704d18d470ea2b7edb466336ebb9" already present on machine and can be accessed by the pod
+45m         Normal    SuccessfulDelete         replicaset/product-service-6cb6bc97dd   Deleted pod: product-service-6cb6bc97dd-g6bx5
+45m         Normal    ScalingReplicaSet        deployment/product-service              Scaled up replica set product-service-64bd89f8d6 from 2 to 3
+45m         Warning   Unhealthy                pod/gateway-7c78b6554-tg59v             Startup probe failed: Get "http://10.16.2.15:8081/actuator/health/liveness": dial tcp 10.16.2.15:8081: connect: connection refused
+45m         Normal    ScalingReplicaSet        deployment/product-service              Scaled down replica set product-service-6cb6bc97dd from 2 to 1
+45m         Normal    SuccessfulCreate         replicaset/product-service-64bd89f8d6   Created pod: product-service-64bd89f8d6-6nj2j
+45m         Normal    Scheduled                pod/product-service-64bd89f8d6-6nj2j    Successfully assigned peekcart/product-service-64bd89f8d6-6nj2j to gke-peekcart-d078-consumer-pool-0ff652d7-pvbg
+45m         Normal    Killing                  pod/product-service-6cb6bc97dd-g6bx5    Stopping container product-service
+45m         Normal    Started                  pod/product-service-64bd89f8d6-6nj2j    Container started
+45m         Normal    Created                  pod/product-service-64bd89f8d6-6nj2j    Container created
+45m         Normal    Pulled                   pod/product-service-64bd89f8d6-6nj2j    Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:388e88f2d30618722bd39d85efefb85b8371704d18d470ea2b7edb466336ebb9" already present on machine and can be accessed by the pod
+44m         Normal    ScalingReplicaSet        deployment/gateway                      Scaled down replica set gateway-b7cc778d8 from 2 to 1
+44m         Normal    NotTriggerScaleUp        pod/gateway-7c78b6554-cmpd2             Pod didn't trigger scale-up:
+44m         Warning   FailedScheduling         pod/gateway-7c78b6554-cmpd2             0/5 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint(s), 3 node(s) didn't match Pod's node affinity/selector. no new claims to deallocate, preemption: 0/5 nodes are available: 1 No preemption victims found for incoming pod, 4 Preemption is not helpful for scheduling.
+44m         Normal    ScalingReplicaSet        deployment/gateway                      Scaled up replica set gateway-7c78b6554 from 1 to 2
+44m         Normal    SuccessfulCreate         replicaset/gateway-7c78b6554            Created pod: gateway-7c78b6554-cmpd2
+44m         Normal    SuccessfulDelete         replicaset/gateway-b7cc778d8            Deleted pod: gateway-b7cc778d8-rfvd6
+44m         Normal    Killing                  pod/gateway-b7cc778d8-rfvd6             Stopping container gateway
+44m         Normal    Scheduled                pod/gateway-7c78b6554-cmpd2             Successfully assigned peekcart/gateway-7c78b6554-cmpd2 to gke-peekcart-d078-sync-pool-9c9f5339-2thz
+44m         Normal    Started                  pod/gateway-7c78b6554-cmpd2             Container started
+44m         Normal    Created                  pod/gateway-7c78b6554-cmpd2             Container created
+44m         Normal    Pulled                   pod/gateway-7c78b6554-cmpd2             Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/gateway@sha256:c669da88b22e2feead7b3d9d0045da38b1c2882f0ab4c0092991b828b8af33b2" already present on machine and can be accessed by the pod
+44m         Warning   Unhealthy                pod/gateway-7c78b6554-cmpd2             Startup probe failed: Get "http://10.16.2.16:8081/actuator/health/liveness": dial tcp 10.16.2.16:8081: connect: connection refused
+44m         Normal    Created                  pod/product-service-6cb6bc97dd-d6nc5    Container created
+44m         Normal    Started                  pod/product-service-6cb6bc97dd-d6nc5    Container started
+44m         Normal    Pulled                   pod/product-service-6cb6bc97dd-d6nc5    Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:388e88f2d30618722bd39d85efefb85b8371704d18d470ea2b7edb466336ebb9" already present on machine and can be accessed by the pod
+44m         Normal    Killing                  pod/gateway-b7cc778d8-6qrt5             Stopping container gateway
+44m         Normal    SuccessfulDelete         replicaset/gateway-b7cc778d8            Deleted pod: gateway-b7cc778d8-6qrt5
+44m         Normal    ScalingReplicaSet        deployment/gateway                      Scaled down replica set gateway-b7cc778d8 from 1 to 0
+44m         Warning   Unhealthy                pod/product-service-64bd89f8d6-6nj2j    Startup probe failed: Get "http://10.16.3.15:8080/actuator/health/liveness": dial tcp 10.16.3.15:8080: connect: connection refused
+44m         Normal    Killing                  pod/product-service-6cb6bc97dd-d6nc5    Stopping container product-service
+44m         Normal    ScalingReplicaSet        deployment/product-service              Scaled down replica set product-service-6cb6bc97dd from 1 to 0
+44m         Normal    SuccessfulDelete         replicaset/product-service-6cb6bc97dd   Deleted pod: product-service-6cb6bc97dd-d6nc5
+40m         Normal    Scheduled                pod/kafka-lag-probe                     Successfully assigned peekcart/kafka-lag-probe to gke-peekcart-d078-monitoring-pool-ed21eaa7-pd6v
+40m         Normal    Pulling                  pod/kafka-lag-probe                     Pulling image "apache/kafka:3.8.1"
+40m         Normal    Pulled                   pod/kafka-lag-probe                     Successfully pulled image "apache/kafka:3.8.1" in 7.623s (7.623s including waiting). Image size: 208659865 bytes.
+40m         Normal    Created                  pod/kafka-lag-probe                     Container created
+40m         Normal    Started                  pod/kafka-lag-probe                     Container started
+31m         Normal    SuccessfulCreate         replicaset/payment-service-57c9c8fdb5   Created pod: payment-service-57c9c8fdb5-b5j7l
+31m         Normal    Killing                  pod/payment-service-57c9c8fdb5-9j8gf    Stopping container payment-service
+31m         Normal    Pulled                   pod/payment-service-57c9c8fdb5-b5j7l    Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:2a2b80190a887014a324237db873e508018d56d6d3dbf9270cb4b3d822b801ea" already present on machine and can be accessed by the pod
+31m         Normal    Created                  pod/payment-service-57c9c8fdb5-b5j7l    Container created
+31m         Normal    Scheduled                pod/payment-service-57c9c8fdb5-b5j7l    Successfully assigned peekcart/payment-service-57c9c8fdb5-b5j7l to gke-peekcart-d078-consumer-pool-0ff652d7-pvbg
+31m         Normal    Started                  pod/payment-service-57c9c8fdb5-b5j7l    Container started
+30m         Warning   Unhealthy                pod/payment-service-57c9c8fdb5-b5j7l    Startup probe failed: Get "http://10.16.3.16:8080/actuator/health/liveness": dial tcp 10.16.3.16:8080: connect: connection refused
+27m         Normal    ScalingReplicaSet        deployment/payment-service              Scaled up replica set payment-service-7d455d7fdb from 0 to 1
+27m         Normal    SuccessfulCreate         replicaset/payment-service-7d455d7fdb   Created pod: payment-service-7d455d7fdb-mwwpm
+27m         Normal    Pulling                  pod/payment-service-7d455d7fdb-mwwpm    Pulling image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:e09953a929b97e0cc948a14cc6c6dfc7f9461aab509ae080e9d8cc943db0f7b3"
+27m         Normal    Scheduled                pod/payment-service-7d455d7fdb-mwwpm    Successfully assigned peekcart/payment-service-7d455d7fdb-mwwpm to gke-peekcart-d078-consumer-pool-0ff652d7-pvbg
+27m         Normal    Pulled                   pod/payment-service-7d455d7fdb-mwwpm    Successfully pulled image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:e09953a929b97e0cc948a14cc6c6dfc7f9461aab509ae080e9d8cc943db0f7b3" in 2.771s (2.771s including waiting). Image size: 208041930 bytes.
+27m         Normal    Created                  pod/payment-service-7d455d7fdb-mwwpm    Container created
+27m         Normal    Started                  pod/payment-service-7d455d7fdb-mwwpm    Container started
+27m         Warning   Unhealthy                pod/payment-service-7d455d7fdb-mwwpm    Startup probe failed: Get "http://10.16.3.17:8080/actuator/health/liveness": dial tcp 10.16.3.17:8080: connect: connection refused
+27m         Normal    Killing                  pod/payment-service-57c9c8fdb5-b5j7l    Stopping container payment-service
+27m         Normal    ScalingReplicaSet        deployment/payment-service              Scaled down replica set payment-service-57c9c8fdb5 from 1 to 0
+27m         Normal    SuccessfulDelete         replicaset/payment-service-57c9c8fdb5   Deleted pod: payment-service-57c9c8fdb5-b5j7l
+16m         Normal    Killing                  pod/payment-service-7d455d7fdb-mwwpm    Stopping container payment-service
+16m         Normal    Scheduled                pod/payment-service-7d455d7fdb-w4l2k    Successfully assigned peekcart/payment-service-7d455d7fdb-w4l2k to gke-peekcart-d078-consumer-pool-0ff652d7-pvbg
+16m         Normal    SuccessfulCreate         replicaset/payment-service-7d455d7fdb   Created pod: payment-service-7d455d7fdb-w4l2k
+16m         Normal    Started                  pod/payment-service-7d455d7fdb-w4l2k    Container started
+16m         Normal    Created                  pod/payment-service-7d455d7fdb-w4l2k    Container created
+16m         Normal    Pulled                   pod/payment-service-7d455d7fdb-w4l2k    Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:e09953a929b97e0cc948a14cc6c6dfc7f9461aab509ae080e9d8cc943db0f7b3" already present on machine and can be accessed by the pod
+16m         Warning   Unhealthy                pod/payment-service-7d455d7fdb-mwwpm    Readiness probe failed: Get "http://10.16.3.17:8080/actuator/health/readiness": dial tcp 10.16.3.17:8080: connect: connection refused
+16m         Warning   Unhealthy                pod/payment-service-7d455d7fdb-w4l2k    Startup probe failed: Get "http://10.16.3.18:8080/actuator/health/liveness": dial tcp 10.16.3.18:8080: connect: connection refused
+10m         Normal    Scheduled                pod/payment-service-7d455d7fdb-n85tg    Successfully assigned peekcart/payment-service-7d455d7fdb-n85tg to gke-peekcart-d078-consumer-pool-0ff652d7-pvbg
+10m         Normal    SuccessfulCreate         replicaset/payment-service-7d455d7fdb   Created pod: payment-service-7d455d7fdb-n85tg
+10m         Normal    Killing                  pod/payment-service-7d455d7fdb-w4l2k    Stopping container payment-service
+10m         Normal    Pulled                   pod/payment-service-7d455d7fdb-n85tg    Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:e09953a929b97e0cc948a14cc6c6dfc7f9461aab509ae080e9d8cc943db0f7b3" already present on machine and can be accessed by the pod
+10m         Normal    Created                  pod/payment-service-7d455d7fdb-n85tg    Container created
+10m         Normal    Started                  pod/payment-service-7d455d7fdb-n85tg    Container started
+10m         Warning   Unhealthy                pod/payment-service-7d455d7fdb-n85tg    Startup probe failed: Get "http://10.16.3.19:8080/actuator/health/liveness": dial tcp 10.16.3.19:8080: connect: connection refused
+10m         Warning   Unhealthy                pod/payment-service-7d455d7fdb-n85tg    Startup probe failed: HTTP probe failed with statuscode: 503
+3m54s       Normal    Scheduled                pod/payment-service-7d455d7fdb-6gxfp    Successfully assigned peekcart/payment-service-7d455d7fdb-6gxfp to gke-peekcart-d078-consumer-pool-0ff652d7-pvbg
+3m54s       Normal    Killing                  pod/payment-service-7d455d7fdb-n85tg    Stopping container payment-service
+3m54s       Normal    SuccessfulCreate         replicaset/payment-service-7d455d7fdb   Created pod: payment-service-7d455d7fdb-6gxfp
+3m53s       Normal    Pulled                   pod/payment-service-7d455d7fdb-6gxfp    Container image "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:e09953a929b97e0cc948a14cc6c6dfc7f9461aab509ae080e9d8cc943db0f7b3" already present on machine and can be accessed by the pod
+3m53s       Normal    Created                  pod/payment-service-7d455d7fdb-6gxfp    Container created
+3m53s       Normal    Started                  pod/payment-service-7d455d7fdb-6gxfp    Container started
+3m33s       Warning   Unhealthy                pod/payment-service-7d455d7fdb-6gxfp    Startup probe failed: Get "http://10.16.3.20:8080/actuator/health/liveness": dial tcp 10.16.3.20:8080: connect: connection refused
+3m27s       Warning   Unhealthy                pod/payment-service-7d455d7fdb-6gxfp    Startup probe failed: Get "http://10.16.3.20:8080/actuator/health/liveness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)

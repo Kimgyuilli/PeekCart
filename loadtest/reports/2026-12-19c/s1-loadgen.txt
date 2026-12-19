@@ -1,0 +1,2 @@
+peekcart-d078-loadgen  asia-northeast3-a  e2-medium                  10.178.0.48  34.158.209.235  RUNNING
+exit=0 10:59:37

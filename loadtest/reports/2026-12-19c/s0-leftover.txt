@@ -1,0 +1,4 @@
+container clusters: 0
+compute instances: 0
+compute disks: 0
+compute addresses: 0

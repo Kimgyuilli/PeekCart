@@ -1,0 +1,3 @@
+to create a SecretProviderClass resource, and a deployment using the SecretProviderClass.
+daemonset.apps/csi-secrets-store-provider-gcp created
+csi exit=0

@@ -1,0 +1,8 @@
+db-pool  e2-standard-4  50            1.35.9-gke.1673001
+db-pool exit=0 11:00:22
+sync-pool  e2-standard-4  50            1.35.9-gke.1673001
+sync-pool exit=0 11:01:15
+consumer-pool  e2-standard-4  50            1.35.9-gke.1673001
+consumer-pool exit=0 11:02:04
+monitoring-pool  e2-standard-2  50            1.35.9-gke.1673001
+monitoring-pool exit=0 11:03:02

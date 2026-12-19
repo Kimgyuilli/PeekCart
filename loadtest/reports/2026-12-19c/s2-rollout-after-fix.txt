@@ -1,0 +1,5 @@
+deployment "gateway" successfully rolled out
+deployment "order-service" successfully rolled out
+deployment "payment-service" successfully rolled out
+deployment "product-service" successfully rolled out
+deployment "user-service" successfully rolled out
