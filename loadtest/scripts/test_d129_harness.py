@@ -44,6 +44,8 @@ STUB = textwrap.dedent(r'''
             Path(args[args.index("scp") + 2]).write_text(read("k6.json"))
         else:
             log("k6")
+            if not os.environ.get("STUB_NO_LOAD_START"):
+                print("level=info msg=LOAD_START source=console")
             print("부하 판정: 유효. (대역)")
         sys.exit(0)
 
@@ -231,6 +233,13 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("delete-pod", self.h.calls())
         self.assertTrue(json.loads(self.h.produced("-meta.json").read_text())["pod_kill"])
+
+    def test_pod_kill_waits_for_load_start(self):
+        # 삭제 타이머는 k6 setup 끝(LOAD_START)부터 센다. 표지가 없으면 지우지 않는다(2026-12-19b R4 는 setup 중에 지웠다).
+        code, out = self.h.run(POD_KILL_AT="0", STUB_NO_LOAD_START="1")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("delete-pod", self.h.calls())
+        self.assertIn("LOAD_START 없음", self.h.produced("-podkill.tsv").read_text())
 
     def test_drain_limit_exits_3_after_verifying(self):
         code, out = self.h.run(STUB_OPEN="1", DRAIN_LIMIT="0")

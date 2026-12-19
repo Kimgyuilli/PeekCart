@@ -115,6 +115,8 @@ export function setup() {
     tokens.push(res.json('data.accessToken'));
     sleep(0.15);   // 로그인 라우트는 IP 기준 10 req/s
   }
+  // 러너가 이 줄을 보고 Pod 삭제 시각(POD_KILL_AT)을 센다. setup(사용자 300명 로그인)은 약 75초라 k6 시작부터 세면 부하 전에 지운다.
+  console.log('LOAD_START');
   return { tokens, startedAt: new Date().toISOString() };
 }
 

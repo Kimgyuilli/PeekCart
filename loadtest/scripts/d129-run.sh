@@ -6,7 +6,7 @@
 #
 # 필수: SESSION_DIR, RUN(w 로 시작하면 워밍업), IMAGE(before·after — 산출 경로와 기록용), MIX(basic·delay·all_ok), GW_IP
 # 선택: USERS(300) RPS(20) DUR(60s) POLL_MS(500) WAIT_S(120) PRODUCT_IDS(없으면 loadgen 의 /tmp/product-ids.txt)
-#       POD_KILL_AT(k6 시작 뒤 payment Pod 를 지울 초. 비우면 지우지 않는다)
+#       POD_KILL_AT(부하 시작 뒤 payment Pod 를 지울 초. k6 setup 이 끝나며 남기는 LOAD_START 줄부터 센다. 비우면 지우지 않는다)
 #       EXPECT_IMAGE(payment Pod imageID 에 들어 있어야 하는 digest. 주면 다르면 부하 전에 멈춘다)
 #       DRAIN_LIMIT(600) CALL_TIMEOUT(300) MIN_FREE_MIB(1024) PROM_URL(http://localhost:9090, port-forward 전제)
 #       NS(peekcart) LOADGEN(peekcart-d078-loadgen) ZONE(asia-northeast3-a) DRY_RUN=1
@@ -161,16 +161,25 @@ printf 'epoch\tgroup\ttopic\tpartition\tcurrent\tlog_end\tlag\n' > "$P-lag-parti
 lag_pid=$!
 kill_pid=""
 if [ -n "${POD_KILL_AT:-}" ]; then
-    ( sleep "$POD_KILL_AT"
+    # k6 시작이 아니라 setup 끝(LOAD_START)부터 센다. 2026-12-19b R1 · R4 는 k6 시작부터 세어 setup(약 75초) 중에 지웠다.
+    # 표지 없이 k6 가 끝나면 지우지 않고 그 사실만 남긴다.
+    ( until grep -q LOAD_START "$P.k6.log" 2>/dev/null; do
+          [ -e "$P.k6.done" ] && { printf 'LOAD_START 없음. 지우지 않았다\n' > "$P-podkill.tsv"; exit 0; }
+          sleep 1
+      done
+      sleep "$POD_KILL_AT"
       printf '%s\t%s\n' "$(date +%s)" "$(kubectl -n "$NS" get pod -l app=payment-service -o name 2>/dev/null | tr '\n' ' ')" > "$P-podkill.tsv"
       kubectl -n "$NS" delete pod -l app=payment-service --wait=false >> "$P-podkill.tsv" 2>&1 ) &
     kill_pid=$!
 fi
+rm -f "$P.k6.done"
 ssh_lg "$K6_CMD" > "$P.k6.log" 2>&1; k6_rc=$?
+: > "$P.k6.done"
 limited gcloud compute scp "$LOADGEN:$REMOTE_SUMMARY" "$P.json" --zone "$ZONE" --tunnel-through-iap --quiet >/dev/null 2>&1 \
     && python3 loadtest/scripts/k6-summary-strip.py "$P.json"
 t1="$(date +%s)"
 [ -n "$kill_pid" ] && wait "$kill_pid" 2>/dev/null
+rm -f "$P.k6.done"
 kill "$lag_pid" 2>/dev/null; wait "$lag_pid" 2>/dev/null
 echo "[$RUN] k6 rc=$k6_rc $(grep -m1 '부하 판정:' "$P.k6.log" || echo '부하 판정 줄 없음')"
 
