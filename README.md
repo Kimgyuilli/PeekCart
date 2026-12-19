@@ -22,9 +22,9 @@
 |---|---|---|---|
 | 주문 생성 처리량 | 초당 54.0건에서 158.6건으로 (2.94배), p95 2.38초에서 879ms 로 | MySQL CPU 상한 500m 에서 2000m 으로 (2026-09-17) | [A](#a-mysql-cpu-상한이-병목이었다) |
 | 재고 정합성 | 상품 하나에 초당 170건씩 주문이 들어와도 음수 재고 0, 품목별 재고 불일치 0 | product-service 레플리카 3개, 분산 락 없음 (2026-10-24, 10-26) | [B](#b-재고-경로에서-분산-락을-뺐다) |
-| 이벤트 발행 | 재고 예약 결과 발행 대기(outbox 저장부터 발행 기록까지) p50 154초에서 0.5초로, 결제 전 만료 취소 3,839건에서 0건으로, 주문 생성 이벤트 발행 대기 p99 136~146초에서 1초 안팎으로 | 초당 170건 경합 부하 (2026-10-24, 10-26, 12-08) | [C](#c-outbox-발행-설정이-처리량-상한이었다) |
-| 사가 소비 | 주문 생성부터 재고 예약 확정까지 p99 146.8초에서 2.96초로(같은 상품 경합은 131~138초에서 19.6초로), 소비 파티션 18개 모두 lag 누적 없음 | 초당 170건 60초 (2026-12-08, 12-19) | [E](#e-사가-소비가-주문-유입을-따라가지-못했다) |
-| 결제 승인 | 승인 지연 p50 66초에서 1.2초로, 대기 승인 최대 718~735건에서 9~17건으로, Pod 삭제 중에도 중복 승인과 고아 과금 0 | 초당 20건, PG 지연 응답 2.5% (2026-12-19) | [F](#f-결제-승인을-한-건씩-보냈다) |
+| 이벤트 발행 | 재고 예약 결과 발행 대기(outbox 저장부터 발행 기록까지) p50 154초에서 0.5초로, 결제 전 만료 취소 3,839건에서 0건으로, 주문 생성 이벤트 발행 대기 p99 136\~146초에서 1초 안팎으로 | 초당 170건 경합 부하 (2026-10-24, 10-26, 12-08) | [C](#c-outbox-발행-설정이-처리량-상한이었다) |
+| 사가 소비 | 주문 생성부터 재고 예약 확정까지 p99 146.8초에서 2.96초로(같은 상품 경합은 131\~138초에서 19.6초로), 소비 파티션 18개 모두 lag 누적 없음 | 초당 170건 60초 (2026-12-08, 12-19) | [E](#e-사가-소비가-주문-유입을-따라가지-못했다) |
+| 결제 승인 | 승인 지연 p50 66초에서 1.2초로, 대기 승인 최대 718\~735건에서 9\~17건으로, Pod 삭제 중에도 중복 승인과 고아 과금 0 | 초당 20건, PG 지연 응답 2.5% (2026-12-19) | [F](#f-결제-승인을-한-건씩-보냈다) |
 | 오토스케일링(HPA) | 부하 시작 42초 뒤 HPA 가 order-service 레플리카를 1개에서 3개로 늘리기로 결정, 93초에 3개 모두 Ready, 5xx 0 | 초당 100건 3분 (2026-10-24) | 아래 그래프 |
 | 결제 연동 | Toss 테스트 API 로 승인과 환불 경로가 끝까지 성공 | Toss 공개 테스트 키 (2026-10-26) | [D](#d-이벤트-유실과-중복-실패를-다루는-메시징) |
 
@@ -103,7 +103,7 @@ sequenceDiagram
 
 Phase 1 모놀리식 구현, Phase 2 성능 개선(Redis 캐시, Kafka 와 Outbox, 재고 동시성 제어), Phase 3 인프라와 테스트
 (K8s 배포, Prometheus 와 Grafana, 부하 테스트, HPA), Phase 4 MSA 분리 순서로 진행했습니다. Phase 5 부터는 로드맵 없이
-필요한 작업을 골라서 합니다. 단계별 이력은 `docs/progress/PHASE1.md`~`PHASE6.md` 에 있습니다.
+필요한 작업을 골라서 합니다. 단계별 이력은 `docs/progress/PHASE1.md`\~`PHASE6.md` 에 있습니다.
 서비스를 분리한 순서와 공유 MySQL 을 서비스별 스키마로 나눈 과정은 블로그에 썼습니다([학습 기록 20](https://blog.rlarbdlf222.workers.dev/blog/peekcart-monolith-peel-order/),
 [학습 기록 21](https://blog.rlarbdlf222.workers.dev/blog/peekcart-db-per-service-schema/)).
 
@@ -174,14 +174,14 @@ notification 이 함께 사용합니다([ADR-0033](docs/adr/0033-shared-messagin
 
 ### E. 사가 소비가 주문 유입을 따라가지 못했다
 
-- **문제**: 발행 대기가 1초 안팎으로 줄어든 뒤(사례 C)에도 초당 170건 60초 부하에서 재고 예약 group 의 lag 이 파티션당 2,600~3,200건
-  쌓였고, 주문 생성부터 재고 예약 확정까지 p99 가 131~147초였습니다. 사가 리스너는 서비스마다 스레드 하나였습니다.
+- **문제**: 발행 대기가 1초 안팎으로 줄어든 뒤(사례 C)에도 초당 170건 60초 부하에서 재고 예약 group 의 lag 이 파티션당 2,600\~3,200건
+  쌓였고, 주문 생성부터 재고 예약 확정까지 p99 가 131\~147초였습니다. 사가 리스너는 서비스마다 스레드 하나였습니다.
 - **결정**: 하네스가 리스너 처리 시간과 파티션별 lag 을 run 마다 남기게 해 막는 group 과 레코드당 비용을 먼저 갈랐습니다. 그 결과로
   레코드당 비용을 줄였고(재고 조건부 UPDATE, 커넥션 풀 autocommit 끄기, 멱등 기록 한 문장), `order.created` 를 3파티션에서
   6파티션으로 늘려 리스너 동시성을 파티션 수에 맞췄습니다([ADR-0052](docs/adr/0052-order-created-partitions-and-consumer-concurrency.md)).
   측정 환경의 MySQL 은 전용 노드로 옮겼습니다([ADR-0054](docs/adr/0054-measurement-mysql-node-and-order-replicas.md)).
 - **결과**: 2026-12-19 같은 부하에서 consumer group 4개의 파티션 18개 모두 lag 이 쌓이지 않았습니다. 주문 생성부터 재고 예약 확정까지
-  p99 는 분산 주문에서 146.8초에서 2.96초로, 같은 상품 경합에서 131.1~138.1초에서 19.6초로 줄었습니다. order-service 커넥션 풀 대기 0,
+  p99 는 분산 주문에서 146.8초에서 2.96초로, 같은 상품 경합에서 131.1\~138.1초에서 19.6초로 줄었습니다. order-service 커넥션 풀 대기 0,
   음수 재고 0 이었습니다.
 - 근거: [판정 출력](loadtest/reports/2026-12-19b/d128-judge-s1.txt), 지연 집계([12-08](loadtest/reports/2026-12-08/latency-summary.txt), [12-19](loadtest/reports/2026-12-19b/latency-summary.txt)), [시각 기록](loadtest/reports/2026-12-19b/session-timeline.md)
 
@@ -191,8 +191,8 @@ notification 이 함께 사용합니다([ADR-0033](docs/adr/0033-shared-messagin
   막았고, payment Pod 를 늘려도 한 Pod 에서만 돌았습니다. 초당 20건 부하에 PG 지연 응답을 2.5% 섞자 대기 승인이 700건 넘게 쌓였습니다.
 - **결정**: ShedLock 을 빼고, 작업자 4개가 `FOR UPDATE SKIP LOCKED` 로 다음 승인 한 건씩 잠가 처리하는 작업 큐로 바꿨습니다. 원장당
   PG 승인 호출 1회와 결과 불명 시 조회로 확정하는 규칙은 그대로입니다([ADR-0050](docs/adr/0050-approval-dispatch-concurrency.md)).
-- **결과**: 같은 부하에서 대기 승인 최대가 718~735건에서 9~17건으로, 승인 지연 p50 이 66초에서 1.2초로 줄었습니다(각 3회). p99 는 PG
-  시간 예산과 대사 주기가 정해 두 버전이 비슷합니다(228~279초). 부하 중 payment Pod 를 지운 run 4회에서도 주문당 PG 승인 호출 1회
+- **결과**: 같은 부하에서 대기 승인 최대가 718\~735건에서 9\~17건으로, 승인 지연 p50 이 66초에서 1.2초로 줄었습니다(각 3회). p99 는 PG
+  시간 예산과 대사 주기가 정해 두 버전이 비슷합니다(228\~279초). 부하 중 payment Pod 를 지운 run 4회에서도 주문당 PG 승인 호출 1회
   이하, 고아 과금 0, 상태 일치, 미확정 0 을 모두 지켰습니다.
 - 근거: [GKE 측정 기록](docs/progress/evidence/d129-payment-gke-2026-12-19.md)
 
@@ -200,7 +200,7 @@ notification 이 함께 사용합니다([ADR-0033](docs/adr/0033-shared-messagin
 
 | 항목 | 결과 | 조건 | 근거 |
 |---|---|---|---|
-| CI 시간 | 36분에서 11~15분으로 | PR 한 건의 워크플로 전체 소요 시간 (2026-09-22, 2026-10-24~27) | 워크플로 재배치와 통합 테스트 컨테이너 공유([ADR-0028](docs/adr/0028-integration-test-container-lifecycle.md)), e2e 를 러너 3개로 나눠 병렬 실행([ADR-0044](docs/adr/0044-ci-critical-path-and-docs-only-skip.md)), [블로그 글](https://blog.rlarbdlf222.workers.dev/blog/peekcart-ci-critical-path/) |
+| CI 시간 | 36분에서 11\~15분으로 | PR 한 건의 워크플로 전체 소요 시간 (2026-09-22, 2026-10-24\~27) | 워크플로 재배치와 통합 테스트 컨테이너 공유([ADR-0028](docs/adr/0028-integration-test-container-lifecycle.md)), e2e 를 러너 3개로 나눠 병렬 실행([ADR-0044](docs/adr/0044-ci-critical-path-and-docs-only-skip.md)), [블로그 글](https://blog.rlarbdlf222.workers.dev/blog/peekcart-ci-critical-path/) |
 | 조회 캐시 | 캐시를 켠 상품 상세 4,052 rps(p95 135ms, 503 0.14%), 목록 3,477 rps(p95 181ms, 503 0) | GKE, product-service 레플리카 1개, k6 VU 400, DB 조회 bulkhead 1 (2026-12-08) | [시각 기록](loadtest/reports/2026-12-08/session-timeline.md), 이전 측정(모놀리식, 2.31배) [리포트](loadtest/reports/2026-04-09/REPORT.md)와 [블로그 글](https://blog.rlarbdlf222.workers.dev/blog/peekcart-cache-effect-measurement/) |
 | 커서 페이지네이션 | 페이지 깊이 900 에서 검사 행 수 cursor 20, offset 920 (46배) | Testcontainers MySQL 8.0.46 (2026-08-30) | [실행 계획 기록](docs/progress/evidence/impl6-cursor-queryplan-20260830.md), [블로그 글](https://blog.rlarbdlf222.workers.dev/blog/peekcart-unsorted-pagination-cursor/) |
 
@@ -234,7 +234,7 @@ notification 이 함께 사용합니다([ADR-0033](docs/adr/0033-shared-messagin
 |---|---|
 | 결정 근거 | [ADR 색인](docs/adr/README.md) |
 | 열린 작업과 부채 | [docs/TASKS.md](docs/TASKS.md) |
-| 단계별 작업 이력 | `docs/progress/PHASE1.md`~`PHASE6.md` |
+| 단계별 작업 이력 | `docs/progress/PHASE1.md`\~`PHASE6.md` |
 | 운영 절차 | `docs/runbooks/` |
 | 부하 측정 절차 | [loadtest/README.md](loadtest/README.md) |
 
