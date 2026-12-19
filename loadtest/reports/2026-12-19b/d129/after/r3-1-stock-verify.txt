@@ -1,0 +1,5 @@
+negative_stock_rows
+0
+status	cnt
+CONFIRMED	1116
+RELEASED	84
