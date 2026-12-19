@@ -1,0 +1,116 @@
+## status before 2026-12-19T00:20:47Z 1797639647
+Com_commit	104998
+Handler_commit	692825
+Innodb_buffer_pool_wait_free	0
+Innodb_data_fsyncs	213517
+Innodb_log_waits	0
+Innodb_os_log_fsyncs	182607
+Innodb_row_lock_time	309571
+Innodb_row_lock_waits	13473
+Threads_running	2
+## sample 1 2026-12-19T00:20:47Z
+# threads_running
+Threads_running	2
+# trx by state
+RUNNING	10
+# lock waits
+3
+# waiting queries (top)
+# processlist states
+peekcart_order	waiting for handler commit	2
+peekcart_product	updating	2
+NULL	executing	1
+peekcart_product	waiting for handler commit	1
+peekcart_order	Sending to client	1
+peekcart_order	System lock	1
+NULL	Waiting on empty queue	1
+peekcart_order	statistics	1
+## sample 2 2026-12-19T00:20:59Z
+# threads_running
+Threads_running	9
+# trx by state
+RUNNING	34
+# lock waits
+0
+# waiting queries (top)
+# processlist states
+peekcart_order	waiting for handler commit	3
+peekcart_product	waiting for handler commit	1
+peekcart_payment	waiting for handler commit	1
+NULL	Waiting on empty queue	1
+NULL	executing	1
+## sample 3 2026-12-19T00:21:11Z
+# threads_running
+Threads_running	3
+# trx by state
+RUNNING	50
+# lock waits
+0
+# waiting queries (top)
+# processlist states
+peekcart_order	waiting for handler commit	1
+NULL	Waiting on empty queue	1
+NULL	executing	1
+## sample 4 2026-12-19T00:21:22Z
+# threads_running
+Threads_running	4
+# trx by state
+RUNNING	49
+# lock waits
+0
+# waiting queries (top)
+# processlist states
+peekcart_order	statistics	1
+peekcart_order	Sending to client	1
+NULL	Waiting on empty queue	1
+NULL	executing	1
+## sample 5 2026-12-19T00:21:34Z
+# threads_running
+Threads_running	11
+# trx by state
+RUNNING	52
+# lock waits
+0
+# waiting queries (top)
+# processlist states
+NULL	Waiting on empty queue	1
+NULL	executing	1
+## sample 6 2026-12-19T00:21:46Z
+# threads_running
+Threads_running	12
+# trx by state
+RUNNING	54
+# lock waits
+0
+# waiting queries (top)
+# processlist states
+peekcart_order	waiting for handler commit	7
+peekcart_order	Sending to client	1
+NULL	executing	1
+NULL	Waiting on empty queue	1
+## sample 7 2026-12-19T00:21:58Z
+# threads_running
+Threads_running	2
+# trx by state
+RUNNING	14
+LOCK WAIT	5
+# lock waits
+10
+# waiting queries (top)
+823	341054	update inventories i1_0 set stock=(i1_0.stock-1),version=(i1_0.version+1),updated_at='2026-12-19 09:21:59.330775' where i1_0.product_id=1 an
+745	341054	update inventories i1_0 set stock=(i1_0.stock-1),version=(i1_0.version+1),updated_at='2026-12-19 09:21:59.322131' where i1_0.product_id=1 an
+753	341054	update inventories i1_0 set stock=(i1_0.stock-1),version=(i1_0.version+1),updated_at='2026-12-19 09:21:59.320486' where i1_0.product_id=1 an
+746	341054	update inventories i1_0 set stock=(i1_0.stock-1),version=(i1_0.version+1),updated_at='2026-12-19 09:21:59.321291' where i1_0.product_id=1 an
+# processlist states
+NULL	executing	1
+NULL	Waiting on empty queue	1
+## status after 2026-12-19T00:22:09Z 1797639729
+Com_commit	143956
+Handler_commit	1021053
+Innodb_buffer_pool_wait_free	0
+Innodb_data_fsyncs	261166
+Innodb_log_waits	0
+Innodb_os_log_fsyncs	223991
+Innodb_row_lock_time	396783
+Innodb_row_lock_waits	16092
+Threads_running	14
