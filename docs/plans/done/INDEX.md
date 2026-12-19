@@ -2,7 +2,7 @@
 
 `scripts/plans-index.sh` 가 생성한다. 손으로 고치지 않는다.
 
-계획서 192개. 진행 중인 계획서는 `docs/plans/` 루트에 있다.
+계획서 195개. 진행 중인 계획서는 `docs/plans/` 루트에 있다.
 아카이브 기준은 PR 머지 여부다 (`scripts/plans-archive.sh`).
 
 ## ADR 설계 (7)
@@ -45,7 +45,7 @@
 | [task-impl3-pr4-auth-observability](./task-impl3-pr4-auth-observability.md) | 구현 ③ PR4: 인증 관측성 S9 + HS512 잔재 제거 | [#108](https://github.com/Kimgyuilli/PeakCart/pull/108) | 2026-09-14 | 있음 |
 | [task-impl3-pr3d-b2-cluster-session](./task-impl3-pr3d-b2-cluster-session.md) | 구현 ③ PR3d-b-2 + PR4 잔여: GKE 클러스터 세션 | [#109](https://github.com/Kimgyuilli/PeakCart/pull/109) | 2026-09-15 | 있음 |
 
-## 부채 · 측정 (146)
+## 부채 · 측정 (149)
 
 | 계획서 | 내용 | PR | 날짜 | audit |
 |---|---|---|---|---|
@@ -195,6 +195,9 @@
 | [D-119](./D-119.md) | outbox 발행 상태의 사이클 단위 저장 | [#278](https://github.com/Kimgyuilli/PeakCart/pull/278) | 2026-12-09 | 있음 |
 | [D-124](./D-124.md) | 다음 GKE 과금 세션: D-109 ⑤ · D-119 J4 와 미측정 잔여 | [#278](https://github.com/Kimgyuilli/PeakCart/pull/278) | 2026-12-09 | 있음 |
 | [D-131](./D-131.md) | 재고가 바닥나는 부하에서 판매 · 거절 정합성을 잰 적이 없다 | [#289](https://github.com/Kimgyuilli/PeakCart/pull/289) | 2026-12-15 | 있음 |
+| [D-128](./D-128.md) | 주문 생성 이벤트 소비 속도 | [#303](https://github.com/Kimgyuilli/PeakCart/pull/303) | 2026-12-19 | 있음 |
+| [D-129](./D-129.md) | 결제 승인 dispatch 동시성과 장애 주입 부하 측정 | [#283](https://github.com/Kimgyuilli/PeakCart/pull/283) | 2026-12-19 | 있음 |
+| [D-132](./D-132.md) | order-service 커넥션 풀 포화 | [#293](https://github.com/Kimgyuilli/PeakCart/pull/293) | 2026-12-19 | 있음 |
 
 ## 기타 (16)
 

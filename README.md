@@ -23,6 +23,8 @@
 | 주문 생성 처리량 | 초당 54.0건에서 158.6건으로 (2.94배), p95 2.38초에서 879ms 로 | MySQL CPU 상한 500m 에서 2000m 으로 (2026-09-17) | [A](#a-mysql-cpu-상한이-병목이었다) |
 | 재고 정합성 | 상품 하나에 초당 170건씩 주문이 들어와도 음수 재고 0, 품목별 재고 불일치 0 | product-service 레플리카 3개, 분산 락 없음 (2026-10-24, 10-26) | [B](#b-재고-경로에서-분산-락을-뺐다) |
 | 이벤트 발행 | 재고 예약 결과 발행 대기(outbox 저장부터 발행 기록까지) p50 154초에서 0.5초로, 결제 전 만료 취소 3,839건에서 0건으로, 주문 생성 이벤트 발행 대기 p99 136~146초에서 1초 안팎으로 | 초당 170건 경합 부하 (2026-10-24, 10-26, 12-08) | [C](#c-outbox-발행-설정이-처리량-상한이었다) |
+| 사가 소비 | 주문 생성부터 재고 예약 확정까지 p99 146.8초에서 2.96초로(같은 상품 경합은 131~138초에서 19.6초로), 소비 파티션 18개 모두 lag 누적 없음 | 초당 170건 60초 (2026-12-08, 12-19) | [E](#e-사가-소비가-주문-유입을-따라가지-못했다) |
+| 결제 승인 | 승인 지연 p50 66초에서 1.2초로, 대기 승인 최대 718~735건에서 9~17건으로, Pod 삭제 중에도 중복 승인과 고아 과금 0 | 초당 20건, PG 지연 응답 2.5% (2026-12-19) | [F](#f-결제-승인을-한-건씩-보냈다) |
 | 오토스케일링(HPA) | 부하 시작 42초 뒤 HPA 가 order-service 레플리카를 1개에서 3개로 늘리기로 결정, 93초에 3개 모두 Ready, 5xx 0 | 초당 100건 3분 (2026-10-24) | 아래 그래프 |
 | 결제 연동 | Toss 테스트 API 로 승인과 환불 경로가 끝까지 성공 | Toss 공개 테스트 키 (2026-10-26) | [D](#d-이벤트-유실과-중복-실패를-다루는-메시징) |
 
@@ -127,7 +129,8 @@ Phase 1 모놀리식 구현, Phase 2 성능 개선(Redis 캐시, Kafka 와 Outbo
   Consumer 가 같은 시각에 다시 시도해 또 충돌하므로 재시도 간격에 jitter 를 넣었습니다([ADR-0025](docs/adr/0025-inventory-concurrency-control.md)).
 - **결과**: product-service 레플리카 3개 환경에서 상품 하나에 초당 170건씩 주문이 들어와도 음수 재고 0, 품목별 재고 불일치 0 이었습니다(유효 측정 3회).
 - **이어서**: 발행 대기가 줄어든 뒤(사례 C) 같은 부하에서 재시도 대기가 같은 상품 주문의 소비를 막는 주 병목이 됐습니다. 재고 차감과
-  반환을 조건부 원자 UPDATE 로 바꿔 충돌과 재시도를 없앴습니다([ADR-0051](docs/adr/0051-inventory-conditional-update.md)). DB 비용은 다음 GKE 측정에서 잽니다.
+  반환을 조건부 원자 UPDATE 로 바꿔 충돌과 재시도를 없앴습니다([ADR-0051](docs/adr/0051-inventory-conditional-update.md)). 2026-12-19 GKE 비교에서 MySQL CPU 스로틀 0,
+  DB 노드 CPU 사용 상한의 38% 로 되돌림 조건에 들지 않아 유지했습니다([ADR-0053](docs/adr/0053-inventory-conditional-update-revert-judgment.md)).
 - 근거: [2026-10-24 측정](docs/progress/evidence/d078-gke-20261024.md), [2026-10-26 측정](docs/plans/done/D-108.md)
 - 블로그 글: 사례 A 와 같은 글의 [재고 분산 락 절](https://blog.rlarbdlf222.workers.dev/blog/peekcart-ruled-out-bottleneck/#재고-분산-락-원인을-구별하지-못한-0건)
 
@@ -168,6 +171,30 @@ notification 이 함께 사용합니다([ADR-0033](docs/adr/0033-shared-messagin
 - 블로그 글: [학습 기록 11: 같은 이벤트가 두 번 왔다(Consumer 멱등성과 DLQ)](https://blog.rlarbdlf222.workers.dev/blog/peekcart-consumer-idempotency-dlq/),
   [학습 기록 26: DLQ 메시지를 원래 토픽에 다시 넣기 전에 무엇을 정해야 할까](https://blog.rlarbdlf222.workers.dev/blog/peekcart-dlq-replay-four-questions/),
   [학습 기록 24: 롤백되지 않는 환불 호출에서 '한 번'은 어디서 셀까](https://blog.rlarbdlf222.workers.dev/blog/peekcart-saga-refund-exactly-once/)
+
+### E. 사가 소비가 주문 유입을 따라가지 못했다
+
+- **문제**: 발행 대기가 1초 안팎으로 줄어든 뒤(사례 C)에도 초당 170건 60초 부하에서 재고 예약 group 의 lag 이 파티션당 2,600~3,200건
+  쌓였고, 주문 생성부터 재고 예약 확정까지 p99 가 131~147초였습니다. 사가 리스너는 서비스마다 스레드 하나였습니다.
+- **결정**: 하네스가 리스너 처리 시간과 파티션별 lag 을 run 마다 남기게 해 막는 group 과 레코드당 비용을 먼저 갈랐습니다. 그 결과로
+  레코드당 비용을 줄였고(재고 조건부 UPDATE, 커넥션 풀 autocommit 끄기, 멱등 기록 한 문장), `order.created` 를 3파티션에서
+  6파티션으로 늘려 리스너 동시성을 파티션 수에 맞췄습니다([ADR-0052](docs/adr/0052-order-created-partitions-and-consumer-concurrency.md)).
+  측정 환경의 MySQL 은 전용 노드로 옮겼습니다([ADR-0054](docs/adr/0054-measurement-mysql-node-and-order-replicas.md)).
+- **결과**: 2026-12-19 같은 부하에서 consumer group 4개의 파티션 18개 모두 lag 이 쌓이지 않았습니다. 주문 생성부터 재고 예약 확정까지
+  p99 는 분산 주문에서 146.8초에서 2.96초로, 같은 상품 경합에서 131.1~138.1초에서 19.6초로 줄었습니다. order-service 커넥션 풀 대기 0,
+  음수 재고 0 이었습니다.
+- 근거: [판정 출력](loadtest/reports/2026-12-19b/d128-judge-s1.txt), 지연 집계([12-08](loadtest/reports/2026-12-08/latency-summary.txt), [12-19](loadtest/reports/2026-12-19b/latency-summary.txt)), [시각 기록](loadtest/reports/2026-12-19b/session-timeline.md)
+
+### F. 결제 승인을 한 건씩 보냈다
+
+- **문제**: 승인 dispatcher 는 ShedLock 실행 하나 안에서 승인을 한 건씩 PG 에 보냈습니다. 느린 PG 응답 하나가 뒤의 승인을 모두
+  막았고, payment Pod 를 늘려도 한 Pod 에서만 돌았습니다. 초당 20건 부하에 PG 지연 응답을 2.5% 섞자 대기 승인이 700건 넘게 쌓였습니다.
+- **결정**: ShedLock 을 빼고, 작업자 4개가 `FOR UPDATE SKIP LOCKED` 로 다음 승인 한 건씩 잠가 처리하는 작업 큐로 바꿨습니다. 원장당
+  PG 승인 호출 1회와 결과 불명 시 조회로 확정하는 규칙은 그대로입니다([ADR-0050](docs/adr/0050-approval-dispatch-concurrency.md)).
+- **결과**: 같은 부하에서 대기 승인 최대가 718~735건에서 9~17건으로, 승인 지연 p50 이 66초에서 1.2초로 줄었습니다(각 3회). p99 는 PG
+  시간 예산과 대사 주기가 정해 두 버전이 비슷합니다(228~279초). 부하 중 payment Pod 를 지운 run 4회에서도 주문당 PG 승인 호출 1회
+  이하, 고아 과금 0, 상태 일치, 미확정 0 을 모두 지켰습니다.
+- 근거: [GKE 측정 기록](docs/progress/evidence/d129-payment-gke-2026-12-19.md)
 
 ## 그 밖의 개선
 
