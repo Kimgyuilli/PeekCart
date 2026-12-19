@@ -1,0 +1,23 @@
+## AR
+Listing items under project peekcart-d078, location asia-northeast3.
+
+peekcart
+## 시크릿
+peekcart-gateway-internal-signing-key
+peekcart-slack-ops-webhook
+peekcart-slack-user-webhook
+peekcart-user-jwt-signing-key
+## GSA
+peekcart-user-signer@peekcart-d078.iam.gserviceaccount.com
+18240184980-compute@developer.gserviceaccount.com
+peekcart-gateway-signer@peekcart-d078.iam.gserviceaccount.com
+peekcart-gateway-internal-signing-key: 1	enabled 
+peekcart-user-jwt-signing-key: 1	enabled 
+peekcart-slack-ops-webhook: 
+peekcart-slack-user-webhook: 
+peekcart-gateway-signer -> peekcart-gateway-internal-signing-key: secretmanager.secretAccessor
+peekcart-gateway-signer -> peekcart-user-jwt-signing-key: 없음
+peekcart-user-signer -> peekcart-gateway-internal-signing-key: 없음
+peekcart-user-signer -> peekcart-user-jwt-signing-key: secretmanager.secretAccessor
+peekcart-gateway-internal-signing-key 908f1da22b4db672
+peekcart-user-jwt-signing-key 17df680623f50fe6

@@ -1,0 +1,6 @@
+container clusters: 0 
+compute instances: 0 
+compute disks: 0 
+compute addresses: 0 
+compute forwarding-rules: 0 
+compute target-pools: 0 

@@ -1,0 +1,13 @@
+$ helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack --version 91.4.0 -n monitoring --create-namespace -f k8s/monitoring/gke/values-prometheus.yml -f k8s/monitoring/gke/values-measurement-isolation.yml --wait --timeout 10m
+  kubectl get secret --namespace monitoring -l app.kubernetes.io/component=admin-secret -o jsonpath="{.items[0].data.admin-password}" | base64 --decode ; echo
+
+
+Visit https://github.com/prometheus-operator/kube-prometheus for instructions on how to create & configure Alertmanager and Prometheus instances using the Operator.
+helm exit= 23:34:27
+$ kubectl apply -k k8s/monitoring/shared/
+configmap/grafana-dashboard-api-jvm created
+configmap/grafana-dashboard-kafka-lag created
+configmap/grafana-dashboard-pod-resources created
+configmap/grafana-dashboard-saga-messaging created
+configmap/grafana-notification-routing created
+exit=0

@@ -1,0 +1,426 @@
+{
+  "dashboard_uid": "peekcart-saga-messaging",
+  "panel_id": 12,
+  "title": "taskScheduler active / pool",
+  "start": 1797640013,
+  "end": 1797640069,
+  "step_seconds": 15,
+  "rate_interval": "1m",
+  "targets": [
+    {
+      "expr": "executor_active_threads{application=~\".*\", name=\"taskScheduler\"}",
+      "legendFormat": "{{application}} {{pod}} active",
+      "result": [
+        {
+          "metric": {
+            "__name__": "executor_active_threads",
+            "application": "gateway",
+            "container": "gateway",
+            "endpoint": "management",
+            "instance": "10.76.2.10:8081",
+            "job": "gateway-metrics",
+            "name": "taskScheduler",
+            "namespace": "peekcart",
+            "pod": "gateway-b7cc778d8-h9g4x",
+            "service": "gateway-metrics"
+          },
+          "values": [
+            [
+              1797640013,
+              "0"
+            ],
+            [
+              1797640028,
+              "0"
+            ],
+            [
+              1797640043,
+              "0"
+            ],
+            [
+              1797640058,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "executor_active_threads",
+            "application": "gateway",
+            "container": "gateway",
+            "endpoint": "management",
+            "instance": "10.76.2.11:8081",
+            "job": "gateway-metrics",
+            "name": "taskScheduler",
+            "namespace": "peekcart",
+            "pod": "gateway-b7cc778d8-wrc2s",
+            "service": "gateway-metrics"
+          },
+          "values": [
+            [
+              1797640013,
+              "0"
+            ],
+            [
+              1797640028,
+              "0"
+            ],
+            [
+              1797640043,
+              "0"
+            ],
+            [
+              1797640058,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "executor_active_threads",
+            "application": "order-service",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.76.2.8:8080",
+            "job": "order-service",
+            "name": "taskScheduler",
+            "namespace": "peekcart",
+            "pod": "order-service-7999488c6b-827zg",
+            "service": "order-service"
+          },
+          "values": [
+            [
+              1797640013,
+              "0"
+            ],
+            [
+              1797640028,
+              "0"
+            ],
+            [
+              1797640043,
+              "0"
+            ],
+            [
+              1797640058,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "executor_active_threads",
+            "application": "order-service",
+            "container": "order-service",
+            "endpoint": "http",
+            "instance": "10.76.2.9:8080",
+            "job": "order-service",
+            "name": "taskScheduler",
+            "namespace": "peekcart",
+            "pod": "order-service-7999488c6b-ffvzv",
+            "service": "order-service"
+          },
+          "values": [
+            [
+              1797640013,
+              "1"
+            ],
+            [
+              1797640028,
+              "1"
+            ],
+            [
+              1797640043,
+              "0"
+            ],
+            [
+              1797640058,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "executor_active_threads",
+            "application": "payment-service",
+            "container": "payment-service",
+            "endpoint": "http",
+            "instance": "10.76.3.15:8080",
+            "job": "payment-service",
+            "name": "taskScheduler",
+            "namespace": "peekcart",
+            "pod": "payment-service-59965d9b96-xhn77",
+            "service": "payment-service"
+          },
+          "values": [
+            [
+              1797640013,
+              "0"
+            ],
+            [
+              1797640028,
+              "0"
+            ],
+            [
+              1797640043,
+              "0"
+            ],
+            [
+              1797640058,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "executor_active_threads",
+            "application": "product-service",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.76.3.10:8080",
+            "job": "product-service",
+            "name": "taskScheduler",
+            "namespace": "peekcart",
+            "pod": "product-service-6cb6bc97dd-bdfxf",
+            "service": "product-service"
+          },
+          "values": [
+            [
+              1797640013,
+              "0"
+            ],
+            [
+              1797640028,
+              "0"
+            ],
+            [
+              1797640043,
+              "0"
+            ],
+            [
+              1797640058,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "executor_active_threads",
+            "application": "product-service",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.76.3.8:8080",
+            "job": "product-service",
+            "name": "taskScheduler",
+            "namespace": "peekcart",
+            "pod": "product-service-6cb6bc97dd-jvfwc",
+            "service": "product-service"
+          },
+          "values": [
+            [
+              1797640013,
+              "0"
+            ],
+            [
+              1797640028,
+              "1"
+            ],
+            [
+              1797640043,
+              "0"
+            ],
+            [
+              1797640058,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "executor_active_threads",
+            "application": "product-service",
+            "container": "product-service",
+            "endpoint": "http",
+            "instance": "10.76.3.9:8080",
+            "job": "product-service",
+            "name": "taskScheduler",
+            "namespace": "peekcart",
+            "pod": "product-service-6cb6bc97dd-9wz5c",
+            "service": "product-service"
+          },
+          "values": [
+            [
+              1797640013,
+              "0"
+            ],
+            [
+              1797640028,
+              "0"
+            ],
+            [
+              1797640043,
+              "0"
+            ],
+            [
+              1797640058,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "executor_active_threads",
+            "application": "user-service",
+            "container": "user-service",
+            "endpoint": "http",
+            "instance": "10.76.2.12:8080",
+            "job": "user-service",
+            "name": "taskScheduler",
+            "namespace": "peekcart",
+            "pod": "user-service-69847957c6-knsff",
+            "service": "user-service"
+          },
+          "values": [
+            [
+              1797640013,
+              "0"
+            ],
+            [
+              1797640028,
+              "0"
+            ],
+            [
+              1797640043,
+              "0"
+            ],
+            [
+              1797640058,
+              "0"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "expr": "max by (application) (executor_pool_core_threads{application=~\".*\", name=\"taskScheduler\"})",
+      "legendFormat": "{{application}} pool",
+      "result": [
+        {
+          "metric": {
+            "application": "gateway"
+          },
+          "values": [
+            [
+              1797640013,
+              "1"
+            ],
+            [
+              1797640028,
+              "1"
+            ],
+            [
+              1797640043,
+              "1"
+            ],
+            [
+              1797640058,
+              "1"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "application": "order-service"
+          },
+          "values": [
+            [
+              1797640013,
+              "4"
+            ],
+            [
+              1797640028,
+              "4"
+            ],
+            [
+              1797640043,
+              "4"
+            ],
+            [
+              1797640058,
+              "4"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "application": "payment-service"
+          },
+          "values": [
+            [
+              1797640013,
+              "4"
+            ],
+            [
+              1797640028,
+              "4"
+            ],
+            [
+              1797640043,
+              "4"
+            ],
+            [
+              1797640058,
+              "4"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "application": "product-service"
+          },
+          "values": [
+            [
+              1797640013,
+              "4"
+            ],
+            [
+              1797640028,
+              "4"
+            ],
+            [
+              1797640043,
+              "4"
+            ],
+            [
+              1797640058,
+              "4"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "application": "user-service"
+          },
+          "values": [
+            [
+              1797640013,
+              "1"
+            ],
+            [
+              1797640028,
+              "1"
+            ],
+            [
+              1797640043,
+              "1"
+            ],
+            [
+              1797640058,
+              "1"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

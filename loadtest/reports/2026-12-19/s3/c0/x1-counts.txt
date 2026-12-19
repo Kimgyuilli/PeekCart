@@ -1,0 +1,16 @@
+## orders by status
+CANCELLED	9200
+PENDING	1000
+## order outbox
+order.cancelled	PUBLISHED	9200
+order.created	PUBLISHED	10200
+## product outbox
+stock.reservation.result	PUBLISHED	10200
+## dlq order
+0
+## dlq product
+0
+## dlq order by exception_type
+## dlq product by exception_type
+## dlq order by exception_message
+## dlq product by exception_message

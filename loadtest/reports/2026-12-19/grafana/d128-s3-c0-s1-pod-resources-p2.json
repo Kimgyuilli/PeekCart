@@ -1,0 +1,1683 @@
+{
+  "dashboard_uid": "peekcart-pod-resources",
+  "panel_id": 2,
+  "title": "Pod Memory Usage",
+  "start": 1797639765,
+  "end": 1797640129,
+  "step_seconds": 15,
+  "rate_interval": "1m",
+  "targets": [
+    {
+      "expr": "container_memory_working_set_bytes{namespace=\"peekcart\", container!=\"\", container!=\"POD\"}",
+      "legendFormat": "{{pod}} / {{container}}",
+      "result": [
+        {
+          "metric": {
+            "__name__": "container_memory_working_set_bytes",
+            "container": "gateway",
+            "endpoint": "https-metrics",
+            "id": "/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-pod673dc0c5_f496_4e00_a736_2bc56937761f.slice/cri-containerd-4b357784b2ab42c9475d81152dda83e4db5d7822739b9d1772c16110f8476b86.scope",
+            "image": "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/gateway@sha256:c669da88b22e2feead7b3d9d0045da38b1c2882f0ab4c0092991b828b8af33b2",
+            "instance": "10.178.0.32:10250",
+            "job": "kubelet",
+            "metrics_path": "/metrics/cadvisor",
+            "name": "4b357784b2ab42c9475d81152dda83e4db5d7822739b9d1772c16110f8476b86",
+            "namespace": "peekcart",
+            "node": "gke-peekcart-d078-sync-pool-a65e89f1-2g9s",
+            "pod": "gateway-b7cc778d8-h9g4x",
+            "service": "kube-prometheus-stack-kubelet"
+          },
+          "values": [
+            [
+              1797639765,
+              "526266368"
+            ],
+            [
+              1797639780,
+              "526266368"
+            ],
+            [
+              1797639795,
+              "525230080"
+            ],
+            [
+              1797639810,
+              "525230080"
+            ],
+            [
+              1797639825,
+              "525283328"
+            ],
+            [
+              1797639840,
+              "525283328"
+            ],
+            [
+              1797639855,
+              "525299712"
+            ],
+            [
+              1797639870,
+              "525303808"
+            ],
+            [
+              1797639885,
+              "525307904"
+            ],
+            [
+              1797639900,
+              "525307904"
+            ],
+            [
+              1797639915,
+              "525312000"
+            ],
+            [
+              1797639930,
+              "525336576"
+            ],
+            [
+              1797639945,
+              "525340672"
+            ],
+            [
+              1797639960,
+              "526401536"
+            ],
+            [
+              1797639975,
+              "527282176"
+            ],
+            [
+              1797639990,
+              "527568896"
+            ],
+            [
+              1797640005,
+              "527331328"
+            ],
+            [
+              1797640020,
+              "526413824"
+            ],
+            [
+              1797640035,
+              "526409728"
+            ],
+            [
+              1797640050,
+              "526409728"
+            ],
+            [
+              1797640065,
+              "526409728"
+            ],
+            [
+              1797640080,
+              "526041088"
+            ],
+            [
+              1797640095,
+              "525443072"
+            ],
+            [
+              1797640110,
+              "525467648"
+            ],
+            [
+              1797640125,
+              "525488128"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "container_memory_working_set_bytes",
+            "container": "gateway",
+            "endpoint": "https-metrics",
+            "id": "/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-pod83335168_6d94_40a7_85f4_7447fd161273.slice/cri-containerd-84ca65cd5beb6a74932807eb99f55ce40e3a4b93735e8ccdade4a1c2fdf35429.scope",
+            "image": "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/gateway@sha256:c669da88b22e2feead7b3d9d0045da38b1c2882f0ab4c0092991b828b8af33b2",
+            "instance": "10.178.0.32:10250",
+            "job": "kubelet",
+            "metrics_path": "/metrics/cadvisor",
+            "name": "84ca65cd5beb6a74932807eb99f55ce40e3a4b93735e8ccdade4a1c2fdf35429",
+            "namespace": "peekcart",
+            "node": "gke-peekcart-d078-sync-pool-a65e89f1-2g9s",
+            "pod": "gateway-b7cc778d8-wrc2s",
+            "service": "kube-prometheus-stack-kubelet"
+          },
+          "values": [
+            [
+              1797639765,
+              "378249216"
+            ],
+            [
+              1797639780,
+              "377978880"
+            ],
+            [
+              1797639795,
+              "377434112"
+            ],
+            [
+              1797639810,
+              "377434112"
+            ],
+            [
+              1797639825,
+              "377491456"
+            ],
+            [
+              1797639840,
+              "377491456"
+            ],
+            [
+              1797639855,
+              "377499648"
+            ],
+            [
+              1797639870,
+              "377499648"
+            ],
+            [
+              1797639885,
+              "377499648"
+            ],
+            [
+              1797639900,
+              "377499648"
+            ],
+            [
+              1797639915,
+              "377503744"
+            ],
+            [
+              1797639930,
+              "377503744"
+            ],
+            [
+              1797639945,
+              "377503744"
+            ],
+            [
+              1797639960,
+              "377507840"
+            ],
+            [
+              1797639975,
+              "378990592"
+            ],
+            [
+              1797639990,
+              "379531264"
+            ],
+            [
+              1797640005,
+              "379547648"
+            ],
+            [
+              1797640020,
+              "378683392"
+            ],
+            [
+              1797640035,
+              "378683392"
+            ],
+            [
+              1797640050,
+              "378687488"
+            ],
+            [
+              1797640065,
+              "378691584"
+            ],
+            [
+              1797640080,
+              "377839616"
+            ],
+            [
+              1797640095,
+              "377843712"
+            ],
+            [
+              1797640110,
+              "377851904"
+            ],
+            [
+              1797640125,
+              "377847808"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "container_memory_working_set_bytes",
+            "container": "kafka",
+            "endpoint": "https-metrics",
+            "id": "/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-pod0fc493e6_b6ad_4f78_88fa_6a27f71a480e.slice/cri-containerd-e768cd0754082bc679a05302b78286f7de07218df4e83de7814d0bb2b5533db2.scope",
+            "image": "docker.io/apache/kafka:3.8.1",
+            "instance": "10.178.0.29:10250",
+            "job": "kubelet",
+            "metrics_path": "/metrics/cadvisor",
+            "name": "e768cd0754082bc679a05302b78286f7de07218df4e83de7814d0bb2b5533db2",
+            "namespace": "peekcart",
+            "node": "gke-peekcart-d078-default-pool-0e1ea27a-qs0n",
+            "pod": "kafka-5cdc796bd8-nmgt4",
+            "service": "kube-prometheus-stack-kubelet"
+          },
+          "values": [
+            [
+              1797639765,
+              "695861248"
+            ],
+            [
+              1797639780,
+              "705990656"
+            ],
+            [
+              1797639795,
+              "703610880"
+            ],
+            [
+              1797639810,
+              "706895872"
+            ],
+            [
+              1797639825,
+              "704991232"
+            ],
+            [
+              1797639840,
+              "708202496"
+            ],
+            [
+              1797639855,
+              "703700992"
+            ],
+            [
+              1797639870,
+              "709615616"
+            ],
+            [
+              1797639885,
+              "704237568"
+            ],
+            [
+              1797639900,
+              "703684608"
+            ],
+            [
+              1797639915,
+              "704360448"
+            ],
+            [
+              1797639930,
+              "704475136"
+            ],
+            [
+              1797639945,
+              "703918080"
+            ],
+            [
+              1797639960,
+              "704843776"
+            ],
+            [
+              1797639975,
+              "711991296"
+            ],
+            [
+              1797639990,
+              "715198464"
+            ],
+            [
+              1797640005,
+              "713052160"
+            ],
+            [
+              1797640020,
+              "718413824"
+            ],
+            [
+              1797640035,
+              "726736896"
+            ],
+            [
+              1797640050,
+              "734076928"
+            ],
+            [
+              1797640065,
+              "734822400"
+            ],
+            [
+              1797640080,
+              "734744576"
+            ],
+            [
+              1797640095,
+              "735051776"
+            ],
+            [
+              1797640110,
+              "735137792"
+            ],
+            [
+              1797640125,
+              "737263616"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "container_memory_working_set_bytes",
+            "container": "kafka-tools",
+            "endpoint": "https-metrics",
+            "id": "/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-podce5ba6da_8ed3_4dfe_ad21_55bf94741b01.slice/cri-containerd-f50c0b4cd328a206c7138c4f96c6f945c69c38802e5d4374ce323b6c8cd55862.scope",
+            "image": "docker.io/apache/kafka:3.8.1",
+            "instance": "10.178.0.34:10250",
+            "job": "kubelet",
+            "metrics_path": "/metrics/cadvisor",
+            "name": "f50c0b4cd328a206c7138c4f96c6f945c69c38802e5d4374ce323b6c8cd55862",
+            "namespace": "peekcart",
+            "node": "gke-peekcart-d078-monitoring-pool-ba51d800-pcg7",
+            "pod": "kafka-lag-probe",
+            "service": "kube-prometheus-stack-kubelet"
+          },
+          "values": [
+            [
+              1797639765,
+              "49795072"
+            ],
+            [
+              1797639780,
+              "55824384"
+            ],
+            [
+              1797639795,
+              "121061376"
+            ],
+            [
+              1797639810,
+              "13918208"
+            ],
+            [
+              1797639825,
+              "13918208"
+            ],
+            [
+              1797639840,
+              "27623424"
+            ],
+            [
+              1797639855,
+              "95875072"
+            ],
+            [
+              1797639870,
+              "33624064"
+            ],
+            [
+              1797639885,
+              "33624064"
+            ],
+            [
+              1797639900,
+              "51814400"
+            ],
+            [
+              1797639915,
+              "61661184"
+            ],
+            [
+              1797639930,
+              "14589952"
+            ],
+            [
+              1797639945,
+              "53530624"
+            ],
+            [
+              1797639960,
+              "86904832"
+            ],
+            [
+              1797639975,
+              "86904832"
+            ],
+            [
+              1797639990,
+              "95375360"
+            ],
+            [
+              1797640005,
+              "14753792"
+            ],
+            [
+              1797640020,
+              "102473728"
+            ],
+            [
+              1797640035,
+              "79761408"
+            ],
+            [
+              1797640050,
+              "112345088"
+            ],
+            [
+              1797640065,
+              "105828352"
+            ],
+            [
+              1797640080,
+              "91639808"
+            ],
+            [
+              1797640095,
+              "13950976"
+            ],
+            [
+              1797640110,
+              "13950976"
+            ],
+            [
+              1797640125,
+              "47194112"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "container_memory_working_set_bytes",
+            "container": "mysql",
+            "endpoint": "https-metrics",
+            "id": "/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-pod8ad4adad_61dc_4716_aa33_557a7e5fedaf.slice/cri-containerd-4f5f184cc3c3907da48180f1e891a47e5dad1eb355e220740d2778f7a6f1065c.scope",
+            "image": "docker.io/library/mysql:8.0.46",
+            "instance": "10.178.0.31:10250",
+            "job": "kubelet",
+            "metrics_path": "/metrics/cadvisor",
+            "name": "4f5f184cc3c3907da48180f1e891a47e5dad1eb355e220740d2778f7a6f1065c",
+            "namespace": "peekcart",
+            "node": "gke-peekcart-d078-db-pool-d56d4ca0-kpjd",
+            "pod": "mysql-5d97f7dc79-jrmvm",
+            "service": "kube-prometheus-stack-kubelet"
+          },
+          "values": [
+            [
+              1797639765,
+              "685654016"
+            ],
+            [
+              1797639780,
+              "688480256"
+            ],
+            [
+              1797639795,
+              "688820224"
+            ],
+            [
+              1797639810,
+              "688820224"
+            ],
+            [
+              1797639825,
+              "698294272"
+            ],
+            [
+              1797639840,
+              "698036224"
+            ],
+            [
+              1797639855,
+              "698302464"
+            ],
+            [
+              1797639870,
+              "698310656"
+            ],
+            [
+              1797639885,
+              "698032128"
+            ],
+            [
+              1797639900,
+              "698310656"
+            ],
+            [
+              1797639915,
+              "698310656"
+            ],
+            [
+              1797639930,
+              "698294272"
+            ],
+            [
+              1797639945,
+              "698036224"
+            ],
+            [
+              1797639960,
+              "698036224"
+            ],
+            [
+              1797639975,
+              "699686912"
+            ],
+            [
+              1797639990,
+              "700534784"
+            ],
+            [
+              1797640005,
+              "701833216"
+            ],
+            [
+              1797640020,
+              "702644224"
+            ],
+            [
+              1797640035,
+              "707928064"
+            ],
+            [
+              1797640050,
+              "712192000"
+            ],
+            [
+              1797640065,
+              "713760768"
+            ],
+            [
+              1797640080,
+              "713506816"
+            ],
+            [
+              1797640095,
+              "724787200"
+            ],
+            [
+              1797640110,
+              "724844544"
+            ],
+            [
+              1797640125,
+              "724856832"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "container_memory_working_set_bytes",
+            "container": "order-service",
+            "endpoint": "https-metrics",
+            "id": "/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-pod3f6f033c_39d5_499d_884c_032e9a1b0e9f.slice/cri-containerd-6c2b54b27ad3b0e4aec8bc5eea8ea077bb8abbc08e71a24754a68bc7f92aeb2d.scope",
+            "image": "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/order-service@sha256:2f6037ceb8942b177b59db557f15ea1ebb41a7a655e931c1037dffc43dc169c4",
+            "instance": "10.178.0.32:10250",
+            "job": "kubelet",
+            "metrics_path": "/metrics/cadvisor",
+            "name": "6c2b54b27ad3b0e4aec8bc5eea8ea077bb8abbc08e71a24754a68bc7f92aeb2d",
+            "namespace": "peekcart",
+            "node": "gke-peekcart-d078-sync-pool-a65e89f1-2g9s",
+            "pod": "order-service-7999488c6b-ffvzv",
+            "service": "kube-prometheus-stack-kubelet"
+          },
+          "values": [
+            [
+              1797639765,
+              "714526720"
+            ],
+            [
+              1797639780,
+              "690655232"
+            ],
+            [
+              1797639795,
+              "690880512"
+            ],
+            [
+              1797639810,
+              "690917376"
+            ],
+            [
+              1797639825,
+              "691257344"
+            ],
+            [
+              1797639840,
+              "689598464"
+            ],
+            [
+              1797639855,
+              "689598464"
+            ],
+            [
+              1797639870,
+              "689881088"
+            ],
+            [
+              1797639885,
+              "689287168"
+            ],
+            [
+              1797639900,
+              "689274880"
+            ],
+            [
+              1797639915,
+              "689078272"
+            ],
+            [
+              1797639930,
+              "689340416"
+            ],
+            [
+              1797639945,
+              "689119232"
+            ],
+            [
+              1797639960,
+              "689152000"
+            ],
+            [
+              1797639975,
+              "710250496"
+            ],
+            [
+              1797639990,
+              "716197888"
+            ],
+            [
+              1797640005,
+              "716828672"
+            ],
+            [
+              1797640020,
+              "717594624"
+            ],
+            [
+              1797640035,
+              "720404480"
+            ],
+            [
+              1797640050,
+              "720932864"
+            ],
+            [
+              1797640065,
+              "720932864"
+            ],
+            [
+              1797640080,
+              "720666624"
+            ],
+            [
+              1797640095,
+              "697171968"
+            ],
+            [
+              1797640110,
+              "697389056"
+            ],
+            [
+              1797640125,
+              "697155584"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "container_memory_working_set_bytes",
+            "container": "order-service",
+            "endpoint": "https-metrics",
+            "id": "/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-pod7432c650_dbfa_4a9a_8d63_1eb05dfe0211.slice/cri-containerd-d2448845ea6264081e66dafc1dd770a75d84684556e7583e8b2cee3f2d9320cd.scope",
+            "image": "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/order-service@sha256:2f6037ceb8942b177b59db557f15ea1ebb41a7a655e931c1037dffc43dc169c4",
+            "instance": "10.178.0.32:10250",
+            "job": "kubelet",
+            "metrics_path": "/metrics/cadvisor",
+            "name": "d2448845ea6264081e66dafc1dd770a75d84684556e7583e8b2cee3f2d9320cd",
+            "namespace": "peekcart",
+            "node": "gke-peekcart-d078-sync-pool-a65e89f1-2g9s",
+            "pod": "order-service-7999488c6b-827zg",
+            "service": "kube-prometheus-stack-kubelet"
+          },
+          "values": [
+            [
+              1797639765,
+              "808341504"
+            ],
+            [
+              1797639780,
+              "793862144"
+            ],
+            [
+              1797639795,
+              "784687104"
+            ],
+            [
+              1797639810,
+              "762826752"
+            ],
+            [
+              1797639825,
+              "762826752"
+            ],
+            [
+              1797639840,
+              "763047936"
+            ],
+            [
+              1797639855,
+              "757813248"
+            ],
+            [
+              1797639870,
+              "757649408"
+            ],
+            [
+              1797639885,
+              "757686272"
+            ],
+            [
+              1797639900,
+              "757534720"
+            ],
+            [
+              1797639915,
+              "757837824"
+            ],
+            [
+              1797639930,
+              "757624832"
+            ],
+            [
+              1797639945,
+              "757866496"
+            ],
+            [
+              1797639960,
+              "761896960"
+            ],
+            [
+              1797639975,
+              "777396224"
+            ],
+            [
+              1797639990,
+              "885760000"
+            ],
+            [
+              1797640005,
+              "894144512"
+            ],
+            [
+              1797640020,
+              "959356928"
+            ],
+            [
+              1797640035,
+              "959631360"
+            ],
+            [
+              1797640050,
+              "959856640"
+            ],
+            [
+              1797640065,
+              "959856640"
+            ],
+            [
+              1797640080,
+              "936017920"
+            ],
+            [
+              1797640095,
+              "936017920"
+            ],
+            [
+              1797640110,
+              "935927808"
+            ],
+            [
+              1797640125,
+              "936284160"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "container_memory_working_set_bytes",
+            "container": "payment-service",
+            "endpoint": "https-metrics",
+            "id": "/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-poddf6fbb8f_fe20_4860_8ccb_017b741d4ee0.slice/cri-containerd-794c4cc307128bcee03141fc31e1205504beb5647ec9069d557519fdc74cc9db.scope",
+            "image": "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:2a2b80190a887014a324237db873e508018d56d6d3dbf9270cb4b3d822b801ea",
+            "instance": "10.178.0.33:10250",
+            "job": "kubelet",
+            "metrics_path": "/metrics/cadvisor",
+            "name": "794c4cc307128bcee03141fc31e1205504beb5647ec9069d557519fdc74cc9db",
+            "namespace": "peekcart",
+            "node": "gke-peekcart-d078-consumer-pool-85418a77-f51q",
+            "pod": "payment-service-59965d9b96-xhn77",
+            "service": "kube-prometheus-stack-kubelet"
+          },
+          "values": [
+            [
+              1797639765,
+              "656633856"
+            ],
+            [
+              1797639780,
+              "656736256"
+            ],
+            [
+              1797639795,
+              "657063936"
+            ],
+            [
+              1797639810,
+              "656867328"
+            ],
+            [
+              1797639825,
+              "657326080"
+            ],
+            [
+              1797639840,
+              "657203200"
+            ],
+            [
+              1797639855,
+              "657203200"
+            ],
+            [
+              1797639870,
+              "657854464"
+            ],
+            [
+              1797639885,
+              "657485824"
+            ],
+            [
+              1797639900,
+              "657506304"
+            ],
+            [
+              1797639915,
+              "657584128"
+            ],
+            [
+              1797639930,
+              "657629184"
+            ],
+            [
+              1797639945,
+              "657915904"
+            ],
+            [
+              1797639960,
+              "657719296"
+            ],
+            [
+              1797639975,
+              "657993728"
+            ],
+            [
+              1797639990,
+              "658059264"
+            ],
+            [
+              1797640005,
+              "657817600"
+            ],
+            [
+              1797640020,
+              "657879040"
+            ],
+            [
+              1797640035,
+              "658485248"
+            ],
+            [
+              1797640050,
+              "658878464"
+            ],
+            [
+              1797640065,
+              "658894848"
+            ],
+            [
+              1797640080,
+              "658915328"
+            ],
+            [
+              1797640095,
+              "659275776"
+            ],
+            [
+              1797640110,
+              "659419136"
+            ],
+            [
+              1797640125,
+              "659238912"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "container_memory_working_set_bytes",
+            "container": "pg-stub",
+            "endpoint": "https-metrics",
+            "id": "/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-pod615d730e_92e5_4eff_ba9b_c233d28c0aa2.slice/cri-containerd-37df3515332d8ad4f19c22f4e361a19cd04dcf90ad82eac7a967fae54226169b.scope",
+            "image": "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/pg-stub@sha256:d9bf99fc392efccb811f13534ebef4f89207e85b7b33cebc453a85600e12e4f4",
+            "instance": "10.178.0.34:10250",
+            "job": "kubelet",
+            "metrics_path": "/metrics/cadvisor",
+            "name": "37df3515332d8ad4f19c22f4e361a19cd04dcf90ad82eac7a967fae54226169b",
+            "namespace": "peekcart",
+            "node": "gke-peekcart-d078-monitoring-pool-ba51d800-pcg7",
+            "pod": "pg-stub-57c6c9cd56-7lx4t",
+            "service": "kube-prometheus-stack-kubelet"
+          },
+          "values": [
+            [
+              1797639765,
+              "15175680"
+            ],
+            [
+              1797639780,
+              "15175680"
+            ],
+            [
+              1797639795,
+              "15175680"
+            ],
+            [
+              1797639810,
+              "15175680"
+            ],
+            [
+              1797639825,
+              "15175680"
+            ],
+            [
+              1797639840,
+              "15175680"
+            ],
+            [
+              1797639855,
+              "15175680"
+            ],
+            [
+              1797639870,
+              "15175680"
+            ],
+            [
+              1797639885,
+              "15175680"
+            ],
+            [
+              1797639900,
+              "15175680"
+            ],
+            [
+              1797639915,
+              "15175680"
+            ],
+            [
+              1797639930,
+              "15175680"
+            ],
+            [
+              1797639945,
+              "15175680"
+            ],
+            [
+              1797639960,
+              "15175680"
+            ],
+            [
+              1797639975,
+              "15175680"
+            ],
+            [
+              1797639990,
+              "15179776"
+            ],
+            [
+              1797640005,
+              "15179776"
+            ],
+            [
+              1797640020,
+              "15175680"
+            ],
+            [
+              1797640035,
+              "15175680"
+            ],
+            [
+              1797640050,
+              "15179776"
+            ],
+            [
+              1797640065,
+              "15175680"
+            ],
+            [
+              1797640080,
+              "15179776"
+            ],
+            [
+              1797640095,
+              "15175680"
+            ],
+            [
+              1797640110,
+              "15179776"
+            ],
+            [
+              1797640125,
+              "15175680"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "container_memory_working_set_bytes",
+            "container": "product-service",
+            "endpoint": "https-metrics",
+            "id": "/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-pod19a0aba9_0506_45fd_a6b5_417a3f8e8f8d.slice/cri-containerd-93153c77299a0199b2c6b3970db7ed19773e4ee4175d9ed6f12716b52415d0a9.scope",
+            "image": "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:388e88f2d30618722bd39d85efefb85b8371704d18d470ea2b7edb466336ebb9",
+            "instance": "10.178.0.33:10250",
+            "job": "kubelet",
+            "metrics_path": "/metrics/cadvisor",
+            "name": "93153c77299a0199b2c6b3970db7ed19773e4ee4175d9ed6f12716b52415d0a9",
+            "namespace": "peekcart",
+            "node": "gke-peekcart-d078-consumer-pool-85418a77-f51q",
+            "pod": "product-service-6cb6bc97dd-9wz5c",
+            "service": "kube-prometheus-stack-kubelet"
+          },
+          "values": [
+            [
+              1797639765,
+              "611221504"
+            ],
+            [
+              1797639780,
+              "615084032"
+            ],
+            [
+              1797639795,
+              "614993920"
+            ],
+            [
+              1797639810,
+              "615034880"
+            ],
+            [
+              1797639825,
+              "615034880"
+            ],
+            [
+              1797639840,
+              "615047168"
+            ],
+            [
+              1797639855,
+              "615063552"
+            ],
+            [
+              1797639870,
+              "615346176"
+            ],
+            [
+              1797639885,
+              "615079936"
+            ],
+            [
+              1797639900,
+              "615342080"
+            ],
+            [
+              1797639915,
+              "615165952"
+            ],
+            [
+              1797639930,
+              "615178240"
+            ],
+            [
+              1797639945,
+              "615178240"
+            ],
+            [
+              1797639960,
+              "615288832"
+            ],
+            [
+              1797639975,
+              "615342080"
+            ],
+            [
+              1797639990,
+              "615763968"
+            ],
+            [
+              1797640005,
+              "615763968"
+            ],
+            [
+              1797640020,
+              "615534592"
+            ],
+            [
+              1797640035,
+              "610467840"
+            ],
+            [
+              1797640050,
+              "610856960"
+            ],
+            [
+              1797640065,
+              "610856960"
+            ],
+            [
+              1797640080,
+              "610906112"
+            ],
+            [
+              1797640095,
+              "610926592"
+            ],
+            [
+              1797640110,
+              "611282944"
+            ],
+            [
+              1797640125,
+              "611565568"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "container_memory_working_set_bytes",
+            "container": "product-service",
+            "endpoint": "https-metrics",
+            "id": "/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-pod8072a4c6_ad6c_4424_b58f_421a292902f1.slice/cri-containerd-cea994b77be6b472c4a80ceecd0e2dc153bc2cdcb4fc9464ebc756f2d92da50f.scope",
+            "image": "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:388e88f2d30618722bd39d85efefb85b8371704d18d470ea2b7edb466336ebb9",
+            "instance": "10.178.0.33:10250",
+            "job": "kubelet",
+            "metrics_path": "/metrics/cadvisor",
+            "name": "cea994b77be6b472c4a80ceecd0e2dc153bc2cdcb4fc9464ebc756f2d92da50f",
+            "namespace": "peekcart",
+            "node": "gke-peekcart-d078-consumer-pool-85418a77-f51q",
+            "pod": "product-service-6cb6bc97dd-jvfwc",
+            "service": "kube-prometheus-stack-kubelet"
+          },
+          "values": [
+            [
+              1797639765,
+              "646803456"
+            ],
+            [
+              1797639780,
+              "649084928"
+            ],
+            [
+              1797639795,
+              "649105408"
+            ],
+            [
+              1797639810,
+              "649125888"
+            ],
+            [
+              1797639825,
+              "649125888"
+            ],
+            [
+              1797639840,
+              "649396224"
+            ],
+            [
+              1797639855,
+              "649154560"
+            ],
+            [
+              1797639870,
+              "649924608"
+            ],
+            [
+              1797639885,
+              "649928704"
+            ],
+            [
+              1797639900,
+              "649928704"
+            ],
+            [
+              1797639915,
+              "649924608"
+            ],
+            [
+              1797639930,
+              "650231808"
+            ],
+            [
+              1797639945,
+              "649981952"
+            ],
+            [
+              1797639960,
+              "650244096"
+            ],
+            [
+              1797639975,
+              "650665984"
+            ],
+            [
+              1797639990,
+              "650235904"
+            ],
+            [
+              1797640005,
+              "650407936"
+            ],
+            [
+              1797640020,
+              "650436608"
+            ],
+            [
+              1797640035,
+              "650436608"
+            ],
+            [
+              1797640050,
+              "652988416"
+            ],
+            [
+              1797640065,
+              "653029376"
+            ],
+            [
+              1797640080,
+              "653144064"
+            ],
+            [
+              1797640095,
+              "653193216"
+            ],
+            [
+              1797640110,
+              "653205504"
+            ],
+            [
+              1797640125,
+              "653205504"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "container_memory_working_set_bytes",
+            "container": "product-service",
+            "endpoint": "https-metrics",
+            "id": "/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-podf590ed85_0435_4732_8ae2_21f9fc0d6fc1.slice/cri-containerd-4151d8f5231ef18df393377606a00a134617ff4c69fd00e4654788a5845de296.scope",
+            "image": "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/product-service@sha256:388e88f2d30618722bd39d85efefb85b8371704d18d470ea2b7edb466336ebb9",
+            "instance": "10.178.0.33:10250",
+            "job": "kubelet",
+            "metrics_path": "/metrics/cadvisor",
+            "name": "4151d8f5231ef18df393377606a00a134617ff4c69fd00e4654788a5845de296",
+            "namespace": "peekcart",
+            "node": "gke-peekcart-d078-consumer-pool-85418a77-f51q",
+            "pod": "product-service-6cb6bc97dd-bdfxf",
+            "service": "kube-prometheus-stack-kubelet"
+          },
+          "values": [
+            [
+              1797639765,
+              "626130944"
+            ],
+            [
+              1797639780,
+              "628334592"
+            ],
+            [
+              1797639795,
+              "628408320"
+            ],
+            [
+              1797639810,
+              "628424704"
+            ],
+            [
+              1797639825,
+              "628465664"
+            ],
+            [
+              1797639840,
+              "628465664"
+            ],
+            [
+              1797639855,
+              "628473856"
+            ],
+            [
+              1797639870,
+              "628482048"
+            ],
+            [
+              1797639885,
+              "628486144"
+            ],
+            [
+              1797639900,
+              "628486144"
+            ],
+            [
+              1797639915,
+              "628486144"
+            ],
+            [
+              1797639930,
+              "628518912"
+            ],
+            [
+              1797639945,
+              "628539392"
+            ],
+            [
+              1797639960,
+              "628568064"
+            ],
+            [
+              1797639975,
+              "631095296"
+            ],
+            [
+              1797639990,
+              "626003968"
+            ],
+            [
+              1797640005,
+              "626003968"
+            ],
+            [
+              1797640020,
+              "628150272"
+            ],
+            [
+              1797640035,
+              "628252672"
+            ],
+            [
+              1797640050,
+              "628375552"
+            ],
+            [
+              1797640065,
+              "628375552"
+            ],
+            [
+              1797640080,
+              "626544640"
+            ],
+            [
+              1797640095,
+              "626544640"
+            ],
+            [
+              1797640110,
+              "627650560"
+            ],
+            [
+              1797640125,
+              "627683328"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "container_memory_working_set_bytes",
+            "container": "redis",
+            "endpoint": "https-metrics",
+            "id": "/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-pod1c73f798_f263_4224_b908_9186fc267a6b.slice/cri-containerd-eeb84f109e997d7fa27297c2e3c44e3d0bee1d1a6dfe0427c97332e1f535eca6.scope",
+            "image": "docker.io/library/redis:7.2",
+            "instance": "10.178.0.29:10250",
+            "job": "kubelet",
+            "metrics_path": "/metrics/cadvisor",
+            "name": "eeb84f109e997d7fa27297c2e3c44e3d0bee1d1a6dfe0427c97332e1f535eca6",
+            "namespace": "peekcart",
+            "node": "gke-peekcart-d078-default-pool-0e1ea27a-qs0n",
+            "pod": "redis-5df4c685cb-hq8x4",
+            "service": "kube-prometheus-stack-kubelet"
+          },
+          "values": [
+            [
+              1797639765,
+              "4866048"
+            ],
+            [
+              1797639780,
+              "4866048"
+            ],
+            [
+              1797639795,
+              "4415488"
+            ],
+            [
+              1797639810,
+              "4833280"
+            ],
+            [
+              1797639825,
+              "4456448"
+            ],
+            [
+              1797639840,
+              "4452352"
+            ],
+            [
+              1797639855,
+              "4739072"
+            ],
+            [
+              1797639870,
+              "4460544"
+            ],
+            [
+              1797639885,
+              "4456448"
+            ],
+            [
+              1797639900,
+              "4759552"
+            ],
+            [
+              1797639915,
+              "4857856"
+            ],
+            [
+              1797639930,
+              "4456448"
+            ],
+            [
+              1797639945,
+              "4460544"
+            ],
+            [
+              1797639960,
+              "4866048"
+            ],
+            [
+              1797639975,
+              "4517888"
+            ],
+            [
+              1797639990,
+              "4595712"
+            ],
+            [
+              1797640005,
+              "5451776"
+            ],
+            [
+              1797640020,
+              "4513792"
+            ],
+            [
+              1797640035,
+              "4513792"
+            ],
+            [
+              1797640050,
+              "4919296"
+            ],
+            [
+              1797640065,
+              "4485120"
+            ],
+            [
+              1797640080,
+              "4468736"
+            ],
+            [
+              1797640095,
+              "4878336"
+            ],
+            [
+              1797640110,
+              "4878336"
+            ],
+            [
+              1797640125,
+              "4460544"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "container_memory_working_set_bytes",
+            "container": "user-service",
+            "endpoint": "https-metrics",
+            "id": "/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-pode4904a41_8822_414e_9aa5_fbaf13eabd8a.slice/cri-containerd-7c0da7964ce27736555944f97de530b7e395cba57e3a1b00ae3ae095a7c5251b.scope",
+            "image": "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/user-service@sha256:61073e9173f74ed94d06fe7c88e2e43700efccd8d0ce393c356a63d8431f329a",
+            "instance": "10.178.0.32:10250",
+            "job": "kubelet",
+            "metrics_path": "/metrics/cadvisor",
+            "name": "7c0da7964ce27736555944f97de530b7e395cba57e3a1b00ae3ae095a7c5251b",
+            "namespace": "peekcart",
+            "node": "gke-peekcart-d078-sync-pool-a65e89f1-2g9s",
+            "pod": "user-service-69847957c6-knsff",
+            "service": "kube-prometheus-stack-kubelet"
+          },
+          "values": [
+            [
+              1797639765,
+              "425521152"
+            ],
+            [
+              1797639780,
+              "425529344"
+            ],
+            [
+              1797639795,
+              "425566208"
+            ],
+            [
+              1797639810,
+              "425570304"
+            ],
+            [
+              1797639825,
+              "425578496"
+            ],
+            [
+              1797639840,
+              "425582592"
+            ],
+            [
+              1797639855,
+              "425672704"
+            ],
+            [
+              1797639870,
+              "425803776"
+            ],
+            [
+              1797639885,
+              "426258432"
+            ],
+            [
+              1797639900,
+              "426258432"
+            ],
+            [
+              1797639915,
+              "423751680"
+            ],
+            [
+              1797639930,
+              "423751680"
+            ],
+            [
+              1797639945,
+              "425283584"
+            ],
+            [
+              1797639960,
+              "425365504"
+            ],
+            [
+              1797639975,
+              "425402368"
+            ],
+            [
+              1797639990,
+              "425435136"
+            ],
+            [
+              1797640005,
+              "425455616"
+            ],
+            [
+              1797640020,
+              "425467904"
+            ],
+            [
+              1797640035,
+              "425472000"
+            ],
+            [
+              1797640050,
+              "425472000"
+            ],
+            [
+              1797640065,
+              "425496576"
+            ],
+            [
+              1797640080,
+              "425500672"
+            ],
+            [
+              1797640095,
+              "425496576"
+            ],
+            [
+              1797640110,
+              "425533440"
+            ],
+            [
+              1797640125,
+              "425611264"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

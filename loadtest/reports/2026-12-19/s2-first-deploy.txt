@@ -1,0 +1,39 @@
+## 2026-12-18T23:48:05Z Pod 배치 · 재시작 · 선택자
+gateway-b7cc778d8-h9g4x	sync	gke-peekcart-d078-sync-pool-a65e89f1-2g9s	0	
+gateway-b7cc778d8-wrc2s	sync	gke-peekcart-d078-sync-pool-a65e89f1-2g9s	0	
+kafka-5cdc796bd8-nmgt4	data	gke-peekcart-d078-default-pool-0e1ea27a-qs0n	0	
+mysql-5d97f7dc79-jrmvm	db	gke-peekcart-d078-db-pool-d56d4ca0-kpjd	0	
+order-service-7999488c6b-827zg	sync	gke-peekcart-d078-sync-pool-a65e89f1-2g9s	1	Error
+order-service-7999488c6b-ffvzv	sync	gke-peekcart-d078-sync-pool-a65e89f1-2g9s	1	Error
+payment-service-544ddb9887-gvzjr	consumer	gke-peekcart-d078-consumer-pool-85418a77-f51q	1	Error
+pg-stub-57c6c9cd56-7lx4t	monitoring	gke-peekcart-d078-monitoring-pool-ba51d800-pcg7	0	
+product-service-6cb6bc97dd-9wz5c	consumer	gke-peekcart-d078-consumer-pool-85418a77-f51q	1	Error
+product-service-6cb6bc97dd-bdfxf	consumer	gke-peekcart-d078-consumer-pool-85418a77-f51q	1	Error
+product-service-6cb6bc97dd-jvfwc	consumer	gke-peekcart-d078-consumer-pool-85418a77-f51q	1	Error
+redis-5df4c685cb-hq8x4	data	gke-peekcart-d078-default-pool-0e1ea27a-qs0n	0	
+user-service-69847957c6-knsff	sync	gke-peekcart-d078-sync-pool-a65e89f1-2g9s	1	Error
+## 노드 역할
+gke-peekcart-d078-consumer-pool-85418a77-f51q	consumer
+gke-peekcart-d078-db-pool-d56d4ca0-kpjd	db
+gke-peekcart-d078-default-pool-0e1ea27a-qs0n	data
+gke-peekcart-d078-monitoring-pool-ba51d800-pcg7	monitoring
+gke-peekcart-d078-sync-pool-a65e89f1-2g9s	sync
+## MySQL 자원
+{"limits":{"cpu":"3500m","memory":"1Gi"},"requests":{"cpu":"3","memory":"512Mi"}}
+## MySQL 변수
+1	300	134217728
+## 재시작 원인(이전 컨테이너 마지막 줄)
+order-service-7999488c6b-827zg: Communications link failure
+Communications link failure
+order-service-7999488c6b-ffvzv: Communications link failure
+Communications link failure
+payment-service-544ddb9887-gvzjr: Communications link failure
+Communications link failure
+product-service-6cb6bc97dd-9wz5c: Communications link failure
+Communications link failure
+product-service-6cb6bc97dd-bdfxf: Communications link failure
+Communications link failure
+product-service-6cb6bc97dd-jvfwc: Communications link failure
+Communications link failure
+user-service-69847957c6-knsff: Communications link failure
+Communications link failure

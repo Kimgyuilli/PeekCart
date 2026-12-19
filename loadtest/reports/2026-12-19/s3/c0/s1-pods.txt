@@ -1,0 +1,32 @@
+## before 1797639814
+NAME                               UID                                    NODE                                              IP           RESTARTS   LAST_REASON
+gateway-b7cc778d8-h9g4x            673dc0c5-f496-4e00-a736-2bc56937761f   gke-peekcart-d078-sync-pool-a65e89f1-2g9s         10.76.2.10   0          <none>
+gateway-b7cc778d8-wrc2s            83335168-6d94-40a7-85f4-7447fd161273   gke-peekcart-d078-sync-pool-a65e89f1-2g9s         10.76.2.11   0          <none>
+kafka-5cdc796bd8-nmgt4             0fc493e6-b6ad-4f78-88fa-6a27f71a480e   gke-peekcart-d078-default-pool-0e1ea27a-qs0n      10.76.0.18   0          <none>
+kafka-lag-probe                    ce5ba6da-8ed3-4dfe-ad21-55bf94741b01   gke-peekcart-d078-monitoring-pool-ba51d800-pcg7   10.76.4.12   0          <none>
+mysql-5d97f7dc79-jrmvm             8ad4adad-61dc-4716-aa33-557a7e5fedaf   gke-peekcart-d078-db-pool-d56d4ca0-kpjd           10.76.1.8    0          <none>
+order-service-7999488c6b-827zg     7432c650-dbfa-4a9a-8d63-1eb05dfe0211   gke-peekcart-d078-sync-pool-a65e89f1-2g9s         10.76.2.8    1          Error
+order-service-7999488c6b-ffvzv     3f6f033c-39d5-499d-884c-032e9a1b0e9f   gke-peekcart-d078-sync-pool-a65e89f1-2g9s         10.76.2.9    1          Error
+payment-service-59965d9b96-xhn77   df6fbb8f-fe20-4860-8ccb-017b741d4ee0   gke-peekcart-d078-consumer-pool-85418a77-f51q     10.76.3.15   0          <none>
+pg-stub-57c6c9cd56-7lx4t           615d730e-92e5-4eff-ba9b-c233d28c0aa2   gke-peekcart-d078-monitoring-pool-ba51d800-pcg7   10.76.4.11   0          <none>
+product-service-6cb6bc97dd-9wz5c   19a0aba9-0506-45fd-a6b5-417a3f8e8f8d   gke-peekcart-d078-consumer-pool-85418a77-f51q     10.76.3.9    1          Error
+product-service-6cb6bc97dd-bdfxf   f590ed85-0435-4732-8ae2-21f9fc0d6fc1   gke-peekcart-d078-consumer-pool-85418a77-f51q     10.76.3.10   1          Error
+product-service-6cb6bc97dd-jvfwc   8072a4c6-ad6c-4424-b58f-421a292902f1   gke-peekcart-d078-consumer-pool-85418a77-f51q     10.76.3.8    1          Error
+redis-5df4c685cb-hq8x4             1c73f798-f263-4224-b908-9186fc267a6b   gke-peekcart-d078-default-pool-0e1ea27a-qs0n      10.76.0.19   0          <none>
+user-service-69847957c6-knsff      e4904a41-8822-414e-9aa5-fbaf13eabd8a   gke-peekcart-d078-sync-pool-a65e89f1-2g9s         10.76.2.12   1          Error
+## after 1797640080
+NAME                               UID                                    NODE                                              IP           RESTARTS   LAST_REASON
+gateway-b7cc778d8-h9g4x            673dc0c5-f496-4e00-a736-2bc56937761f   gke-peekcart-d078-sync-pool-a65e89f1-2g9s         10.76.2.10   0          <none>
+gateway-b7cc778d8-wrc2s            83335168-6d94-40a7-85f4-7447fd161273   gke-peekcart-d078-sync-pool-a65e89f1-2g9s         10.76.2.11   0          <none>
+kafka-5cdc796bd8-nmgt4             0fc493e6-b6ad-4f78-88fa-6a27f71a480e   gke-peekcart-d078-default-pool-0e1ea27a-qs0n      10.76.0.18   0          <none>
+kafka-lag-probe                    ce5ba6da-8ed3-4dfe-ad21-55bf94741b01   gke-peekcart-d078-monitoring-pool-ba51d800-pcg7   10.76.4.12   0          <none>
+mysql-5d97f7dc79-jrmvm             8ad4adad-61dc-4716-aa33-557a7e5fedaf   gke-peekcart-d078-db-pool-d56d4ca0-kpjd           10.76.1.8    0          <none>
+order-service-7999488c6b-827zg     7432c650-dbfa-4a9a-8d63-1eb05dfe0211   gke-peekcart-d078-sync-pool-a65e89f1-2g9s         10.76.2.8    1          Error
+order-service-7999488c6b-ffvzv     3f6f033c-39d5-499d-884c-032e9a1b0e9f   gke-peekcart-d078-sync-pool-a65e89f1-2g9s         10.76.2.9    1          Error
+payment-service-59965d9b96-xhn77   df6fbb8f-fe20-4860-8ccb-017b741d4ee0   gke-peekcart-d078-consumer-pool-85418a77-f51q     10.76.3.15   0          <none>
+pg-stub-57c6c9cd56-7lx4t           615d730e-92e5-4eff-ba9b-c233d28c0aa2   gke-peekcart-d078-monitoring-pool-ba51d800-pcg7   10.76.4.11   0          <none>
+product-service-6cb6bc97dd-9wz5c   19a0aba9-0506-45fd-a6b5-417a3f8e8f8d   gke-peekcart-d078-consumer-pool-85418a77-f51q     10.76.3.9    1          Error
+product-service-6cb6bc97dd-bdfxf   f590ed85-0435-4732-8ae2-21f9fc0d6fc1   gke-peekcart-d078-consumer-pool-85418a77-f51q     10.76.3.10   1          Error
+product-service-6cb6bc97dd-jvfwc   8072a4c6-ad6c-4424-b58f-421a292902f1   gke-peekcart-d078-consumer-pool-85418a77-f51q     10.76.3.8    1          Error
+redis-5df4c685cb-hq8x4             1c73f798-f263-4224-b908-9186fc267a6b   gke-peekcart-d078-default-pool-0e1ea27a-qs0n      10.76.0.19   0          <none>
+user-service-69847957c6-knsff      e4904a41-8822-414e-9aa5-fbaf13eabd8a   gke-peekcart-d078-sync-pool-a65e89f1-2g9s         10.76.2.12   1          Error

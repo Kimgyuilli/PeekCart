@@ -1,0 +1,10 @@
+$ helm upgrade --install csi-secrets-store secrets-store-csi-driver/secrets-store-csi-driver --version 1.6.1 -n kube-system --set syncSecret.enabled=false --set tokenRequests[0].audience=peekcart-d078.svc.id.goog
+
+Now you can follow these steps https://secrets-store-csi-driver.sigs.k8s.io/getting-started/usage.html
+to create a SecretProviderClass resource, and a deployment using the SecretProviderClass.
+$ kubectl apply -f .../secrets-store-csi-driver-provider-gcp/v1.17.0/deploy/provider-gcp-plugin.yaml
+serviceaccount/secrets-store-csi-driver-provider-gcp created
+clusterrolebinding.rbac.authorization.k8s.io/secrets-store-csi-driver-provider-gcp-rolebinding created
+clusterrole.rbac.authorization.k8s.io/secrets-store-csi-driver-provider-gcp-role created
+daemonset.apps/csi-secrets-store-provider-gcp created
+exit=0 23:32:29
