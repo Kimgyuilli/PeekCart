@@ -1,0 +1,13 @@
+# loadtest/reports/2026-12-19b 사가 왕복 지연 집계 (D-128 P6)
+#
+# 만든 방법: 이 세션의 TSV 를 loadtest/scripts/d078-latency.py 로 집계했다. 백분위는 nearest-rank, 단위는 ms 다.
+
+## s3/c0/s1
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-19b/s3/c0/s1-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	10200	0	1735.6	2688.8	2956.9	3177.5
+
+## s3/c0/c1
+$ python3 loadtest/scripts/d078-latency.py saga loadtest/reports/2026-12-19b/s3/c0/c1-saga.tsv
+group	n	excluded	p50_ms	p95_ms	p99_ms	max_ms
+saga-roundtrip	10201	0	11762.3	18942.9	19575.4	20136.2
