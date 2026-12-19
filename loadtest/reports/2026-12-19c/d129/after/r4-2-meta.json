@@ -1,0 +1,13 @@
+{
+  "stub_restart_count": 0,
+  "pod_kill": true,
+  "pod_kill_at": "30",
+  "k6_end_epoch": 1797681447,
+  "backlog_zero_epoch": 1797681666,
+  "image": "after",
+  "image_id": "asia-northeast3-docker.pkg.dev/peekcart-d078/peekcart/payment-service@sha256:e09953a929b97e0cc948a14cc6c6dfc7f9461aab509ae080e9d8cc943db0f7b3",
+  "mix": "delay",
+  "rps": 20,
+  "dur": "60s",
+  "users": 300
+}

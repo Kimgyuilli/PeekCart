@@ -1,0 +1,7 @@
+stage	deploy	path	used_mib	avail_mib
+before	mysql	/var/lib/mysql	320	9644
+before	kafka	/var/lib/kafka/data	10	9954
+before	mysql	/var/lib/mysql	321	9644
+before	kafka	/var/lib/kafka/data	10	9954
+after-reset	mysql	/var/lib/mysql	358	9607
+after-reset	kafka	/var/lib/kafka/data	14	9950

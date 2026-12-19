@@ -1,0 +1,2 @@
+판정: 통과 · 승인 677건 · stub 승인 호출 677회 · 분류 {'CHARGED': 628, 'DECLINED': 49} · PG 호출 전 중단 0건 · 승인 없는 주문 524건
+지표: {"C1_ready_backlog_max": 21.0, "C2_ready_oldest_age_max_s": 22.0, "C3_approval_latency_p50_s": 1.451186, "C3_approval_latency_p99_s": 215.494634, "C4_drain_after_k6_s": 219}
