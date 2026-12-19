@@ -1,9 +1,0 @@
-# order 를 둘로 늘린다(ADR-0054). 초당 170건에서 order 하나가 1.74코어로 상한 2코어에 닿았다(D-128 P6 s1 부하 구간).
-# 둘 다 sync 노드에 있다. 풀 합은 scripts/tests/test_connection_budget.py 가 MySQL max_connections 안인지 본다.
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: order-service
-  namespace: peekcart
-spec:
-  replicas: 2
